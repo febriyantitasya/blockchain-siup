@@ -1,0 +1,60 @@
+/* ================================================
+   VERIFIKATOR.CSS — Style Khusus Halaman Verifikator
+   Sistem Perizinan SIUP — DPMPTSP Kota Medan
+   ================================================ */
+
+body { font-family:'Inter', sans-serif; }
+h1,h2,h3,h4,h5,
+.btn,.form-label,.stat-label,.stat-value,
+.card-header h3,.detail-section-title,
+.sb-logo-text h2,.greeting-title,
+.filter-tab,.badge,.dg-key {
+  font-family:'Plus Jakarta Sans', sans-serif;
+}
+
+/* ── Sidebar verifikator (teal) ── */
+#sidebar {
+  background:linear-gradient(180deg, #04202e 0%, #082a3a 55%, #0c3448 100%);
+  border-right:1px solid rgba(8,145,178,.15);
+}
+.sb-item.active {
+  background:rgba(8,145,178,.18) !important;
+  color:#38bdf8 !important;
+}
+.sb-item.active::before { background:#0e7490 !important; }
+.sb-item:hover { color:rgba(255,255,255,.92) !important; }
+.tb-avatar { background:var(--c-verifikator) !important; }
+
+/* Stat card accent */
+.stat-card::before { background:var(--c-verifikator); }
+.stat-card-link:hover { border-color:var(--c-verifikator) !important; }
+.stat-card-link:hover .stat-arrow { color:var(--c-verifikator) !important; }
+
+/* Filter tab active */
+.filter-tab.active { background:var(--c-verifikator) !important; border-color:var(--c-verifikator) !important; }
+.filter-tab:hover { border-color:var(--c-verifikator) !important; color:var(--c-verifikator) !important; background:#f0fdfe !important; }
+
+/* Detail tab active */
+.detail-tab.active { color:var(--c-verifikator) !important; border-bottom-color:var(--c-verifikator) !important; }
+.detail-tab:hover { color:var(--c-verifikator) !important; }
+
+/* td-mono warna role */
+.td-mono { color:var(--c-verifikator) !important; }
+
+/* ── Profil Header ── */
+.profil-header {
+  background:linear-gradient(135deg, #04202e, #082a3a);
+}
+.profil-header::before {
+  content:''; position:absolute; inset:0;
+  background:radial-gradient(ellipse 50% 80% at 90% 50%, rgba(8,145,178,.2), transparent);
+  pointer-events:none;
+}
+.profil-avatar-lg { background:var(--c-verifikator); }
+.profil-role-badge {
+  background:rgba(8,145,178,.2); border:1px solid rgba(8,145,178,.3); color:#38bdf8;
+}
+
+/* ── Mining Overlay ── */
+.mining-overlay { display:none; }
+.mining-overlay.show { display:flex; }

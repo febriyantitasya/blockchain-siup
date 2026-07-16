@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard Verifikator — SIUP DPMPTSP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/variables.css"/>
+  <link rel="stylesheet" href="../css/global.css"/>
+  <link rel="stylesheet" href="../css/verifikator.css"/>
+  <style>
+    /* ── Greeting Band & Stat Cards ── */
+    .dash-greeting {
+      background:linear-gradient(135deg,#04202e 0%,#082a3a 60%,#0e7490 100%) !important;
+      padding:18px 22px !important;
+    }
+    .dash-greeting-sup  { color:#7eb3d8 !important; }
+    .dash-greeting-name { color:#fff !important; font-size:18px !important; }
+    .dash-greeting-date { color:#7eb3d8 !important; }
+    .dash-badge-warn { background:rgba(255,255,255,.1) !important; color:rgba(255,255,255,.9) !important; border-color:rgba(255,255,255,.2) !important; }
+    .dash-badge-succ { background:rgba(255,255,255,.1) !important; color:rgba(255,255,255,.9) !important; border-color:rgba(255,255,255,.2) !important; }
+    .dash-badge-info { background:rgba(255,255,255,.08) !important; color:rgba(255,255,255,.7) !important; border-color:rgba(255,255,255,.15) !important; }
+    .bento-stat { padding:14px 16px !important; }
+    .bento-stat-val { font-size:28px !important; }
+
+
+    
+    /* ── Donut ── */
+    .donut-wrap { display: flex; align-items: center; gap: 16px; margin-top: 12px; }
+    .donut-svg-wrap { position: relative; flex-shrink: 0; width: 100px; height: 100px; }
+    .donut-center {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+    }
+    .donut-total-num {
+      font-family: var(--font-display); font-size: 22px; font-weight: 800;
+      color: var(--navy); line-height: 1;
+    }
+    .donut-total-lbl { font-size: 9px; color: var(--gray-400); margin-top: 2px; }
+    .donut-legend { display: flex; flex-direction: column; gap: 7px; flex: 1; }
+    .donut-leg-item { display: flex; align-items: center; gap: 8px; font-size: 11.5px; }
+    .donut-leg-dot { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+    .donut-leg-label { flex: 1; color: var(--gray-500); }
+    .donut-leg-val { font-weight: 700; color: var(--navy); font-family: var(--font-display); font-size: 13px; }
+
+    /* ── Aksi Cepat ── */
+    .aksi-btn {
+      width: 100%; padding: 10px 14px;
+      border: 1.5px solid var(--gray-200); border-radius: 10px;
+      font-size: 12.5px; font-weight: 600; cursor: pointer;
+      text-align: left; display: flex; align-items: center; gap: 10px;
+      margin-bottom: 8px; background: #fff; color: var(--gray-700);
+      transition: all var(--tr); font-family: var(--font-display);
+      text-decoration: none;
+    }
+    .aksi-btn:last-of-type { margin-bottom: 0; }
+    .aksi-btn:hover { border-color: var(--c-verifikator); color: var(--c-verifikator); background: #ecfeff; }
+    .aksi-btn-warn { border-color: var(--warning-bdr) !important; color: var(--warning) !important; background: var(--warning-bg) !important; }
+    .aksi-btn-warn:hover { border-color: #d97706 !important; background: #fef3c7 !important; }
+    .aksi-icon {
+      width: 30px; height: 30px; border-radius: 8px;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .aksi-icon svg { width: 15px; height: 15px; }
+
+    /* ── Tahap Row ── */
+    .tahap-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 9px 0; border-bottom: 1px solid var(--gray-100); font-size: 12px;
+    }
+    .tahap-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .tahap-left { display: flex; align-items: center; gap: 8px; color: var(--gray-600); }
+    .tahap-dot { width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0; }
+    .tahap-val { font-weight: 700; font-family: var(--font-display); font-size: 13px; color: var(--navy); }
+
+    /* ── Blockchain Strip ── */
+    .bc-strip {
+      background: var(--blue-pale); border: 1.5px solid var(--blue-bdr);
+      border-radius: 12px; padding: 13px 18px;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .bc-strip-icon {
+      width: 36px; height: 36px; border-radius: 9px; background: var(--navy);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .bc-strip-icon svg { width: 17px; height: 17px; color: #7eb3d8; }
+    .bc-strip-title { font-size: 12px; font-weight: 700; color: var(--navy); font-family: var(--font-display); }
+    .bc-strip-sub { font-size: 11px; color: var(--blue); margin-top: 2px; line-height: 1.5; }
+    .bc-strip-badge {
+      flex-shrink: 0; background: var(--navy); color: #bae6fd;
+      font-size: 10px; font-weight: 700; font-family: var(--font-display);
+      padding: 4px 10px; border-radius: 999px; letter-spacing: .5px;
+    }
+
+    /* ── Tabel ── */
+    .recent-table th { font-size: 10px; }
+    .recent-table td { font-size: 12.5px; padding: 11px 16px; }
+    .tbl-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .tbl-header-title { font-family: var(--font-display); font-size: 13px; font-weight: 700; color: var(--navy); }
+    .tbl-header-link {
+      font-size: 11px; font-weight: 700; color: var(--c-verifikator);
+      border: 1.5px solid #a5f3fc; padding: 4px 10px;
+      border-radius: 7px; text-decoration: none; transition: all var(--tr);
+    }
+    .tbl-header-link:hover { background: #ecfeff; }
+
+    .bento-card-label {
+      font-size: 10px; font-weight: 700; letter-spacing: .7px;
+      text-transform: uppercase; color: var(--gray-400);
+      font-family: var(--font-display); margin-bottom: 10px;
+    }
+    .bento-grid { display:grid; grid-template-columns:repeat(12,1fr); gap:14px; }
+    .b-c3{grid-column:span 3} .b-c4{grid-column:span 4} .b-c12{grid-column:span 12}
+    @media(max-width:1100px){.b-c3{grid-column:span 6}.b-c4{grid-column:span 12}}
+    @media(max-width:640px){.b-c3,.b-c4,.b-c12{grid-column:span 12}}
+
+    .dash-greeting{background:var(--navy);border-radius:14px;padding:22px 26px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+    .dash-greeting-sup{font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:#7eb3d8;margin-bottom:5px}
+    .dash-greeting-name{font-family:var(--font-display);font-size:20px;font-weight:800;color:#fff;margin-bottom:3px}
+    .dash-greeting-date{font-size:12px;color:#7eb3d8}
+    .dash-greeting-badges{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+    .dash-badge{display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:999px;font-size:11px;font-weight:700;font-family:var(--font-display)}
+    .dash-badge-warn{background:rgba(245,158,11,.15);color:#fcd34d;border:1.5px solid rgba(245,158,11,.35)}
+    .dash-badge-succ{background:rgba(34,197,94,.12);color:#86efac;border:1.5px solid rgba(34,197,94,.3)}
+
+    .bento-stat{background:#fff;border:1px solid var(--gray-200);border-radius:14px;padding:18px 20px;border-left:4px solid var(--c-koordinator);box-shadow:0 1px 4px rgba(0,0,0,.05);display:flex;flex-direction:column;gap:4px}
+    .bento-stat-label{font-size:10px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--gray-400);font-family:var(--font-display)}
+    .bento-stat-val{font-family:var(--font-display);font-size:36px;font-weight:800;line-height:1;margin:2px 0}
+    .bento-stat-sub{font-size:11px;color:var(--gray-400)}
+    .bento-stat-bar-bg{background:var(--gray-100);border-radius:4px;height:5px;overflow:hidden;margin-top:8px}
+    .bento-stat-bar{height:100%;border-radius:4px;width:0%;transition:width .6s ease}
+    .bento-stat-link{font-size:11px;font-weight:700;margin-top:10px;padding-top:10px;border-top:1px solid var(--gray-100);text-decoration:none;display:block;color:var(--c-koordinator)}
+
+    .donut-wrap{display:flex;align-items:center;gap:16px;margin-top:12px}
+    .donut-svg-wrap{position:relative;flex-shrink:0;width:100px;height:100px}
+    .donut-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+    .donut-total-num{font-family:var(--font-display);font-size:22px;font-weight:800;color:var(--navy);line-height:1}
+    .donut-total-lbl{font-size:9px;color:var(--gray-400);margin-top:2px}
+    .donut-legend{display:flex;flex-direction:column;gap:7px;flex:1}
+    .donut-leg-item{display:flex;align-items:center;gap:8px;font-size:11.5px}
+    .donut-leg-dot{width:10px;height:10px;border-radius:3px;flex-shrink:0}
+    .donut-leg-label{flex:1;color:var(--gray-500)}
+    .donut-leg-val{font-weight:700;color:var(--navy);font-family:var(--font-display);font-size:13px}
+
+    .aksi-btn{width:100%;padding:10px 14px;border:1.5px solid var(--gray-200);border-radius:10px;font-size:12.5px;font-weight:600;cursor:pointer;text-align:left;display:flex;align-items:center;gap:10px;margin-bottom:8px;background:#fff;color:var(--gray-700);transition:all var(--tr);font-family:var(--font-display);text-decoration:none}
+    .aksi-btn:last-of-type{margin-bottom:0}
+    .aksi-btn:hover{border-color:var(--c-koordinator);color:var(--c-koordinator);background:#faf5ff}
+    .aksi-btn-warn{border-color:var(--warning-bdr)!important;color:var(--warning)!important;background:var(--warning-bg)!important}
+    .aksi-btn-warn:hover{border-color:#d97706!important;background:#fef3c7!important}
+    .aksi-icon{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .aksi-icon svg{width:15px;height:15px}
+
+    .tahap-row{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--gray-100);font-size:12px}
+    .tahap-row:last-child{border-bottom:none;padding-bottom:0}
+    .tahap-left{display:flex;align-items:center;gap:8px;color:var(--gray-600)}
+    .tahap-dot{width:8px;height:8px;border-radius:2px;flex-shrink:0}
+    .tahap-val{font-weight:700;font-family:var(--font-display);font-size:13px;color:var(--navy)}
+
+    .bc-strip{background:var(--blue-pale);border:1.5px solid var(--blue-bdr);border-radius:12px;padding:13px 18px;display:flex;align-items:center;gap:12px}
+    .bc-strip-icon{width:36px;height:36px;border-radius:9px;background:var(--navy);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .bc-strip-icon svg{width:17px;height:17px;color:#7eb3d8}
+    .bc-strip-title{font-size:12px;font-weight:700;color:var(--navy);font-family:var(--font-display)}
+    .bc-strip-sub{font-size:11px;color:var(--blue);margin-top:2px;line-height:1.5}
+    .bc-strip-badge{flex-shrink:0;background:var(--navy);color:#bae6fd;font-size:10px;font-weight:700;font-family:var(--font-display);padding:4px 10px;border-radius:999px}
+
+    .tbl-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+    .tbl-header-title{font-family:var(--font-display);font-size:13px;font-weight:700;color:var(--navy)}
+    .tbl-header-link{font-size:11px;font-weight:700;color:var(--c-koordinator);border:1.5px solid #ddd6fe;padding:4px 10px;border-radius:7px;text-decoration:none;transition:all var(--tr)}
+    .tbl-header-link:hover{background:#faf5ff}
+    .bento-card-label{font-size:10px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--gray-400);font-family:var(--font-display);margin-bottom:10px}
+    .recent-table th{font-size:10px}
+    .recent-table td{font-size:12.5px;padding:11px 16px}
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <div id="sidebar"></div>
+  <div class="main-area">
+    <div class="topbar">
+      <div class="topbar-left">
+        <h1 id="topbar-title">Dashboard</h1>
+        <div class="breadcrumb" id="breadcrumb">Verifikator / Dashboard</div>
+      </div>
+      <div class="topbar-right" id="topbar-user"></div>
+    </div>
+    <div class="page-content">
+
+      <!-- Alert -->
+      <div class="alert-banner warning" id="alert-pending">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        <div><strong><span id="alert-count">0</span> permohonan</strong> menunggu verifikasi Anda.
+          <a href="daftar.html?filter=pending" style="color:var(--warning);text-decoration:underline;margin-left:6px">Periksa sekarang →</a>
+        </div>
+      </div>
+
+      <!-- Bento Grid -->
+      <div class="bento-grid">
+
+        <!-- GREETING -->
+        <div class="b-c12 dash-greeting">
+          <div>
+            <div class="dash-greeting-sup">Selamat datang kembali</div>
+            <div class="dash-greeting-name" id="sapa-nama">—</div>
+            <div class="dash-greeting-date" id="greeting-date"></div>
+          </div>
+          <div class="dash-greeting-badges" id="greeting-badges"></div>
+        </div>
+
+        <!-- STAT: Total -->
+        <div class="bento-stat b-c3" style="border-left-color:var(--c-verifikator)">
+          <div class="bento-stat-label">Total masuk</div>
+          <div class="bento-stat-val" style="color:var(--c-verifikator)" id="stat-masuk">0</div>
+          <div class="bento-stat-sub">Semua permohonan</div>
+          <a href="daftar.html?filter=semua" class="bento-stat-link">Lihat semua →</a>
+        </div>
+
+        <!-- STAT: Menunggu -->
+        <div class="bento-stat b-c3" style="border-left-color:#d97706">
+          <div class="bento-stat-label">Menunggu verifikasi</div>
+          <div class="bento-stat-val" style="color:#d97706" id="stat-pending">0</div>
+          <div class="bento-stat-bar-bg"><div class="bento-stat-bar" id="bar-pending" style="background:#d97706"></div></div>
+          <div class="bento-stat-sub" style="color:#d97706;font-weight:600">Perlu ditindaklanjuti</div>
+        </div>
+
+        <!-- STAT: Lolos -->
+        <div class="bento-stat b-c3" style="border-left-color:#16a34a">
+          <div class="bento-stat-label">Lolos verifikasi</div>
+          <div class="bento-stat-val" style="color:#16a34a" id="stat-lolos">0</div>
+          <div class="bento-stat-bar-bg"><div class="bento-stat-bar" id="bar-lolos" style="background:#16a34a"></div></div>
+          <div class="bento-stat-sub">Diteruskan ke survei</div>
+        </div>
+
+        <!-- STAT: Ditolak + Dikembalikan -->
+        <div class="bento-stat b-c3" style="border-left-color:#dc2626">
+          <div class="bento-stat-label">Ditolak / Dikembalikan</div>
+          <div class="bento-stat-val" style="color:#dc2626" id="stat-tolak-dikembalikan">0</div>
+          <div class="bento-stat-bar-bg"><div class="bento-stat-bar" id="bar-tolak" style="background:#dc2626"></div></div>
+          <div class="bento-stat-sub">Tolak + kembalikan</div>
+        </div>
+
+        <!-- DONUT -->
+        <div class="card b-c4" style="padding:18px 20px">
+          <div class="bento-card-label">Distribusi status</div>
+          <div class="donut-wrap">
+            <div class="donut-svg-wrap">
+              <svg viewBox="0 0 100 100" width="100" height="100">
+                <circle cx="50" cy="50" r="38" fill="none" stroke="#f1f5f9" stroke-width="13"/>
+                <circle cx="50" cy="50" r="38" fill="none" stroke="#f59e0b" stroke-width="13"
+                  stroke-dasharray="0 238.76" stroke-linecap="round"
+                  transform="rotate(-90 50 50)" id="donut-pending" style="transition:stroke-dasharray .6s ease"/>
+                <circle cx="50" cy="50" r="38" fill="none" stroke="#16a34a" stroke-width="13"
+                  stroke-dasharray="0 238.76" stroke-linecap="round"
+                  transform="rotate(-90 50 50)" id="donut-lolos" style="transition:stroke-dasharray .6s ease"/>
+                <circle cx="50" cy="50" r="38" fill="none" stroke="#dc2626" stroke-width="13"
+                  stroke-dasharray="0 238.76" stroke-linecap="round"
+                  transform="rotate(-90 50 50)" id="donut-tolak" style="transition:stroke-dasharray .6s ease"/>
+                <circle cx="50" cy="50" r="38" fill="none" stroke="#d97706" stroke-width="13"
+                  stroke-dasharray="0 238.76" stroke-linecap="round"
+                  transform="rotate(-90 50 50)" id="donut-dikembalikan" style="transition:stroke-dasharray .6s ease"/>
+              </svg>
+              <div class="donut-center">
+                <div class="donut-total-num" id="donut-total">0</div>
+                <div class="donut-total-lbl">total</div>
+              </div>
+            </div>
+            <div class="donut-legend">
+              <div class="donut-leg-item">
+                <div class="donut-leg-dot" style="background:#f59e0b"></div>
+                <span class="donut-leg-label">Menunggu</span>
+                <span class="donut-leg-val" id="leg-pending">0</span>
+              </div>
+              <div class="donut-leg-item">
+                <div class="donut-leg-dot" style="background:#16a34a"></div>
+                <span class="donut-leg-label">Lolos</span>
+                <span class="donut-leg-val" id="leg-lolos">0</span>
+              </div>
+              <div class="donut-leg-item">
+                <div class="donut-leg-dot" style="background:#dc2626"></div>
+                <span class="donut-leg-label">Ditolak</span>
+                <span class="donut-leg-val" id="leg-tolak">0</span>
+              </div>
+              <div class="donut-leg-item">
+                <div class="donut-leg-dot" style="background:#d97706"></div>
+                <span class="donut-leg-label">Dikembalikan</span>
+                <span class="donut-leg-val" id="leg-dikembalikan">0</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- AKSI CEPAT -->
+        <div class="card b-c4" style="padding:18px 20px">
+          <div class="bento-card-label">Aksi cepat</div>
+          <a href="daftar.html?filter=pending" class="aksi-btn aksi-btn-warn" id="aksi-pending" style="display:none">
+            <div class="aksi-icon" style="background:#fef3c7">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </div>
+            Permohonan menunggu (<span id="aksi-pending-count">0</span>)
+          </a>
+          <a href="daftar.html?filter=semua" class="aksi-btn">
+            <div class="aksi-icon" style="background:#ecfeff">
+              <svg viewBox="0 0 24 24" fill="none" stroke="var(--c-verifikator)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+            </div>
+            Daftar semua permohonan
+          </a>
+          <a href="daftar.html?filter=lolos" class="aksi-btn">
+            <div class="aksi-icon" style="background:#f0fdf4">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+            Lolos verifikasi
+          </a>
+        </div>
+
+        <!-- RINGKASAN STATUS -->
+        <div class="card b-c4" style="padding:18px 20px">
+          <div class="bento-card-label">Ringkasan status</div>
+          <div class="tahap-row">
+            <div class="tahap-left"><div class="tahap-dot" style="background:var(--c-verifikator)"></div>Total masuk</div>
+            <span class="tahap-val" id="ring-masuk">0</span>
+          </div>
+          <div class="tahap-row">
+            <div class="tahap-left"><div class="tahap-dot" style="background:#f59e0b"></div>Menunggu verifikasi</div>
+            <span class="tahap-val" style="color:#d97706" id="ring-pending">0</span>
+          </div>
+          <div class="tahap-row">
+            <div class="tahap-left"><div class="tahap-dot" style="background:#16a34a"></div>Lolos verifikasi</div>
+            <span class="tahap-val" style="color:#16a34a" id="ring-lolos">0</span>
+          </div>
+          <div class="tahap-row">
+            <div class="tahap-left"><div class="tahap-dot" style="background:#dc2626"></div>Ditolak</div>
+            <span class="tahap-val" style="color:#dc2626" id="ring-tolak">0</span>
+          </div>
+          <div class="tahap-row">
+            <div class="tahap-left"><div class="tahap-dot" style="background:#d97706"></div>Dikembalikan</div>
+            <span class="tahap-val" style="color:#d97706" id="ring-dikembalikan">0</span>
+          </div>
+        </div>
+
+        <!-- BLOCKCHAIN STRIP -->
+        <div class="b-c12 bc-strip">
+          <div class="bc-strip-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="9" height="9" rx="1"/><rect x="13" y="2" width="9" height="9" rx="1"/><rect x="2" y="13" width="9" height="9" rx="1"/><rect x="13" y="13" width="9" height="9" rx="1"/></svg>
+          </div>
+          <div class="bc-strip-text" style="flex:1">
+            <div class="bc-strip-title">Integritas Blockchain Aktif</div>
+            <div class="bc-strip-sub">Setiap keputusan verifikasi dicatat secara permanen menggunakan SHA-256 Proof-of-Work dan tidak dapat diubah.</div>
+          </div>
+          <div class="bc-strip-badge">● AKTIF</div>
+        </div>
+
+        <!-- TABEL -->
+        <div class="card b-c12" style="padding:18px 20px">
+          <div class="tbl-header">
+            <div class="tbl-header-title">Permohonan terbaru</div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <div class="search-bar" style="width:200px;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="text" id="dash-search" placeholder="Cari nama, no. reg..." oninput="filterDashSearch(this.value)"/>
+              </div>
+              <a href="daftar.html?filter=semua" class="tbl-header-link">Lihat semua →</a>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="recent-table">
+              <thead>
+                <tr>
+                  <th>No. Reg</th>
+                  <th>Pemohon</th>
+                  <th>Usaha</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="tbl-recent">
+                <tr><td colspan="4" style="text-align:center;padding:32px;color:var(--gray-400)">
+                  <div style="display:flex;flex-direction:column;align-items:center;gap:8px">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width:28px;height:28px;color:var(--gray-300)"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    Memuat data...
+                  </div>
+                </td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div><!-- /bento-grid -->
+    </div>
+  </div>
+</div>
+
+<script src="../js/auth.js"></script>
+<script src="../js/blockchain.js"></script>
+<script src="../js/verifikator-app.js"></script>
+<script>
+const _origInitDashboard = initDashboard;
+initDashboard = async function() {
+  const session = requireAuth('verifikator');
+  if (!session) return;
+
+  initSidebar('verifikator', 'dashboard', MENU_VERIFIKATOR);
+  renderTopbarUser(session);
+
+  const el = document.getElementById('greeting-date');
+  if (el) {
+    const now = new Date();
+    el.textContent = now.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'})
+      + ' · ' + now.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}) + ' WIB';
+  }
+
+  const namaDepan = session.namaLengkap?.split(' ')[0] || session.username;
+  const sapaNama = document.getElementById('sapa-nama');
+  if (sapaNama) sapaNama.textContent = namaDepan;
+
+  chain = await initChain();
+  const stats = hitungStats(chain);
+
+  // Stat cards
+  setEl('stat-masuk',   stats.masuk);
+  setEl('stat-pending', stats.pending);
+  setEl('stat-lolos',   stats.lolos);
+  setEl('stat-tolak-dikembalikan', (stats.tolak||0) + (stats.dikembalikan||0));
+
+  // Ringkasan
+  setEl('ring-masuk',        stats.masuk);
+  setEl('ring-pending',      stats.pending);
+  setEl('ring-lolos',        stats.lolos);
+  setEl('ring-tolak',        stats.tolak);
+  setEl('ring-dikembalikan', stats.dikembalikan||0);
+
+  // Alert
+  if (stats.pending > 0) {
+    const alertEl = document.getElementById('alert-pending');
+    if (alertEl) alertEl.classList.add('show');
+    setEl('alert-count', stats.pending);
+    const aksiPending = document.getElementById('aksi-pending');
+    if (aksiPending) aksiPending.style.display = 'flex';
+    setEl('aksi-pending-count', stats.pending);
+  }
+
+  // Progress bar
+  const pct = (n) => stats.masuk > 0 ? Math.round(n / stats.masuk * 100) : 0;
+  setTimeout(() => {
+    const setBar = (id, w) => { const b = document.getElementById(id); if(b) b.style.width = w + '%'; };
+    setBar('bar-pending', pct(stats.pending));
+    setBar('bar-lolos',   pct(stats.lolos));
+    setBar('bar-tolak',   pct((stats.tolak||0) + (stats.dikembalikan||0)));
+  }, 200);
+
+  // Donut
+  setEl('donut-total',      stats.masuk);
+  setEl('leg-pending',      stats.pending);
+  setEl('leg-lolos',        stats.lolos);
+  setEl('leg-tolak',        stats.tolak);
+  setEl('leg-dikembalikan', stats.dikembalikan||0);
+  renderDonut(stats);
+
+  // Greeting badges
+  updateGreetingBadges(stats.pending, stats.lolos);
+
+  // Tabel
+  renderRecentTable();
+};
+
+function updateGreetingBadges(pending, lolos) {
+  const wrap = document.getElementById('greeting-badges');
+  if (!wrap) return;
+  let html = '';
+  if (pending > 0)
+    html += `<span class="dash-badge dash-badge-warn">⚠ ${pending} menunggu verifikasi</span>`;
+  if (lolos > 0)
+    html += `<span class="dash-badge dash-badge-succ">✓ ${lolos} lolos verifikasi</span>`;
+  wrap.innerHTML = html;
+}
+
+function filterDashSearch(q) {
+  const keyword = q.toLowerCase().trim();
+  document.querySelectorAll('#tbl-recent tr').forEach(row => {
+    if (row.querySelector('td[colspan]')) return;
+    row.style.display = (!keyword || row.textContent.toLowerCase().includes(keyword)) ? '' : 'none';
+  });
+}
+
+function renderDonut(stats) {
+  const total = stats.masuk || 1;
+  const circ  = 2 * Math.PI * 38;
+  const pPending      = (stats.pending / total) * circ;
+  const pLolos        = (stats.lolos / total) * circ;
+  const pTolak        = (stats.tolak / total) * circ;
+  const pDikembalikan = ((stats.dikembalikan||0) / total) * circ;
+
+  const dPending      = document.getElementById('donut-pending');
+  const dLolos        = document.getElementById('donut-lolos');
+  const dTolak        = document.getElementById('donut-tolak');
+  const dDikembalikan = document.getElementById('donut-dikembalikan');
+
+  if (dPending) {
+    dPending.setAttribute('stroke-dasharray', pPending + ' ' + (circ - pPending));
+    dPending.setAttribute('stroke-linecap', pPending>0?'round':'butt');
+  }
+  if (dLolos) {
+    dLolos.setAttribute('stroke-dasharray', pLolos + ' ' + (circ - pLolos));
+    dLolos.setAttribute('transform', `rotate(${-90 + (pPending/circ)*360} 50 50)`);
+    dLolos.setAttribute('stroke-linecap', pLolos>0?'round':'butt');
+  }
+  if (dTolak) {
+    dTolak.setAttribute('stroke-dasharray', pTolak + ' ' + (circ - pTolak));
+    dTolak.setAttribute('transform', `rotate(${-90 + ((pPending+pLolos)/circ)*360} 50 50)`);
+    dTolak.setAttribute('stroke-linecap', pTolak>0?'round':'butt');
+  }
+  if (dDikembalikan) {
+    dDikembalikan.setAttribute('stroke-dasharray', pDikembalikan + ' ' + (circ - pDikembalikan));
+    dDikembalikan.setAttribute('transform', `rotate(${-90 + ((pPending+pLolos+pTolak)/circ)*360} 50 50)`);
+    dDikembalikan.setAttribute('stroke-linecap', pDikembalikan>0?'round':'butt');
+  }
+}
+
+function renderRecentTable() {
+  const noRegs = getSemuaNoReg(chain);
+  const relevan = noRegs.filter(nr => {
+    const adaPermit = chain.some(b => b.data.noReg === nr &&
+      (b.data.type === BLOCK_TYPE.PERMIT_APPLICATION || b.data.type === BLOCK_TYPE.PERMIT_REVISION));
+    if (!adaPermit) return false;
+    const s = getStatusTerkini(chain, nr);
+    const adaVerif = chain.some(b => b.data.noReg === nr && b.data.type === BLOCK_TYPE.VERIFICATION_DECISION);
+    if ((s === 'APPROVED' || s === 'REJECTED') && !adaVerif) return false;
+    return true;
+  }).reverse().slice(0, 5);
+
+  const tbody = document.getElementById('tbl-recent');
+  if (!tbody) return;
+
+  if (relevan.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;padding:28px;color:var(--gray-400)">Belum ada permohonan</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = relevan.map(nr => {
+    const blok = getBlokPertama(chain, nr);
+    const isInvVF = chain.some(b=>b.data&&b.data.noReg===nr&&b.data.type==='BLOCKCHAIN_INVALID');
+    const [color, label] = getStatusVerifLabel(chain, nr);
+    return `<tr class="tr-clickable" onclick="location.href='detail.html?noreg=${nr}'" style="cursor:pointer" onmouseover="this.style.background='#f0fdfe'" onmouseout="this.style.background=''">
+      <td class="td-mono" style="font-size:11px">${nr}</td>
+      <td style="font-weight:600;font-size:12.5px;color:var(--navy)">${blok?.data?.namaPemohon || '—'}</td>
+      <td style="font-size:12px;color:var(--gray-600)">${blok?.data?.namaUsaha || '—'}</td>
+      <td>${isInvVF ? '<span style=\"display:inline-block;padding:3px 10px;border-radius:99px;font-size:10.5px;font-weight:700;background:#fef2f2;color:#dc2626;border:1.5px solid #fca5a5\">⚠️ Blockchain Invalid</span>' : `<span style="display:inline-block;padding:3px 10px;border-radius:99px;font-size:10.5px;font-weight:700;background:${color}18;color:${color};border:1.5px solid ${color}40">${label}</span>`}</td>
+    </tr>`;
+  }).join('');
+}
+
+initDashboard();
+</script>
+</body>
+</html>

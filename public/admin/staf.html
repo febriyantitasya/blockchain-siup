@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Kelola Staf — Admin SIUP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/variables.css"/>
+  <link rel="stylesheet" href="../css/global.css"/>
+  <style>
+    :root { --c-admin:#374151; }
+    #sidebar, .sidebar { background:#1e293b !important; }
+    .sb-logo-text h2 { color:#fff !important; }
+    .sb-logo-text p  { color:rgba(255,255,255,.5) !important; }
+    .sb-item { color:rgba(255,255,255,.65) !important; }
+    .sb-item:hover { color:#fff !important; }
+    .sb-item.active { color:#fff !important; }
+    .sb-icon { color:inherit !important; }
+    .sb-logout { color:rgba(255,255,255,.5) !important; }
+
+    /* Stat mini */
+    .stat-mini { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:16px; }
+    .sm-card { background:#fff; border:1px solid #e2e8f0; border-radius:14px; padding:16px 18px; border-left:4px solid #e2e8f0; box-shadow:0 1px 4px rgba(0,0,0,.04); }
+    .sm-val { font-family:'Plus Jakarta Sans',sans-serif; font-size:26px; font-weight:800; line-height:1; margin-bottom:4px; }
+    .sm-lbl { font-size:11px; color:#64748b; }
+
+    /* Card */
+    .page-content .card { border-radius:14px; overflow:hidden; box-shadow:0 1px 4px rgba(0,0,0,.05); border:1px solid #e2e8f0; }
+    .card-head { padding:13px 18px; border-bottom:1.5px solid #f1f5f9; display:flex; align-items:center; justify-content:space-between; background:#fafbfc; flex-wrap:wrap; gap:8px; }
+    .card-title { font-family:'Plus Jakarta Sans',sans-serif; font-size:13px; font-weight:700; color:#0f2d4a; display:flex; align-items:center; gap:7px; }
+    .card-title svg { width:14px; height:14px; }
+
+    /* Table */
+    .tbl-wrap { overflow-x:auto; }
+    .page-content table { width:100%; border-collapse:collapse; }
+    .page-content table th { text-align:left; font-size:10px; font-weight:700; letter-spacing:.5px; text-transform:uppercase; padding:10px 16px; border-bottom:2px solid #f1f5f9; color:#64748b; background:#fafbfc; white-space:nowrap; }
+    .page-content table td { padding:12px 16px; border-bottom:1px solid #f8fafc; font-size:12.5px; color:#475569; vertical-align:middle; }
+    .page-content table tr:last-child td { border-bottom:none; }
+    .page-content table tbody tr:hover td { background:#f8faff; }
+
+    /* Badge */
+    .badge { display:inline-flex; align-items:center; gap:4px; padding:3px 9px; border-radius:99px; font-size:10.5px; font-weight:700; font-family:'Plus Jakarta Sans',sans-serif; white-space:nowrap; }
+    .b-green  { background:#f0fdf4; color:#16a34a; border:1.5px solid #bbf7d0; }
+    .b-red    { background:#fef2f2; color:#dc2626; border:1.5px solid #fecaca; }
+    .b-teal   { background:#ecfeff; color:#0e7490; border:1.5px solid #a5f3fc; }
+    .b-blue   { background:#eff6ff; color:#1d4ed8; border:1.5px solid #bfdbfe; }
+    .b-purple { background:#f5f3ff; color:#6d28d9; border:1.5px solid #ddd6fe; }
+    .b-pink   { background:#fdf2f8; color:#be185d; border:1.5px solid #fbcfe8; }
+    .b-gold   { background:#fefce8; color:#a16207; border:1.5px solid #fde68a; }
+    .b-gray   { background:#f1f5f9; color:#475569; border:1.5px solid #cbd5e1; }
+
+    /* Btn */
+    .btn { display:inline-flex !important; align-items:center !important; justify-content:center !important; gap:5px !important; border-radius:8px !important; font-family:'Plus Jakarta Sans',sans-serif !important; font-weight:700 !important; cursor:pointer !important; transition:all .15s !important; white-space:nowrap !important; line-height:1 !important; }
+    .btn-admin { background:#374151 !important; color:#fff !important; border:none !important; padding:8px 14px !important; font-size:12.5px !important; }
+    .btn-admin:hover { background:#1f2937 !important; }
+    .btn-outline { background:#fff !important; border:1.5px solid #e2e8f0 !important; color:#475569 !important; }
+    .btn-outline:hover { border-color:#374151 !important; color:#374151 !important; }
+    .btn-sm { padding:5px 11px !important; font-size:11px !important; border-radius:7px !important; }
+    .btn-primary { background:#374151 !important; color:#fff !important; border:none !important; }
+
+    /* Mono */
+    .mono { font-family:'JetBrains Mono',monospace; font-size:11.5px; font-weight:600; color:#374151; }
+
+    /* Action set */
+    .action-set { display:flex; gap:8px; align-items:center; }
+
+    /* Toggle switch */
+    .sw-toggle { width:38px; height:22px; background:#e2e8f0; border-radius:11px; position:relative; cursor:pointer; border:none; transition:background .2s; flex-shrink:0; display:inline-flex; align-items:center; padding:0; }
+    .sw-toggle::after { content:''; position:absolute; width:16px; height:16px; background:#fff; border-radius:50%; left:3px; transition:left .2s; box-shadow:0 1px 3px rgba(0,0,0,.25); }
+    .sw-toggle.on { background:#16a34a; }
+    .sw-toggle.on::after { left:19px; }
+
+    /* Modal */
+    .modal-overlay { position:fixed; inset:0; background:rgba(10,22,40,.6); z-index:1000; display:flex; align-items:center; justify-content:center; padding:20px; opacity:0; pointer-events:none; transition:opacity .2s; backdrop-filter:blur(4px); }
+    .modal-overlay.show { opacity:1; pointer-events:all; }
+    .modal-box { background:#fff; border-radius:16px; padding:28px; width:100%; box-shadow:0 20px 60px rgba(0,0,0,.18); transform:translateY(12px); transition:transform .2s; max-height:90vh; overflow-y:auto; }
+    .modal-overlay.show .modal-box { transform:translateY(0); }
+    .modal-title { font-family:'Plus Jakarta Sans',sans-serif; font-size:16px; font-weight:800; color:#0f2d4a; display:flex; align-items:center; gap:8px; margin-bottom:16px; }
+    .form-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    .form-group { display:flex; flex-direction:column; gap:5px; margin-bottom:12px; }
+    .form-group label { font-size:11.5px; font-weight:700; color:#334155; font-family:'Plus Jakarta Sans',sans-serif; }
+    .form-group input, .form-group select { padding:9px 12px; border:1.5px solid #e2e8f0; border-radius:9px; font-size:13px; font-family:inherit; outline:none; width:100%; transition:border-color .15s; }
+    .form-group input:focus, .form-group select:focus { border-color:#374151; box-shadow:0 0 0 3px rgba(55,65,81,.1); }
+    .modal-footer { display:flex; gap:10px; margin-top:16px; justify-content:flex-end; padding-top:14px; border-top:1px solid #f1f5f9; }
+  </style>
+  
+</head>
+<body class="admin-page">
+<div class="app-shell">
+  <div id="sidebar"></div>
+  <div class="main-area">
+    <div class="topbar">
+      <div class="topbar-left">
+        <h1 id="topbar-title">Kelola Staf</h1>
+        <div class="breadcrumb">Admin / Kelola Staf</div>
+      </div>
+      <div class="topbar-right" id="topbar-user"></div>
+    </div>
+    <div class="page-content">
+      <!-- Stat mini -->
+      <div class="stat-mini" id="stat-mini-staf">
+        <div class="sm-card" style="border-left-color:#374151">
+          <div class="sm-val" style="color:#374151" id="sm-total">—</div>
+          <div class="sm-lbl">Total Staf</div>
+        </div>
+        <div class="sm-card" style="border-left-color:#16a34a">
+          <div class="sm-val" style="color:#16a34a" id="sm-aktif">—</div>
+          <div class="sm-lbl">Aktif</div>
+        </div>
+        <div class="sm-card" style="border-left-color:#dc2626">
+          <div class="sm-val" style="color:#dc2626" id="sm-nonaktif">—</div>
+          <div class="sm-lbl">Nonaktif</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            Daftar Staf
+          </div>
+          <button class="btn btn-admin" onclick="bukaModalTambah()">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Tambah Staf
+          </button>
+        </div>
+        <div style="display:flex;gap:10px;padding:12px 18px;border-bottom:1px solid #f1f5f9;flex-wrap:wrap;align-items:center;background:#fff">
+          <div style="position:relative;display:flex;align-items:center;flex:1;min-width:180px">
+            <img src="data:image/svg+xml,%3Csvg width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cline x1='21' y1='21' x2='16.65' y2='16.65'/%3E%3C/svg%3E" width="14" height="14" style="position:absolute;left:10px;pointer-events:none;flex-shrink:0" alt=""/>
+            <input type="text" id="search-staf" placeholder="Cari nama atau username..." oninput="filterStaf(this.value)" style="width:100%;padding:8px 12px 8px 32px;border:1.5px solid #e2e8f0;border-radius:9px;font-size:12.5px;color:#334155;outline:none;font-family:inherit;background:#fff"/>
+          </div>
+          <select id="filter-role" onchange="filterStaf(document.getElementById('search-staf').value)" style="padding:8px 12px;border:1.5px solid #e2e8f0;border-radius:9px;font-size:12.5px;color:#334155;background:#fff;font-family:inherit;outline:none">
+            <option value="">Semua Role</option>
+            <option value="verifikator">Verifikator</option>
+            <option value="timteknis">Tim Teknis</option>
+            <option value="koordinator">Koordinator</option>
+            <option value="sekretaris">Sekretaris</option>
+            <option value="kepala_dinas">Kepala Dinas</option>
+          </select>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Nama</th>
+                <th>Username</th>
+                <th>Role</th>
+                <th>NIP</th>
+                <th>Status</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tbl-staf">
+              <tr><td colspan="7" style="text-align:center;padding:28px;color:#94a3b8">Memuat...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Tambah/Edit Staf -->
+<div class="modal-overlay" id="modal-staf">
+  <div class="modal-box">
+    <div class="modal-title" id="modal-staf-title">Tambah Staf Baru</div>
+    <input type="hidden" id="staf-id"/>
+    <div class="form-row">
+      <div class="form-group" style="grid-column:span 2">
+        <label>Nama Lengkap *</label>
+        <input type="text" id="staf-nama" placeholder="Nama lengkap staf"/>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Username *</label>
+        <input type="text" id="staf-username" placeholder="username"/>
+      </div>
+      <div class="form-group">
+        <label>Email *</label>
+        <input type="email" id="staf-email" placeholder="email@dpmptsp.go.id"/>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Role *</label>
+        <select id="staf-role">
+          <option value="">-- Pilih Role --</option>
+          <option value="verifikator">Verifikator</option>
+          <option value="timteknis">Tim Teknis</option>
+          <option value="koordinator">Koordinator</option>
+          <option value="sekretaris">Sekretaris</option>
+          <option value="kepala_dinas">Kepala Dinas</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Password <span id="pw-hint" style="color:var(--gray-400);font-weight:400">(kosongkan jika tidak diubah)</span></label>
+        <input type="password" id="staf-password" placeholder="Min. 6 karakter"/>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>NIP</label>
+        <input type="text" id="staf-nip" placeholder="NIP (opsional)"/>
+      </div>
+      <div class="form-group">
+        <label>Jabatan</label>
+        <input type="text" id="staf-jabatan" placeholder="Jabatan (opsional)"/>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="tutupModal('modal-staf')">Batal</button>
+      <button class="btn btn-primary" onclick="simpanStaf()" style="background:var(--c-admin);border-color:var(--c-admin)" id="btn-simpan-staf">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Konfirmasi Toggle Aktif -->
+<div class="modal-overlay" id="modal-toggle">
+  <div class="modal-box" style="max-width:360px;text-align:center">
+    <div style="width:48px;height:48px;border-radius:12px;margin:0 auto 16px;display:flex;align-items:center;justify-content:center" id="toggle-icon-wrap">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    </div>
+    <div class="modal-title" id="toggle-title" style="text-align:center">Nonaktifkan Staf?</div>
+    <div style="font-size:13px;color:var(--gray-500);margin-bottom:20px" id="toggle-desc"></div>
+    <div class="modal-footer" style="justify-content:center">
+      <button class="btn btn-outline" onclick="tutupModal('modal-toggle')">Batal</button>
+      <button class="btn btn-primary" id="btn-toggle-confirm" style="background:#dc2626;border-color:#dc2626">Ya, Nonaktifkan</button>
+    </div>
+  </div>
+</div>
+
+<script src="../js/auth.js"></script>
+<script src="../js/admin-app.js"></script>
+<script>
+let semuaStaf = [];
+let session;
+
+async function initStaf() {
+  session = requireAuth('admin');
+  if (!session) return;
+  initAdminSidebar('staf');
+  renderTopbarUser(session);
+  await muatStaf();
+}
+
+async function muatStaf() {
+  const res = await adminFetch('/admin/staf');
+  if (!res.ok) { showToast('Gagal memuat data staf.', 'danger'); return; }
+  semuaStaf = res.data || [];
+  renderTabelStaf(semuaStaf);
+}
+
+function renderTabelStaf(data) {
+  const tbody = document.getElementById('tbl-staf');
+  if (!data.length) {
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:28px;color:var(--gray-400)">Belum ada staf terdaftar.</td></tr>';
+    return;
+  }
+  // Update stat mini
+  const total = data.length;
+  const aktif = data.filter(s => s.is_active).length;
+  const nonaktif = total - aktif;
+  const smTotal = document.getElementById('sm-total');
+  const smAktif = document.getElementById('sm-aktif');
+  const smNonaktif = document.getElementById('sm-nonaktif');
+  if(smTotal) smTotal.textContent = total;
+  if(smAktif) smAktif.textContent = aktif;
+  if(smNonaktif) smNonaktif.textContent = nonaktif;
+
+  tbody.innerHTML = data.map((s, i) => `
+    <tr>
+      <td style="color:#94a3b8;font-size:12px">${i+1}</td>
+      <td>
+        <div style="font-weight:600;color:#0f2d4a">${s.name}</div>
+        <div style="font-size:11px;color:#94a3b8">${s.email || '—'}</div>
+      </td>
+      <td><span class="mono">${s.username}</span></td>
+      <td>${badgeRole(s.role)}</td>
+      <td style="font-size:12px;color:#94a3b8;font-family:'JetBrains Mono',monospace">${s.nip || '—'}</td>
+      <td>${s.is_active
+        ? '<span class="badge b-green">● Aktif</span>'
+        : '<span class="badge b-red">● Nonaktif</span>'
+      }</td>
+      <td>
+        <div class="action-set">
+          <button class="btn btn-outline btn-sm" onclick="bukaModalEdit(${s.id})" style="padding:5px 11px;font-size:11px;border-radius:7px;border:1.5px solid #e2e8f0;color:#475569;background:#fff;font-family:'Plus Jakarta Sans',sans-serif;font-weight:700">✏️ Edit</button>
+          <button class="sw-toggle ${s.is_active ? 'on' : ''}" title="${s.is_active ? 'Nonaktifkan' : 'Aktifkan'}" onclick="konfirmasiToggle(${s.id}, ${s.is_active}, '${s.name}')"></button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function filterStaf(q) {
+  const role = document.getElementById('filter-role').value;
+  const filtered = semuaStaf.filter(s => {
+    const matchQ = !q || s.name.toLowerCase().includes(q.toLowerCase()) || s.username.toLowerCase().includes(q.toLowerCase());
+    const matchRole = !role || s.role === role;
+    return matchQ && matchRole;
+  });
+  renderTabelStaf(filtered);
+}
+
+function bukaModalTambah() {
+  document.getElementById('modal-staf-title').textContent = 'Tambah Staf Baru';
+  document.getElementById('staf-id').value = '';
+  document.getElementById('staf-nama').value = '';
+  document.getElementById('staf-username').value = '';
+  document.getElementById('staf-email').value = '';
+  document.getElementById('staf-role').value = '';
+  document.getElementById('staf-password').value = '';
+  document.getElementById('staf-nip').value = '';
+  document.getElementById('staf-jabatan').value = '';
+  document.getElementById('staf-username').disabled = false;
+  document.getElementById('staf-email').disabled = false;
+  document.getElementById('pw-hint').style.display = 'none';
+  bukaModal('modal-staf');
+}
+
+function bukaModalEdit(id) {
+  const s = semuaStaf.find(x => x.id === id);
+  if (!s) return;
+  document.getElementById('modal-staf-title').textContent = 'Edit Staf';
+  document.getElementById('staf-id').value = s.id;
+  document.getElementById('staf-nama').value = s.name;
+  document.getElementById('staf-username').value = s.username;
+  document.getElementById('staf-email').value = s.email || '';
+  document.getElementById('staf-role').value = s.role;
+  document.getElementById('staf-password').value = '';
+  document.getElementById('staf-nip').value = s.nip || '';
+  document.getElementById('staf-jabatan').value = s.jabatan || '';
+  document.getElementById('staf-username').disabled = true;
+  document.getElementById('staf-email').disabled = true;
+  document.getElementById('pw-hint').style.display = '';
+  bukaModal('modal-staf');
+}
+
+async function simpanStaf() {
+  const id = document.getElementById('staf-id').value;
+  const body = {
+    namaLengkap : document.getElementById('staf-nama').value.trim(),
+    username    : document.getElementById('staf-username').value.trim(),
+    email       : document.getElementById('staf-email').value.trim(),
+    role        : document.getElementById('staf-role').value,
+    password    : document.getElementById('staf-password').value,
+    nip         : document.getElementById('staf-nip').value.trim(),
+    jabatan     : document.getElementById('staf-jabatan').value.trim(),
+    adminId     : session?.id,
+  };
+
+  if (!body.namaLengkap || !body.role) {
+    showToast('Nama dan Role wajib diisi.', 'danger'); return;
+  }
+  if (!id && !body.password) {
+    showToast('Password wajib diisi untuk staf baru.', 'danger'); return;
+  }
+
+  const btn = document.getElementById('btn-simpan-staf');
+  btn.disabled = true; btn.textContent = 'Menyimpan...';
+
+  try {
+    const url = id ? '/admin/staf/' + id : '/admin/staf';
+    const method = id ? 'PUT' : 'POST';
+    const res = await adminFetch(url, { method, body: JSON.stringify(body) });
+    if (!res.ok) { showToast(res.message || 'Gagal menyimpan.', 'danger'); return; }
+    showToast(id ? 'Data staf berhasil diperbarui.' : 'Staf baru berhasil ditambahkan.', 'success');
+    tutupModal('modal-staf');
+    await muatStaf();
+  } catch (e) {
+    showToast('Terjadi kesalahan. Silakan coba lagi.', 'danger');
+  } finally {
+    btn.disabled = false; btn.textContent = 'Simpan';
+  }
+}
+
+let toggleTarget = null;
+
+function konfirmasiToggle(id, isActive, nama) {
+  toggleTarget = { id, isActive };
+  const title = document.getElementById('toggle-title');
+  const desc  = document.getElementById('toggle-desc');
+  const iconWrap = document.getElementById('toggle-icon-wrap');
+  const btnConfirm = document.getElementById('btn-toggle-confirm');
+
+  if (isActive) {
+    title.textContent = 'Nonaktifkan Staf?';
+    desc.textContent  = 'Akun "' + nama + '" akan dinonaktifkan. Staf ini tidak dapat login hingga diaktifkan kembali.';
+    iconWrap.style.background = '#fef2f2'; iconWrap.style.color = '#dc2626';
+    btnConfirm.style.background = '#dc2626'; btnConfirm.style.borderColor = '#dc2626';
+    btnConfirm.textContent = 'Ya, Nonaktifkan';
+  } else {
+    title.textContent = 'Aktifkan Staf?';
+    desc.textContent  = 'Akun "' + nama + '" akan diaktifkan kembali.';
+    iconWrap.style.background = '#f0fdf4'; iconWrap.style.color = '#16a34a';
+    btnConfirm.style.background = '#16a34a'; btnConfirm.style.borderColor = '#16a34a';
+    btnConfirm.textContent = 'Ya, Aktifkan';
+  }
+
+  document.getElementById('btn-toggle-confirm').onclick = eksekusiToggle;
+  bukaModal('modal-toggle');
+}
+
+async function eksekusiToggle() {
+  if (!toggleTarget) return;
+  const res = await adminFetch('/admin/staf/' + toggleTarget.id + '/toggle', {
+    method: 'POST',
+    body: JSON.stringify({ adminId: session?.id })
+  });
+  if (!res.ok) { showToast('Gagal memperbarui status.', 'danger'); return; }
+  showToast('Status staf berhasil diperbarui.', 'success');
+  toggleTarget = null;
+  tutupModal('modal-toggle');
+  await muatStaf();
+}
+
+initStaf();
+</script>
+</body>
+</html>

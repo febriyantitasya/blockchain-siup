@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Laporan Rekap — Kepala Dinas SIUP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/variables.css"/>
+  <link rel="stylesheet" href="../css/global.css"/>
+  <link rel="stylesheet" href="../css/ketua.css"/>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <style>
+    /* Layout 2 kolom */
+    .lap-layout {
+      display:grid;
+      grid-template-columns:1fr 260px;
+      gap:14px;
+      align-items:start;
+    }
+    @media(max-width:1100px){.lap-layout{grid-template-columns:1fr;}}
+    .lap-sidebar { position:sticky; top:calc(var(--topbar-h)+16px); display:flex; flex-direction:column; gap:14px; }
+
+    /* Stat cards */
+    .stat-row { display:grid; grid-template-columns:repeat(5,1fr); gap:12px; margin-bottom:18px; }
+    @media(max-width:900px){.stat-row{grid-template-columns:repeat(3,1fr);}}
+    .slap-card {
+      background:#fff; border:1px solid var(--gray-200); border-radius:14px;
+      padding:16px 18px; box-shadow:0 1px 4px rgba(0,0,0,.04);
+      cursor:pointer; transition:all .15s; position:relative; overflow:hidden;
+      border-left:4px solid var(--gray-200);
+    }
+    .slap-card.pink   { border-left-color:var(--c-kepala-dinas); }
+    .slap-card.green  { border-left-color:#16a34a; }
+    .slap-card.red    { border-left-color:#dc2626; }
+    .slap-card.orange { border-left-color:#d97706; }
+    .slap-card:hover { transform:translateY(-2px); box-shadow:0 6px 16px rgba(0,0,0,.08); }
+    .slap-card.active { box-shadow:0 0 0 2px var(--c-kepala-dinas); }
+    .slap-num { font-family:var(--font-display); font-size:30px; font-weight:800; color:var(--navy); line-height:1; margin-bottom:4px; margin-top:10px; }
+    .slap-lbl { font-size:11px; color:var(--gray-500); font-weight:500; }
+    .slap-icon { width:34px; height:34px; border-radius:9px; display:flex; align-items:center; justify-content:center; }
+    .slap-icon svg { width:16px; height:16px; }
+
+    /* Chart */
+    .lap-card { background:#fff; border:1px solid var(--gray-200); border-radius:14px; overflow:hidden; margin-bottom:14px; box-shadow:0 1px 4px rgba(0,0,0,.04); }
+    .lap-card:last-child { margin-bottom:0; }
+    .lap-card-title { font-family:var(--font-display); font-size:13px; font-weight:700; color:var(--navy); display:flex; align-items:center; gap:7px; }
+    .lap-card-title svg { width:13px; height:13px; }
+    .lap-card-header { display:flex; align-items:center; justify-content:space-between; padding:13px 18px; border-bottom:1.5px solid var(--gray-100); background:#fafbfc; flex-wrap:wrap; gap:8px; }
+    .lap-card-body { padding:16px 18px; }
+    .chart-legend { display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+    .chart-legend-item { display:flex; align-items:center; gap:5px; font-size:11px; color:var(--gray-600); }
+    .chart-legend-dot { width:8px; height:8px; border-radius:2px; flex-shrink:0; }
+
+    /* Bar chart */
+    .bar-chart { display:flex; align-items:flex-end; gap:6px; height:120px; padding-bottom:22px; position:relative; }
+    .bar-chart::after { content:''; position:absolute; bottom:22px; left:0; right:0; height:1px; background:var(--gray-100); }
+    .bar-group { display:flex; flex-direction:column; align-items:center; gap:4px; flex:1; }
+    .bar-wrap { display:flex; gap:2px; align-items:flex-end; height:90px; }
+    .bar { flex:1; border-radius:4px 4px 0 0; min-width:10px; position:relative; cursor:pointer; transition:opacity .15s; }
+    .bar:hover { opacity:.75; }
+    .bar-label { font-size:9.5px; color:var(--gray-400); text-align:center; white-space:nowrap; }
+
+    /* Activity */
+    .act-item { display:flex; align-items:flex-start; gap:10px; padding:10px 0; border-bottom:1px solid #f8fafc; position:relative; }
+    .act-item:last-child { border-bottom:none; }
+    .act-item::before { content:''; position:absolute; left:0; top:0; bottom:0; width:3px; }
+    .act-item[data-type="HEAD_DECISION"]::before         { background:var(--gold); }
+    .act-item[data-type="SECRETARY_DECISION"]::before   { background:var(--c-sekretaris); }
+    .act-item[data-type="COORDINATOR_DECISION"]::before { background:#6d28d9; }
+    .act-item[data-type="VERIFICATION_DECISION"]::before{ background:#0e7490; }
+    .act-item[data-type="FIELD_SURVEY"]::before         { background:#047857; }
+    .act-item::before { content:''; position:absolute; left:0; top:0; bottom:0; width:3px; border-radius:0; }
+    .act-item[data-type="HEAD_DECISION"]::before         { background:var(--gold); }
+    .act-item[data-type="SECRETARY_DECISION"]::before   { background:var(--c-kepala-dinas); }
+    .act-item[data-type="COORDINATOR_DECISION"]::before { background:#6d28d9; }
+    .act-item[data-type="VERIFICATION_DECISION"]::before{ background:#0e7490; }
+    .act-item[data-type="FIELD_SURVEY"]::before         { background:#047857; }
+    .act-icon { width:30px; height:30px; border-radius:8px; flex-shrink:0; display:flex; align-items:center; justify-content:center; margin-left:10px; }
+    .act-icon svg { width:13px; height:13px; }
+    .act-title { font-size:12.5px; font-weight:700; color:var(--gray-800); font-family:var(--font-display); }
+    .act-meta  { font-size:11px; color:var(--gray-500); margin-top:2px; }
+    .act-badge { font-size:10px; font-weight:700; padding:2px 8px; border-radius:99px; white-space:nowrap; flex-shrink:0; font-family:var(--font-display); margin-right:0; }
+
+    /* Donut */
+    .donut-wrap-sm { position:relative; width:72px; height:72px; }
+    .donut-wrap-sm svg { width:72px; height:72px; }
+    .donut-center-sm { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+    .donut-val-sm { font-family:var(--font-display); font-size:13px; font-weight:800; color:var(--navy); }
+    .donut-lbl-sm { font-size:8px; color:var(--gray-400); }
+
+    /* Summary */
+    .sum-item { display:flex; align-items:center; justify-content:space-between; padding:10px 12px; background:var(--gray-50); border-radius:10px; border:1px solid var(--gray-100); cursor:pointer; transition:all .15s; }
+    .sum-item:hover { background:#fefce8; border-color:#fde68a; }
+    .sum-item + .sum-item { margin-top:8px; }
+    .sum-left { display:flex; align-items:center; gap:8px; }
+    .sum-icon { width:26px; height:26px; border-radius:7px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+    .sum-icon svg { width:12px; height:12px; }
+    .sum-lbl { font-size:11.5px; color:var(--gray-700); font-weight:500; }
+    .sum-bar-wrap { height:3px; background:var(--gray-200); border-radius:2px; margin-top:3px; width:80px; }
+    .sum-bar { height:100%; border-radius:2px; transition:width .6s; }
+    .sum-val { font-family:var(--font-display); font-size:15px; font-weight:800; color:var(--navy); }
+
+    /* Filter badge */
+    .filter-badge { display:none; padding:2px 9px; border-radius:99px; font-size:11px; font-weight:700; background:var(--c-kepala-dinas); color:#fff; }
+    .filter-badge.show { display:inline-block; }
+  
+    /* Modal detail alur */
+    .alur-overlay {
+      position:fixed; inset:0; background:rgba(10,22,40,.55);
+      z-index:1000; display:flex; align-items:center; justify-content:center;
+      padding:20px; opacity:0; pointer-events:none;
+      transition:opacity .2s ease; backdrop-filter:blur(4px);
+    }
+    .alur-overlay.show { opacity:1; pointer-events:all; }
+    .alur-box {
+      background:#fff; border-radius:16px; width:100%; max-width:560px;
+      max-height:88vh; overflow-y:auto;
+      box-shadow:0 24px 60px rgba(0,0,0,.18);
+      transform:translateY(16px); transition:transform .22s ease;
+    }
+    .alur-overlay.show .alur-box { transform:translateY(0); }
+    .alur-head {
+      padding:18px 22px 14px; border-bottom:1px solid var(--gray-100);
+      display:flex; align-items:flex-start; justify-content:space-between;
+      gap:12px; position:sticky; top:0; background:#fff;
+      border-radius:16px 16px 0 0; z-index:1;
+    }
+    .alur-close {
+      width:28px; height:28px; border-radius:7px; background:var(--gray-100);
+      border:none; color:var(--gray-500); cursor:pointer;
+      display:flex; align-items:center; justify-content:center; flex-shrink:0;
+    }
+    .alur-close svg { width:13px; height:13px; }
+    .alur-body { padding:20px 22px; }
+    .alur-step {
+      display:flex; gap:12px; padding-bottom:16px;
+      position:relative;
+    }
+    .alur-step:not(:last-child)::before {
+      content:''; position:absolute;
+      left:14px; top:28px; bottom:0; width:1.5px;
+      background:var(--gray-200);
+    }
+    .alur-dot {
+      width:28px; height:28px; border-radius:50%; flex-shrink:0;
+      display:flex; align-items:center; justify-content:center;
+      border:2px solid var(--gray-200); background:#fff; z-index:1;
+    }
+    .alur-dot svg { width:12px; height:12px; }
+    .alur-dot.done    { background:var(--success-bg); border-color:var(--success-bdr); }
+    .alur-dot.done svg { color:var(--success); }
+    .alur-dot.tolak   { background:var(--danger-bg);  border-color:var(--danger-bdr); }
+    .alur-dot.tolak svg { color:var(--danger); }
+    .alur-dot.pending { background:#fffbeb; border-color:#fde68a; }
+    .alur-dot.pending svg { color:#d97706; }
+    .alur-content { flex:1; padding-top:2px; }
+    .alur-step-title { font-size:12.5px; font-weight:700; color:var(--gray-800); margin-bottom:2px; }
+    .alur-step-meta  { font-size:11px; color:var(--gray-400); margin-bottom:6px; }
+    .alur-catatan {
+      font-size:12px; color:var(--gray-700); background:var(--gray-50);
+      border:1px solid var(--gray-200); border-radius:8px;
+      padding:8px 12px; line-height:1.6;
+    }
+    .alur-badge {
+      display:inline-flex; align-items:center; gap:4px;
+      padding:2px 8px; border-radius:99px;
+      font-size:10px; font-weight:700; margin-bottom:6px;
+    }
+    .tr-alur { cursor:pointer; }
+    .tr-alur:hover td { background:#fefce8!important; }
+
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <div id="sidebar"></div>
+  <div class="main-area">
+    <div class="topbar">
+      <div class="topbar-left">
+        <h1 id="topbar-title">Laporan Rekap</h1>
+        <div class="breadcrumb" id="breadcrumb">Kepala Dinas / Laporan Rekap</div>
+      </div>
+      <div class="topbar-right" id="topbar-user"></div>
+    </div>
+    <div class="page-content">
+
+      <!-- Header -->
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:16px;flex-wrap:wrap">
+        <div>
+          <h2 style="font-family:var(--font-display);font-size:18px;font-weight:800;color:var(--navy);margin-bottom:3px">Laporan Rekap Permohonan</h2>
+          <p style="font-size:12.5px;color:var(--gray-500)">Ringkasan dan statistik seluruh permohonan SIUP yang telah diproses.</p>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px;flex-shrink:0">
+          <div id="greeting-date" class="greeting-date" style="text-align:right;font-size:12px;color:var(--gray-500)"></div>
+          <div style="display:flex;gap:8px">
+            <button onclick="exportExcel()" class="btn btn-outline btn-sm">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+              Excel
+            </button>
+            <button onclick="exportPDF()" class="btn btn-outline btn-sm">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+              PDF
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 Stat      <!-- 4 Stat Cards -->
+      <div class="stat-row">
+        <div class="slap-card pink" onclick="filterTabel('semua')">
+          <div class="slap-icon" style="background:#fefce8"><svg viewBox="0 0 24 24" fill="none" stroke="#b8860b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></div>
+          <div class="slap-num" id="lap-total" style="color:#b8860b">0</div>
+          <div class="slap-lbl">Total Permohonan</div>
+        </div>
+        <div class="slap-card green" onclick="filterTabel('APPROVED')">
+          <div class="slap-icon" style="background:#f0fdf4"><svg viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+          <div class="slap-num" id="lap-setuju" style="color:#16a34a">0</div>
+          <div class="slap-lbl">Disetujui ke Kadis</div>
+        </div>
+        <div class="slap-card red" onclick="filterTabel('REJECTED')">
+          <div class="slap-icon" style="background:#fef2f2"><svg viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg></div>
+          <div class="slap-num" id="lap-tolak" style="color:#dc2626">0</div>
+          <div class="slap-lbl">Ditolak</div>
+        </div>
+        <div class="slap-card" style="border-left:4px solid #7c3aed" onclick="filterTabel('invalid')">
+          <div class="slap-icon" style="background:#f5f3ff"><svg viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+          <div class="slap-num" id="lap-invalid" style="color:#7c3aed">0</div>
+          <div class="slap-lbl">Blockchain Invalid</div>
+        </div>
+        <div class="slap-card orange" onclick="filterTabel('proses')">
+          <div class="slap-icon" style="background:#fffbeb"><svg viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+          <div class="slap-num" id="lap-proses" style="color:#d97706">0</div>
+          <div class="slap-lbl">Sedang Diproses</div>
+        </div>
+      </div>
+
+      <!-- 2 Kolom Layout -->
+      <div class="lap-layout">
+
+        <!-- KIRI: Chart + Aktivitas Terbaru + Data Permohonan -->
+        <div>
+
+          <!-- Aktivitas Permohonan (Bar Chart) -->
+          <div class="lap-card">
+            <div class="lap-card-header">
+              <div class="lap-card-title">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                Aktivitas Permohonan
+              </div>
+<div style="font-size:11px;color:#b8860b;font-weight:600">● Total Masuk per Bulan</div>
+            </div>
+            <div class="lap-card-body"><div class="bar-chart" id="bar-chart"></div></div>
+          </div>
+
+          <!-- Integritas Blockchain -->
+          <div class="lap-card" style="border-left:4px solid #0f2d4a">
+            <div class="lap-card-header" style="background:#0f2d4a;padding:14px 18px">
+              <div style="display:flex;align-items:center;gap:10px">
+                <div style="width:32px;height:32px;border-radius:9px;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="#7eb3d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><rect x="2" y="2" width="9" height="9" rx="1"/><rect x="13" y="2" width="9" height="9" rx="1"/><rect x="2" y="13" width="9" height="9" rx="1"/><rect x="13" y="13" width="9" height="9" rx="1"/></svg>
+                </div>
+                <div>
+                  <div style="font-family:var(--font-display);font-size:13px;font-weight:700;color:#fff">Integritas Blockchain</div>
+                  <div style="font-size:11px;color:#7eb3d8;margin-top:1px">Validasi rantai blok SHA-256 secara real-time</div>
+                </div>
+              </div>
+              <span id="integritas-badge" style="font-size:11px;font-weight:700;padding:4px 11px;border-radius:99px;font-family:var(--font-display)"></span>
+            </div>
+            <div id="integritas-container" style="padding:8px 0">
+              <div style="display:flex;align-items:center;justify-content:center;gap:10px;padding:28px;color:var(--gray-400);font-size:12px">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width:20px;height:20px;color:var(--gray-300)"><rect x="2" y="2" width="9" height="9" rx="1"/><rect x="13" y="2" width="9" height="9" rx="1"/><rect x="2" y="13" width="9" height="9" rx="1"/><rect x="13" y="13" width="9" height="9" rx="1"/></svg>
+                Memuat data integritas...
+              </div>
+            </div>
+          </div>
+
+          <!-- Aktivitas Terbaru -->
+          <div class="lap-card">
+            <div class="lap-card-header">
+              <div class="lap-card-title">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/><path d="M12 7v5l4 2"/></svg>
+                Aktivitas Terbaru
+              </div>
+              <a href="daftar.html" class="btn btn-outline btn-sm" style="font-size:11px;color:var(--c-kepala-dinas);border-color:#fde68a">Lihat Semua →</a>
+            </div>
+            <div id="activity-list">
+              <div style="text-align:center;padding:20px;color:var(--gray-400);font-size:12px">Belum ada aktivitas</div>
+            </div>
+          </div>
+
+
+        </div><!-- /kiri -->
+
+<!-- KANAN: Distribusi Status + Ringkasan Proses -->
+        <div class="lap-sidebar">
+
+          <!-- Distribusi Status -->
+          <div class="lap-card">
+            <div class="lap-card-header">
+              <div class="lap-card-title">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a10 10 0 0 1 10 10"/></svg>
+                Distribusi Status
+              </div>
+            </div>
+            <div class="lap-card-body">
+            <div style="display:flex;align-items:center;gap:16px;margin-bottom:4px">
+              <div class="donut-wrap-sm">
+                <svg viewBox="0 0 72 72">
+                  <circle cx="36" cy="36" r="27" fill="none" stroke="#f1f5f9" stroke-width="9"/>
+                  <circle cx="36" cy="36" r="27" fill="none" stroke="#d97706" stroke-width="9"
+                    stroke-dasharray="0 169.6" stroke-linecap="round"
+                    transform="rotate(-90 36 36)" id="donut-proses" style="transition:stroke-dasharray .6s"/>
+                  <circle cx="36" cy="36" r="27" fill="none" stroke="#16a34a" stroke-width="9"
+                    stroke-dasharray="0 169.6" stroke-linecap="round"
+                    transform="rotate(-90 36 36)" id="donut-setuju" style="transition:stroke-dasharray .6s"/>
+                  <circle cx="36" cy="36" r="27" fill="none" stroke="#dc2626" stroke-width="9"
+                    stroke-dasharray="0 169.6" stroke-linecap="round"
+                    transform="rotate(-90 36 36)" id="donut-tolak" style="transition:stroke-dasharray .6s"/>
+                  <circle cx="36" cy="36" r="27" fill="none" stroke="#7c3aed" stroke-width="9"
+                    stroke-dasharray="0 169.6" stroke-linecap="round"
+                    transform="rotate(-90 36 36)" id="donut-invalid" style="transition:stroke-dasharray .6s"/>
+                </svg>
+                <div class="donut-center-sm">
+                  <div class="donut-val-sm" id="donut-total">0</div>
+                  <div class="donut-lbl-sm">Total</div>
+                </div>
+              </div>
+              <div style="flex:1;display:flex;flex-direction:column;gap:7px">
+                <div style="display:flex;align-items:center;gap:6px">
+                  <div style="width:8px;height:8px;border-radius:2px;background:#16a34a"></div>
+                  <span style="font-size:11.5px;color:var(--gray-600);flex:1">Disetujui</span>
+                  <span style="font-size:12px;font-weight:700;color:#16a34a" id="dval-setuju">0</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:6px">
+                  <div style="width:8px;height:8px;border-radius:2px;background:#dc2626"></div>
+                  <span style="font-size:11.5px;color:var(--gray-600);flex:1">Ditolak</span>
+                  <span style="font-size:12px;font-weight:700;color:var(--navy)" id="dval-tolak">0</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:6px">
+                  <div style="width:8px;height:8px;border-radius:2px;background:#d97706"></div>
+                  <span style="font-size:11.5px;color:var(--gray-600);flex:1">Sedang Proses</span>
+                  <span style="font-size:12px;font-weight:700;color:#d97706" id="dval-proses">0</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:6px">
+                  <div style="width:8px;height:8px;border-radius:2px;background:#7c3aed"></div>
+                  <span style="font-size:11.5px;color:var(--gray-600);flex:1">Blockchain Invalid</span>
+                  <span style="font-size:12px;font-weight:700;color:#7c3aed" id="dval-invalid">0</span>
+                </div>
+              </div>
+            </div>
+          </div></div>
+
+          <!-- Ringkasan Proses -->
+          <div class="lap-card">
+            <div class="lap-card-header">
+              <div class="lap-card-title">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                Ringkasan Proses
+              </div>
+            </div>
+            <div class="lap-card-body">
+            <div class="sum-item" onclick="filterTabel('semua')">
+              <div class="sum-left">
+                <div class="sum-icon" style="background:#fefce8"><svg viewBox="0 0 24 24" fill="none" stroke="#b8860b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/></svg></div>
+                <div>
+                  <div class="sum-lbl">Total Masuk</div>
+                  <div class="sum-bar-wrap"><div class="sum-bar" id="sbar-total" style="background:#b8860b;width:100%"></div></div>
+                </div>
+              </div>
+              <div style="font-size:16px;font-weight:800;color:#b8860b" id="sval-total">0</div>
+            </div>
+            <div class="sum-item" onclick="filterTabel('APPROVED')" style="margin-top:8px">
+              <div class="sum-left">
+                <div class="sum-icon" style="background:#f0fdf4"><svg viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+                <div>
+                  <div class="sum-lbl">Disetujui</div>
+                  <div class="sum-bar-wrap"><div class="sum-bar" id="sbar-setuju" style="background:#16a34a;width:0%"></div></div>
+                </div>
+              </div>
+              <div class="sum-val" id="sval-setuju" style="color:#16a34a">0</div>
+            </div>
+            <div class="sum-item" onclick="filterTabel('REJECTED')" style="margin-top:8px">
+              <div class="sum-left">
+                <div class="sum-icon" style="background:#fef2f2"><svg viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg></div>
+                <div>
+                  <div class="sum-lbl">Ditolak</div>
+                  <div class="sum-bar-wrap"><div class="sum-bar" id="sbar-tolak" style="background:#dc2626;width:0%"></div></div>
+                </div>
+              </div>
+              <div class="sum-val" id="sval-tolak" style="color:#dc2626">0</div>
+            </div>
+            <div class="sum-item" onclick="filterTabel('proses')" style="margin-top:8px">
+              <div class="sum-left">
+                <div class="sum-icon" style="background:#fffbeb"><svg viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+                <div>
+                  <div class="sum-lbl">Sedang Diproses</div>
+                  <div class="sum-bar-wrap"><div class="sum-bar" id="sbar-proses" style="background:#d97706;width:0%"></div></div>
+                </div>
+              </div>
+              <div class="sum-val" id="sval-proses" style="color:#d97706">0</div>
+            </div>
+            <div class="sum-item" onclick="filterTabel('invalid')" style="margin-top:8px">
+              <div class="sum-left">
+                <div class="sum-icon" style="background:#f5f3ff"><svg viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+                <div>
+                  <div class="sum-lbl">Blockchain Invalid</div>
+                  <div class="sum-bar-wrap"><div class="sum-bar" id="sbar-invalid" style="background:#7c3aed;width:0%"></div></div>
+                </div>
+              </div>
+              <div class="sum-val" id="sval-invalid" style="color:#7c3aed">0</div>
+            </div>
+            <div class="info-box info" style="margin-top:12px;margin-bottom:0">
+              <span class="ib-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="9" height="9" rx="1"/><rect x="13" y="2" width="9" height="9" rx="1"/><rect x="2" y="13" width="9" height="9" rx="1"/><rect x="13" y="13" width="9" height="9" rx="1"/></svg></span>
+              <span style="font-size:11px">Data dari <strong>blockchain</strong> — tidak dapat dimanipulasi.</span>
+            </div>
+          </div></div>
+
+        </div><!-- /kanan -->
+
+      </div>
+
+      <!-- Data Permohonan Lengkap -->
+      <!-- Data Permohonan Lengkap - Full Width -->
+      <!-- Data Permohonan Lengkap -->
+      <div class="lap-card">
+      <div class="lap-card-header">
+      <div style="display:flex;align-items:center;gap:8px">
+      <div class="lap-card-title">Data Permohonan Lengkap</div>
+      <span class="filter-badge" id="filter-badge"></span>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px">
+      <span id="tbl-info" style="font-size:11px;color:var(--gray-400)"></span>
+      <button onclick="filterTabel('semua')" id="btn-reset-filter" class="btn btn-ghost btn-sm" style="display:none">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:12px;height:12px"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      Reset
+      </button>
+      </div>
+      </div>
+      <div class="table-wrap">
+      <table id="tbl-laporan">
+      <thead>
+      <tr>
+      <th>No. Registrasi</th>
+      <th>Pemohon</th>
+      <th>Nama Usaha</th>
+      <th>Jenis Usaha</th>
+      <th>Tgl. Masuk</th>
+      <th>Status</th>
+      <th>Aksi</th>
+      </tr>
+      </thead>
+      <tbody id="tbl-laporan-body">
+      <tr><td colspan="7" style="text-align:center;padding:24px;color:var(--gray-400)">Memuat data...</td></tr>
+      </tbody>
+      </table>
+      </div>
+      </div>
+<!-- /layout -->
+
+    </div>
+  </div>
+</div>
+
+<!-- Modal Detail Alur -->
+<div class="alur-overlay" id="alur-overlay" onclick="tutupAlur(event)">
+  <div class="alur-box">
+    <div class="alur-head">
+      <div>
+        <div style="font-family:var(--font-mono);font-size:11px;font-weight:700;color:var(--c-ketua);margin-bottom:3px" id="alur-noreg">—</div>
+        <div style="font-family:var(--font-display);font-size:15px;font-weight:800;color:var(--navy)" id="alur-usaha">—</div>
+      </div>
+      <button class="alur-close" onclick="document.getElementById('alur-overlay').classList.remove('show');document.body.style.overflow=''">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="alur-body">
+      <div id="alur-status-wrap" style="margin-bottom:16px"></div>
+      <div id="alur-steps"></div>
+    </div>
+  </div>
+</div>
+
+<script src="../js/auth.js"></script>
+<script src="../js/blockchain.js"></script>
+<script src="../js/ketua-app.js?v=1780106832"></script>
+<script>
+// Rename semua function di app.js yang konflik
+// Buat initLaporan baru langsung di sini
+
+async function initLaporan() {
+  // Ambil daftar noReg yang punya surat penolakan
+  try {
+    const resPen = await fetch(BASE_API + '/surat-penolakan-list', { headers: { 'Accept': 'application/json' } });
+    const dataPen = await resPen.json();
+    window._suratPenolakanNoRegs = dataPen.ok ? dataPen.data : [];
+  } catch(e) {
+    window._suratPenolakanNoRegs = [];
+  }
+  // Ambil daftar noReg yang punya surat invalid (permanen)
+  try {
+    const resSI = await fetch(BASE_API + '/surat-invalid-list', { headers: { 'Accept': 'application/json' } });
+    const dataSI = await resSI.json();
+    window._suratInvalidNoRegs = dataSI.ok ? dataSI.data : [];
+  } catch(e) {
+    window._suratInvalidNoRegs = [];
+  }
+  // Ambil daftar noReg yang punya surat persetujuan (SIUP)
+  try {
+    const resSP = await fetch(BASE_API + '/surat-persetujuan-list', { headers: { 'Accept': 'application/json' } });
+    const dataSP = await resSP.json();
+    window._suratPersetujuanNoRegs = dataSP.ok ? dataSP.data : [];
+  } catch(e) {
+    window._suratPersetujuanNoRegs = [];
+  }
+  // Ambil daftar noReg yang punya surat persetujuan (SIUP terbit)
+  try {
+    const resSP = await fetch(BASE_API + '/surat-persetujuan-list', { headers: { 'Accept': 'application/json' } });
+    const dataSP = await resSP.json();
+    window._suratPersetujuanNoRegs = dataSP.ok ? dataSP.data : [];
+  } catch(e) {
+    window._suratPersetujuanNoRegs = [];
+  }
+  const session = requireAuth('kepala_dinas');
+  if (!session) return;
+  initSidebar('ketua', 'laporan', MENU_KETUA);
+  renderTopbarUser(session);
+  chain = await initChain();
+  jalankanLaporan();
+}
+
+function jalankanLaporan() {
+  const noRegs   = getSemuaNoReg(chain);
+  const total    = noRegs.length;
+  const suratInvalidSet = new Set(window._suratInvalidNoRegs || []);
+  const suratPersetujuanSet = new Set(window._suratPersetujuanNoRegs || []);
+
+  // Disetujui: ada surat persetujuan di DB
+  const approved = noRegs.filter(function(nr){ return suratPersetujuanSet.has(nr); }).length;
+
+  // Ditolak: ada surat penolakan di DB (apapun status blockchain)
+  const suratPenolakanSet = new Set(window._suratPenolakanNoRegs || []);
+  const rejectedArr = noRegs.filter(function(nr){ return suratPenolakanSet.has(nr); });
+  const rejected = rejectedArr.length;
+
+  // Blockchain Invalid: semua permohonan yang terdeteksi fraud (sudah/belum selesai)
+  const invalidNoRegSet = new Set(noRegs.filter(function(nr){
+    return suratInvalidSet.has(nr) || chain.some(function(b){ return b.data && b.data.noReg === nr && b.data.type === 'BLOCKCHAIN_INVALID'; });
+  }));
+
+  const menunggu = noRegs.filter(function(nr){ return ['PROSES_KEPUTUSAN'].includes(getStatusTerkini(chain,nr)); }).length;
+  // Proses = belum ada surat keputusan apapun dan tidak invalid
+  const proses = noRegs.filter(function(nr){
+    var sudahSelesai = suratPersetujuanSet.has(nr) || suratPenolakanSet.has(nr);
+    var isInv = invalidNoRegSet.has(nr);
+    var s = getStatusTerkini(chain, nr);
+    return !sudahSelesai && !isInv && !['PROSES_KEPUTUSAN'].includes(s);
+  }).length;
+
+  // Hitung blockchain invalid dari chain ATAU dari tabel surat_keputusan
+  const invalidCount = noRegs.filter(function(nr){
+    var dariChain = chain.some(function(b){ return b.data && b.data.noReg === nr && b.data.type === 'BLOCKCHAIN_INVALID'; });
+    var dariSurat = (window._suratInvalidNoRegs || []).indexOf(nr) !== -1;
+    return dariChain || dariSurat;
+  }).length;
+  var elInvalid = document.getElementById('lap-invalid');
+  if (elInvalid) elInvalid.textContent = invalidCount;
+
+  // Update stat cards
+  ['lap-total','lap-setuju','lap-tolak','lap-proses'].forEach(function(id,i){
+    const el = document.getElementById(id);
+    if(el) el.textContent = [total,approved,rejected,proses][i];
+  });
+
+  // Summary sidebar
+  ['sval-total','sval-setuju','sval-tolak','sval-proses','sval-invalid'].forEach(function(id,i){
+    const el = document.getElementById(id);
+    if(el) el.textContent = [total,approved,rejected,proses,invalidNoRegSet.size][i];
+  });
+  var elDvalInvalid = document.getElementById('dval-invalid');
+  if(elDvalInvalid) elDvalInvalid.textContent = invalidNoRegSet.size;
+
+  setTimeout(function(){
+    var total2 = total||1;
+    var bars = [['sbar-total',100],['sbar-setuju',Math.round(approved/total2*100)],['sbar-tolak',Math.round(rejected/total2*100)],['sbar-proses',Math.round(proses/total2*100)],['sbar-invalid',Math.round(invalidNoRegSet.size/total2*100)]];
+    bars.forEach(function(b){ var el=document.getElementById(b[0]); if(el)el.style.width=b[1]+'%'; });
+  }, 300);
+
+  // Bar chart
+  jalankanBarChart();
+
+  // Integritas Blockchain
+  jalankanIntegritas(noRegs);
+
+  // Donut
+  jalankanDonut(approved, rejected, proses+menunggu, invalidNoRegSet.size, total);
+
+  // Tabel
+  jalankanTabel(noRegs);
+
+  // Aktivitas
+  jalankanAktivitas();
+}
+
+function jalankanBarChart() {
+  var container = document.getElementById('bar-chart');
+  if(!container) return;
+  container.innerHTML = '';
+  var now = new Date();
+  var bulan = [];
+  for(var i=5;i>=0;i--){
+    var d = new Date(now.getFullYear(), now.getMonth()-i, 1);
+    bulan.push({label:d.toLocaleDateString('id-ID',{month:'short'}),year:d.getFullYear(),month:d.getMonth()});
+  }
+  var data = bulan.map(function(b){
+    var masuk = chain.filter(function(bl){
+      var t=new Date(bl.timestamp);
+      return bl.data.type===BLOCK_TYPE.PERMIT_APPLICATION&&t.getFullYear()===b.year&&t.getMonth()===b.month;
+    }).length;
+    return {label:b.label, masuk:masuk};
+  });
+  var maxVal = Math.max.apply(null, data.map(function(d){return d.masuk;}).concat([1]));
+  container.innerHTML = data.map(function(d){
+    var h = d.masuk>0 ? Math.max(6, Math.round((d.masuk/maxVal)*80)) : 0;
+    return '<div class="bar-group">'
+      +(d.masuk>0?'<div style="font-size:9px;color:#b8860b;font-weight:700;margin-bottom:2px">'+d.masuk+'</div>':'<div style="height:13px"></div>')
+      +(h>0?'<div style="background:#b8860b;height:'+h+'px;width:20px;border-radius:3px 3px 0 0"></div>':'<div style="height:1px;width:20px"></div>')
+      +'<div class="bar-label">'+d.label+'</div>'
+      +'</div>';
+  }).join('');
+}
+
+function jalankanDonut(approved, rejected, proses, invalid, totalPermohonan) {
+  invalid = invalid || 0;
+  var total = approved+rejected+proses+invalid||1;
+  var displayTotal = totalPermohonan || total;
+  var circ  = 2*Math.PI*27;
+  var base = displayTotal||1;
+  var pA=(approved/base)*circ, pR=(rejected/base)*circ, pP=(proses/base)*circ, pI=(invalid/base)*circ;
+  var dA=document.getElementById('donut-setuju'), dR=document.getElementById('donut-tolak'), dP=document.getElementById('donut-proses'), dI=document.getElementById('donut-invalid');
+  var dT=document.getElementById('donut-total'), dV1=document.getElementById('dval-setuju'), dV2=document.getElementById('dval-tolak'), dV3=document.getElementById('dval-proses');
+  if(dA){ dA.setAttribute('stroke-dasharray',pA+' '+(circ-pA)); }
+  if(dI){ dI.setAttribute('stroke-dasharray',pI+' '+(circ-pI)); }
+  if(dR){ dR.setAttribute('stroke-dasharray',pR+' '+(circ-pR)); dR.setAttribute('transform','rotate('+(-90+(pA/circ)*360)+' 36 36)'); }
+  if(dP){ dP.setAttribute('stroke-dasharray',pP+' '+(circ-pP)); dP.setAttribute('transform','rotate('+(-90+((pA+pR)/circ)*360)+' 36 36)'); }
+  if(dT) dT.textContent = displayTotal;
+  if(dV1) dV1.textContent = approved;
+  if(dV2) dV2.textContent = rejected;
+  if(dV3) dV3.textContent = proses;
+}
+
+function jalankanTabel(noRegs) {
+  var tbody = document.getElementById('tbl-laporan-body');
+  if(!tbody) return;
+  if(!noRegs.length){ tbody.innerHTML='<tr><td colspan="7" style="text-align:center;padding:24px;color:var(--gray-400)">Belum ada data</td></tr>'; return; }
+  var sMap   = {APPROVED:'Disetujui',REJECTED:'Ditolak',PROSES_KEPUTUSAN:'Menunggu Kadis',PENDING_KEPUTUSAN:'Butuh Keputusan',PROSES_ADMINISTRASI:'Proses Sekretaris',PROSES_KOORDINASI:'Review Koordinator',PROSES_SURVEI:'Survei',PROSES_VERIFIKASI:'Verifikasi',DIKEMBALIKAN:'Dikembalikan'};
+  var sColor = {APPROVED:'var(--success)',REJECTED:'var(--danger)',PROSES_KEPUTUSAN:'#b8860b',PENDING_KEPUTUSAN:'#dc2626',PROSES_ADMINISTRASI:'#be185d',PROSES_KOORDINASI:'#6d28d9',PROSES_SURVEI:'#047857',PROSES_VERIFIKASI:'#f59e0b',DIKEMBALIKAN:'#d97706'};
+  var rows='';
+  [...noRegs].reverse().forEach(function(nr){
+    var blok  = getBlokPertama(chain,nr);
+    var status= getStatusTerkini(chain,nr);
+    var blokK = chain.find(function(b){ return b.data.noReg===nr&&b.data.type===BLOCK_TYPE.HEAD_DECISION; });
+    var suratPersetujuanSet = new Set(window._suratPersetujuanNoRegs || []);
+    var suratPenolakanSet   = new Set(window._suratPenolakanNoRegs   || []);
+    var isInvalidRow = (window._suratInvalidNoRegs||[]).indexOf(nr) !== -1 || chain.some(function(b){ return b.data&&b.data.noReg===nr&&b.data.type==='BLOCKCHAIN_INVALID'; });
+    var lbl, clr;
+    if (suratPersetujuanSet.has(nr))     { lbl='SIUP Diterbitkan';     clr='#16a34a'; }
+    else if (suratPenolakanSet.has(nr))  { lbl='Permohonan Ditolak';   clr='#a16207'; }
+    else if (isInvalidRow)               { lbl='🚨 Blockchain Invalid'; clr='#dc2626'; }
+    else { lbl=sMap[status]||status; clr=sColor[status]||'#94a3b8'; }
+    var kepKadis = blokK?(blokK.data.keputusan==='TERBITKAN_SIUP'?'SIUP Terbit':'Ditolak'):'—';
+    rows+='<tr class="tr-lap" data-nr="'+nr+'" style="cursor:pointer">'
+      +'<td class="td-mono" style="font-size:11px;color:var(--c-ketua)">'+nr+'</td>'
+      +'<td style="font-size:12.5px;font-weight:500">'+(blok&&blok.data?blok.data.namaPemohon||'—':'—')+'</td>'
+      +'<td style="font-size:12px;color:var(--gray-600)">'+(blok&&blok.data?blok.data.namaUsaha||'—':'—')+'</td>'
+      +'<td style="font-size:12px;color:var(--gray-500)">'+(blok&&blok.data?blok.data.jenisUsaha||'—':'—')+'</td>'
+      +'<td style="font-size:12px;color:var(--gray-500)">'+(blok&&blok.timestamp?new Date(blok.timestamp).toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'}):'—')+'</td>'
+      +'<td><span style="display:inline-block;padding:3px 9px;border-radius:99px;font-size:10.5px;font-weight:700;background:'+clr+'18;color:'+clr+';border:1px solid '+clr+'30">'+lbl+'</span></td>'
+      +'<td style="text-align:center" onclick="event.stopPropagation()"><div style="display:flex;gap:5px;justify-content:center"><button class="btn-alur-lap" style="width:28px;height:28px;border-radius:7px;border:1px solid var(--gray-200);background:#fff;cursor:pointer;display:inline-flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button><a href="../ketua/detail.html?noreg='+nr+'" class="btn btn-outline btn-sm" onclick="event.stopPropagation()" style="font-size:11px">Detail</a></div></td>'
+      +'</tr>';
+  });
+  tbody.innerHTML = rows;
+  tbody.querySelectorAll('tr.tr-lap').forEach(function(tr){
+    var nr=tr.dataset.nr;
+    tr.addEventListener('click',function(){ bukaAlurLaporan(nr); });
+    tr.addEventListener('mouseover',function(){ tr.style.background='#fefce8'; });
+    tr.addEventListener('mouseout',function(){ tr.style.background=''; });
+    var btn=tr.querySelector('.btn-alur-lap');
+    if(btn) btn.addEventListener('click',function(e){ e.stopPropagation(); bukaAlurLaporan(nr); });
+  });
+}
+
+async function jalankanIntegritas(noRegs) {
+  const container = document.getElementById('integritas-container');
+  const badge = document.getElementById('integritas-badge');
+  if (!container) return;
+
+  let invalidList = [];
+  try {
+    const res = await fetch(BASE_API + '/blockchain/validate');
+    const result = await res.json();
+    invalidList = result.invalid || [];
+  } catch (e) {
+    container.innerHTML = '<div style="text-align:center;padding:20px;color:var(--gray-400);font-size:12px">Gagal memuat data integritas.</div>';
+    return;
+  }
+  // Tambahkan noReg dari surat_keputusan jenis=invalid yang belum ada di invalidList
+  var invalidNoRegsFromSurat = window._suratInvalidNoRegs || [];
+  invalidNoRegsFromSurat.forEach(function(nr) {
+    var sudahAda = invalidList.some(function(i){ return i.noReg === nr; });
+    if (!sudahAda) {
+      invalidList.push({ noReg: nr, reason: 'Surat keterangan pelanggaran integritas telah diterbitkan.' });
+    }
+  });
+
+  if (invalidList.length === 0) {
+    if (badge) { badge.style.display = 'none'; }
+    container.innerHTML = '<div style="padding:20px 18px">'
+      + '<div style="background:#f0fdf4;border:1.5px solid #bbf7d0;border-radius:12px;padding:20px 22px;display:flex;align-items:center;gap:16px">'
+      + '<div style="width:52px;height:52px;border-radius:14px;background:#fff;border:1.5px solid #bbf7d0;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 2px 8px rgba(22,163,74,.12)">'
+      + '<svg viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:24px;height:24px"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg></div>'
+      + '<div>'
+      + '<div style="font-family:var(--font-display);font-size:14px;font-weight:800;color:#166534;margin-bottom:4px">Sistem Bersih — Tidak Ada Pelanggaran</div>'
+      + '<div style="font-size:12px;color:#16a34a;line-height:1.6">Seluruh rantai blok SHA-256 konsisten. Tidak ada indikasi manipulasi atau fraud pada data permohonan.</div>'
+      + '<div style="display:flex;align-items:center;gap:6px;margin-top:8px"><div style="width:8px;height:8px;border-radius:50%;background:#16a34a;animation:pulse 2s ease infinite"></div><span style="font-size:11px;font-weight:700;color:#16a34a;font-family:var(--font-display)">BLOCKCHAIN VALID ● AKTIF</span></div>'
+      + '</div>'
+      + '</div>'
+      + '</div>';
+    return;
+  }
+
+  if (badge) {
+    badge.style.display = '';
+    badge.style.background = '#fef2f2';
+    badge.style.color = '#dc2626';
+    badge.style.border = '1.5px solid #fecaca';
+    badge.textContent = '⚠ ' + invalidList.length + ' Kasus Terdeteksi';
+  }
+
+  const rows = invalidList.map(item => {
+    const blokAwal = getBlokPertama(chain, item.noReg);
+    const namaUsaha = (blokAwal && blokAwal.data && blokAwal.data.namaUsaha) || '—';
+    const status = getStatusTerkini(chain, item.noReg);
+    const isFinal = ['APPROVED', 'REJECTED'].includes(status);
+    const statusLabel = isFinal
+      ? '<span class="integ-status" style="background:#fef9c3;color:#a16207">🚨 Audit (Final)</span>'
+      : '<span class="integ-status" style="background:#fee2e2;color:#dc2626">⛔ Aktif (Diblokir)</span>';
+    return '<tr class="tr-alur" onclick="bukaAlurLaporan(\'' + item.noReg + '\')">'
+      + '<td style="font-family:monospace;font-size:11px">' + item.noReg + '</td>'
+      + '<td>' + namaUsaha + '</td>'
+      + '<td style="color:var(--gray-500);font-size:11.5px">' + (item.reason || '—') + '</td>'
+      + '<td>' + statusLabel + '</td>'
+      + '</tr>';
+  }).join('');
+
+  container.innerHTML = '<div style="padding:12px 18px 4px"><div style="font-size:12px;color:#dc2626;font-weight:600;padding:10px 14px;background:#fef2f2;border-radius:9px;border:1.5px solid #fecaca;margin-bottom:12px;display:flex;align-items:center;gap:8px"><svg viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'currentColor\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\' style=\'width:14px;height:14px\'><circle cx=\'12\' cy=\'12\' r=\'10\'/><line x1=\'12\' y1=\'8\' x2=\'12\' y2=\'12\'/><line x1=\'12\' y1=\'16\' x2=\'12.01\' y2=\'16\'/></svg>Terdeteksi ' + invalidList.length + ' permohonan dengan ketidaksesuaian integritas blockchain.</div></div>'
+    + '<div style="overflow-x:auto"><table class="integ-table">'
+    + '<thead><tr><th>No. Registrasi</th><th>Nama Usaha</th><th>Alasan Terdeteksi</th><th>Status</th></tr></thead>'
+    + '<tbody>' + rows + '</tbody>'
+    + '</table></div>';
+}
+
+function jalankanAktivitas() {
+  var el = document.getElementById('activity-list');
+  if(!el) return;
+  var tLabel = {PERMIT_APPLICATION:['Permohonan Diajukan','#2563eb'],PERMIT_REVISION:['Revisi Berkas','#d97706'],VERIFICATION_DECISION:['Keputusan Verifikator','#0e7490'],FIELD_SURVEY:['Survei Tim Teknis','#047857'],COORDINATOR_DECISION:['Keputusan Koordinator','#6d28d9'],SECRETARY_DECISION:['Keputusan Sekretaris','#be185d'],HEAD_DECISION:['Keputusan Kepala Dinas','#b8860b']};
+  var bloks = chain.filter(function(b){ return tLabel[b.data.type]; }).sort(function(a,b){ return new Date(b.timestamp)-new Date(a.timestamp); }).slice(0,8);
+  if(!bloks.length){ el.innerHTML='<div style="text-align:center;padding:20px;color:var(--gray-400)">Belum ada aktivitas</div>'; return; }
+  el.innerHTML = bloks.map(function(b){
+    var info=tLabel[b.data.type]||['—','#94a3b8'];
+    var lbl=info[0], clr=info[1];
+    var nama=b.data.verifikatorNama||b.data.timTeknisNama||b.data.koordinatorNama||b.data.sekretarisNama||b.data.ketuaNama||b.data.pemohonNama||'—';
+    return '<div style="display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid var(--gray-100)">'
+      +'<div style="width:28px;height:28px;border-radius:7px;background:'+clr+'18;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg viewBox="0 0 24 24" fill="none" stroke="'+clr+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px"><polyline points="20 6 9 17 4 12"/></svg></div>'
+      +'<div style="flex:1"><div style="font-size:12px;font-weight:600;color:'+clr+'">'+lbl+'</div>'
+      +'<div style="font-size:11px;color:var(--gray-500)">'+(b.data.noReg||'—')+' · '+nama+'</div>'
+      +'<div style="font-size:10.5px;color:var(--gray-400);margin-top:1px">'+new Date(b.timestamp).toLocaleString('id-ID',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})+'</div>'
+      +'</div></div>';
+  }).join('');
+}
+
+function bukaAlurLaporan(noReg) {
+  var overlay = document.getElementById('alur-overlay');
+  if(!overlay) return;
+  var nEl=document.getElementById('alur-noreg'), uEl=document.getElementById('alur-usaha'), tEl=document.getElementById('alur-steps');
+  if(nEl) nEl.textContent=noReg;
+  if(uEl) uEl.textContent=(getBlokPertama(chain,noReg)&&getBlokPertama(chain,noReg).data)?getBlokPertama(chain,noReg).data.namaUsaha||'—':'—';
+  var bloks=chain.filter(function(b){ return b.data.noReg===noReg; }).sort(function(a,b){ return new Date(a.timestamp)-new Date(b.timestamp); });
+  var tMap={PERMIT_APPLICATION:'Permohonan Diajukan',PERMIT_REVISION:'Revisi Berkas',VERIFICATION_DECISION:'Verifikasi',FIELD_SURVEY:'Survei',COORDINATOR_DECISION:'Koordinator',SECRETARY_DECISION:'Sekretaris',HEAD_DECISION:'Kepala Dinas'};
+  if(tEl) tEl.innerHTML=bloks.filter(function(b){ return tMap[b.data.type]; }).map(function(b){
+    var lbl=tMap[b.data.type];
+    var nama=b.data.verifikatorNama||b.data.timTeknisNama||b.data.koordinatorNama||b.data.sekretarisNama||b.data.ketuaNama||b.data.pemohonNama||'—';
+    var ket=b.data.keputusan||b.data.status||'—';
+    return '<div style="display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--gray-100)">'
+      +'<div style="width:8px;height:8px;border-radius:50%;background:var(--c-ketua);margin-top:5px;flex-shrink:0"></div>'
+      +'<div><div style="font-size:12.5px;font-weight:700;color:var(--navy)">'+lbl+'</div>'
+      +'<div style="font-size:11px;color:var(--gray-500)">'+nama+' · '+ket+'</div>'
+      +'<div style="font-size:10.5px;color:var(--gray-400)">'+new Date(b.timestamp).toLocaleString('id-ID',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})+'</div>'
+      +'</div></div>';
+  }).join('');
+  overlay.classList.add('show');
+  document.body.style.overflow='hidden';
+}
+
+function tutupAlur(){
+  var el=document.getElementById('alur-overlay');
+  if(el) el.classList.remove('show');
+  document.body.style.overflow='';
+}
+
+function cariLaporan(){
+  var q=(document.getElementById('search-laporan')?.value||'').toLowerCase();
+  document.querySelectorAll('#tbl-laporan-body tr.tr-lap').forEach(function(tr){ tr.style.display=(!q||tr.textContent.toLowerCase().includes(q))?'':'none'; });
+}
+
+function filterTabel(val){
+  document.querySelectorAll('#tbl-laporan-body tr.tr-lap').forEach(function(tr){
+    var nr=tr.dataset.nr;
+    var s=getStatusTerkini(chain,nr);
+    var show = false;
+    if(!val||val==='semua') show=true;
+    else if(val==='APPROVED') show=s==='APPROVED';
+    else if(val==='REJECTED') show=s==='REJECTED'||s==='PENDING_KEPUTUSAN';
+    else if(val==='proses')   show=!['APPROVED','REJECTED','PENDING_KEPUTUSAN'].includes(s);
+    else if(val==='invalid')  show=chain.some(function(b){ return b.data && b.data.noReg===nr && b.data.type==='BLOCKCHAIN_INVALID'; }) || (window._suratInvalidNoRegs||[]).indexOf(nr)!==-1;
+    tr.style.display=show?'':'none';
+  });
+  var rb=document.getElementById('btn-reset-filter');
+  var tabel=document.getElementById('tbl-laporan'); if(tabel) setTimeout(function(){ tabel.closest('.lap-card').scrollIntoView({behavior:'smooth',block:'start'}); },100);
+  if(rb) rb.style.display=(val&&val!=='semua')?'':'none';
+  var badge=document.getElementById('filter-badge');
+  if(badge){ badge.textContent=val&&val!=='semua'?val:''; badge.style.display=val&&val!=='semua'?'':'none'; }
+}
+
+function exportExcel(){
+  if(typeof XLSX==='undefined'){ showToast('Library Excel belum siap.','danger'); return; }
+  var noRegs=getSemuaNoReg(chain);
+  if(!noRegs.length){ showToast('Tidak ada data.','info'); return; }
+  var wb=XLSX.utils.book_new();
+  var hdr=['No. Registrasi','Nama Pemohon','Nama Usaha','Jenis Usaha','Tgl. Daftar','Status'];
+  var sL={APPROVED:'Disetujui',REJECTED:'Ditolak',PROSES_KEPUTUSAN:'Menunggu Kadis',PENDING_KEPUTUSAN:'Butuh Keputusan',PROSES_ADMINISTRASI:'Proses Sekretaris',PROSES_KOORDINASI:'Review Koordinator',PROSES_SURVEI:'Survei',PROSES_VERIFIKASI:'Verifikasi',DIKEMBALIKAN:'Dikembalikan'};
+  function mkRow(nr){ var b=getBlokPertama(chain,nr),s=getStatusTerkini(chain,nr),tgl=b&&b.timestamp?new Date(b.timestamp).toLocaleDateString('id-ID',{day:'2-digit',month:'long',year:'numeric'}):'—'; return [nr,b&&b.data?b.data.namaPemohon||'—':'—',b&&b.data?b.data.namaUsaha||'—':'—',b&&b.data?b.data.jenisUsaha||'—':'—',tgl,sL[s]||s]; }
+  var wsAll=XLSX.utils.aoa_to_sheet([hdr].concat(noRegs.map(mkRow)));
+  wsAll['!cols']=[{wch:20},{wch:25},{wch:25},{wch:20},{wch:18},{wch:20}];
+  XLSX.utils.book_append_sheet(wb,wsAll,'Semua');
+  var bMap={};
+  noRegs.forEach(function(nr){ var b=getBlokPertama(chain,nr); if(!b||!b.timestamp)return; var d=new Date(b.timestamp),key=d.getFullYear()+'-'+(d.getMonth()+1),lbl=d.toLocaleDateString('id-ID',{month:'long',year:'numeric'}); if(!bMap[key])bMap[key]={label:lbl,rows:[]}; bMap[key].rows.push(mkRow(nr)); });
+  Object.keys(bMap).sort().forEach(function(k){ var ws=XLSX.utils.aoa_to_sheet([hdr].concat(bMap[k].rows)); ws['!cols']=[{wch:20},{wch:25},{wch:25},{wch:20},{wch:18},{wch:20}]; XLSX.utils.book_append_sheet(wb,ws,bMap[k].label.substring(0,31)); });
+  var tgl=new Date().toLocaleDateString('id-ID',{day:'2-digit',month:'2-digit',year:'numeric'}).replace(/\//g,'-');
+  XLSX.writeFile(wb,'Laporan-SIUP-'+tgl+'.xlsx');
+  showToast('File Excel berhasil didownload!','success');
+}
+
+function exportPDF(){
+  var noRegs=getSemuaNoReg(chain); if(!noRegs.length){showToast('Tidak ada data.','info');return;}
+  var sL={APPROVED:'Disetujui',REJECTED:'Ditolak',PROSES_KEPUTUSAN:'Menunggu Kadis',PENDING_KEPUTUSAN:'Butuh Keputusan',PROSES_ADMINISTRASI:'Proses Sekretaris',PROSES_KOORDINASI:'Review Koordinator',PROSES_SURVEI:'Survei',PROSES_VERIFIKASI:'Verifikasi',DIKEMBALIKAN:'Dikembalikan'};
+  var tglC=new Date().toLocaleDateString('id-ID',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});
+  var rows=noRegs.map(function(nr){var b=getBlokPertama(chain,nr),s=getStatusTerkini(chain,nr),tgl=b&&b.timestamp?new Date(b.timestamp).toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'}):'—'; return '<tr><td>'+nr+'</td><td>'+(b&&b.data?b.data.namaPemohon||'—':'—')+'</td><td>'+(b&&b.data?b.data.namaUsaha||'—':'—')+'</td><td>'+(b&&b.data?b.data.jenisUsaha||'—':'—')+'</td><td>'+tgl+'</td><td>'+(sL[s]||s)+'</td></tr>'; }).join('');
+  var html='<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Laporan SIUP</title><style>body{font-family:Arial,sans-serif;font-size:11px;margin:20px}h2{margin:0 0 4px}p{margin:0 0 12px;color:#666}table{width:100%;border-collapse:collapse}th,td{border:1px solid #ddd;padding:6px 8px;text-align:left}th{background:#b8860b;color:#fff}tr:nth-child(even){background:#fafafa}</style></head><body><h2>Laporan Rekap Permohonan SIUP — Kepala Dinas</h2><p>Dicetak: '+tglC+' | Total: '+noRegs.length+' permohonan</p><table><thead><tr><th>No. Registrasi</th><th>Pemohon</th><th>Nama Usaha</th><th>Jenis Usaha</th><th>Tgl. Daftar</th><th>Status</th></tr></thead><tbody>'+rows+'</tbody></table></body></html>';
+  var w=window.open('','_blank'); w.document.write(html); w.document.close(); w.focus(); setTimeout(function(){w.print();},500);
+}
+
+document.addEventListener('keydown',function(e){ if(e.key==='Escape') tutupAlur(); });
+
+initLaporan();
+</script>
+</body>
+</html>

@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Profil — Verifikator SIUP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/variables.css"/>
+  <link rel="stylesheet" href="../css/global.css"/>
+  <link rel="stylesheet" href="../css/verifikator.css"/>
+  <style>
+    .profil-layout {
+      display:grid;
+      grid-template-columns:300px 1fr;
+      gap:20px;
+      align-items:start;
+    }
+    @media(max-width:1000px) { .profil-layout { grid-template-columns:1fr; } }
+
+    /* Left card */
+    .profil-left { position:sticky; top:calc(var(--topbar-h) + 16px); }
+
+    .profil-id-card {
+      background:linear-gradient(135deg, #04202e 0%, #082a3a 100%);
+      border-radius:16px; padding:28px 24px; margin-bottom:16px;
+      text-align:center; position:relative; overflow:hidden;
+    }
+    .profil-id-card::before {
+      content:''; position:absolute; inset:0; pointer-events:none;
+      background:radial-gradient(ellipse 80% 60% at 50% 0%, rgba(8,145,178,.2), transparent);
+    }
+    .profil-avatar-wrap {
+      position:relative; display:inline-block; margin-bottom:16px;
+    }
+    .profil-avatar-xl {
+      width:80px; height:80px; border-radius:50%;
+      background:var(--c-verifikator); color:#fff;
+      font-family:var(--font-display); font-size:28px; font-weight:800;
+      display:flex; align-items:center; justify-content:center;
+      border:3px solid rgba(255,255,255,.15); margin:0 auto;
+      position:relative; z-index:1;
+    }
+    .profil-online-dot {
+      position:absolute; bottom:4px; right:4px;
+      width:14px; height:14px; border-radius:50%;
+      background:#22c55e; border:2.5px solid #04202e; z-index:2;
+    }
+    .profil-id-name {
+      font-family:var(--font-display); font-size:17px; font-weight:800;
+      color:#fff; margin-bottom:4px; position:relative; z-index:1;
+    }
+    .profil-id-nip {
+      font-family:var(--font-mono); font-size:11px; color:rgba(184,204,232,.5);
+      margin-bottom:12px; position:relative; z-index:1;
+    }
+    .profil-id-badge {
+      display:inline-flex; align-items:center; gap:6px;
+      background:rgba(8,145,178,.2); border:1px solid rgba(8,145,178,.3);
+      color:#38bdf8; font-size:11px; font-weight:700;
+      font-family:var(--font-display); padding:5px 14px;
+      border-radius:99px; position:relative; z-index:1;
+    }
+    .profil-id-badge svg { width:12px; height:12px; }
+    .profil-id-jabatan {
+      font-size:12px; color:rgba(184,204,232,.55);
+      margin-top:8px; position:relative; z-index:1;
+    }
+
+    /* Stat cards kiri */
+    .profil-stat-grid {
+      display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:16px;
+    }
+    .profil-stat-item {
+      background:#fff; border:1px solid var(--gray-200);
+      border-radius:12px; padding:14px 16px; text-align:center;
+      box-shadow:0 1px 3px rgba(0,0,0,.04);
+    }
+    .profil-stat-num {
+      font-family:var(--font-display); font-size:24px; font-weight:800;
+      color:var(--navy); line-height:1;
+    }
+    .profil-stat-lbl { font-size:10px; color:var(--gray-500); margin-top:4px; line-height:1.3; }
+
+    /* Right form cards */
+    .form-card {
+      background:#fff; border:1px solid var(--gray-200);
+      border-radius:14px; overflow:hidden; margin-bottom:16px;
+      box-shadow:0 1px 3px rgba(0,0,0,.04);
+    }
+    .form-card-head {
+      padding:16px 20px; background:var(--gray-50);
+      border-bottom:1px solid var(--gray-200);
+      display:flex; align-items:center; gap:10px;
+    }
+    .form-card-head-icon {
+      width:32px; height:32px; border-radius:8px; flex-shrink:0;
+      display:flex; align-items:center; justify-content:center;
+    }
+    .form-card-head-icon svg { width:16px; height:16px; }
+    .form-card-head-title {
+      font-family:var(--font-display); font-size:13px; font-weight:700; color:var(--navy);
+    }
+    .form-card-body { padding:22px 20px; }
+
+    /* Foto profil */
+    .foto-wrap {
+      position:relative; display:inline-block; margin-bottom:16px; cursor:pointer;
+    }
+    .foto-wrap:hover .foto-overlay { opacity:1; }
+    .foto-overlay {
+      position:absolute; inset:0; border-radius:50%;
+      background:rgba(0,0,0,.5); display:flex; flex-direction:column;
+      align-items:center; justify-content:center; gap:4px;
+      opacity:0; transition:opacity .2s ease; cursor:pointer;
+    }
+    .foto-overlay svg { width:18px; height:18px; color:#fff; }
+    .foto-overlay span { font-size:9px; color:#fff; font-weight:600; font-family:var(--font-display); }
+    .profil-avatar-xl.has-foto {
+      background:transparent !important;
+      border:3px solid rgba(255,255,255,.2);
+      overflow:hidden; padding:0;
+    }
+    .profil-avatar-xl.has-foto img {
+      width:100%; height:100%; object-fit:cover; border-radius:50%;
+    }
+    #foto-input { display:none; }
+
+    /* Password strength */
+    .pass-strength-wrap { margin-top:6px; }
+    .pass-strength-bar {
+      height:4px; border-radius:2px; background:var(--gray-100);
+      overflow:hidden; margin-bottom:4px;
+    }
+    .pass-strength-fill { height:100%; border-radius:2px; width:0%; transition:all .3s; }
+    .pass-strength-label { font-size:11px; color:var(--gray-400); }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <div id="sidebar"></div>
+  <div class="main-area">
+    <div class="topbar">
+      <div class="topbar-left">
+        <h1 id="topbar-title">Profil Saya</h1>
+        <div class="breadcrumb" id="breadcrumb">Verifikator / Profil</div>
+      </div>
+      <div class="topbar-right" id="topbar-user"></div>
+    </div>
+    <div class="page-content">
+      <div id="profil-container">
+        <div style="text-align:center;padding:80px;color:var(--gray-400)">
+          <div style="display:flex;flex-direction:column;align-items:center;gap:12px">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width:40px;height:40px;color:var(--gray-300)"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <div>Memuat profil...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Mining Overlay -->
+<div class="mining-overlay" id="mining-overlay">
+  <div class="mining-box">
+    <div class="mining-spinner">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+    </div>
+    <div class="mining-title">Mining Blok Perubahan...</div>
+    <div class="mining-sub">Perubahan profil diproses ke blockchain</div>
+    <div class="mining-bar-wrap"><div class="mining-bar" id="mining-bar"></div></div>
+    <div class="mining-nonce" id="mining-nonce">Nonce: 0</div>
+    <div class="mining-hash"  id="mining-hash">Menghitung...</div>
+  </div>
+</div>
+
+<script src="../js/auth.js"></script>
+<script src="../js/blockchain.js"></script>
+<script src="../js/verifikator-app.js"></script>
+<script>
+const _origInitProfil = initProfil;
+initProfil = async function() {
+  const session = requireAuth('verifikator');
+  if (!session) return;
+  initSidebar('verifikator', 'profil', MENU_VERIFIKATOR);
+  renderTopbarUser(session);
+  chain = await initChain();
+
+  const stats    = hitungStats(chain);
+  const initials = session.namaLengkap.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+  const fotoData = session.avatar || localStorage.getItem('foto_' + session.id) || session.foto || null;
+
+  document.getElementById('profil-container').innerHTML = `
+    <div class="profil-layout">
+
+      <!-- KIRI -->
+      <div class="profil-left">
+
+        <!-- ID Card -->
+        <div class="profil-id-card">
+          <div class="profil-avatar-wrap foto-wrap" onclick="document.getElementById('foto-input').click()">
+            <div class="profil-avatar-xl ${fotoData ? 'has-foto' : ''}" id="avatar-display">
+              ${fotoData
+                ? `<img src="${fotoData}" alt="foto profil"/>`
+                : initials
+              }
+            </div>
+            <div class="profil-online-dot"></div>
+            <div class="foto-overlay">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+              <span>Ganti Foto</span>
+            </div>
+            <input type="file" id="foto-input" accept="image/jpeg,image/png,image/webp" onchange="gantiFoto(this)"/>
+          </div>
+          <div class="profil-id-name">${session.namaLengkap}</div>
+          <div class="profil-id-nip">NIP: ${session.nip || '—'}</div>
+          <div class="profil-id-badge">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            Verifikator
+          </div>
+          <div class="profil-id-jabatan">${session.jabatan || 'Staf Verifikator'}</div>
+        </div>
+
+        <!-- Statistik -->
+        <div class="profil-stat-grid">
+          <div class="profil-stat-item">
+            <div class="profil-stat-num">${stats.masuk}</div>
+            <div class="profil-stat-lbl">Total Ditangani</div>
+          </div>
+          <div class="profil-stat-item">
+            <div class="profil-stat-num" style="color:#d97706">${stats.pending}</div>
+            <div class="profil-stat-lbl">Menunggu</div>
+          </div>
+          <div class="profil-stat-item">
+            <div class="profil-stat-num" style="color:#16a34a">${stats.lolos}</div>
+            <div class="profil-stat-lbl">Lolos</div>
+          </div>
+          <div class="profil-stat-item">
+            <div class="profil-stat-num" style="color:#dc2626">${stats.tolak}</div>
+            <div class="profil-stat-lbl">Ditolak</div>
+          </div>
+        </div>
+
+        <!-- Info akun -->
+        <div class="form-card">
+          <div class="form-card-head">
+            <div class="form-card-head-icon" style="background:#eff6ff">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </div>
+            <div class="form-card-head-title">Info Akun</div>
+          </div>
+          <div class="form-card-body" style="padding:16px 20px">
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <div>
+                <div style="font-size:10px;font-weight:700;color:var(--gray-400);text-transform:uppercase;letter-spacing:.08em;margin-bottom:3px">Username</div>
+                <div style="font-family:var(--font-mono);font-size:12.5px;font-weight:600;color:var(--c-verifikator)">${session.username}</div>
+              </div>
+              <div>
+                <div style="font-size:10px;font-weight:700;color:var(--gray-400);text-transform:uppercase;letter-spacing:.08em;margin-bottom:3px">Role</div>
+                <div style="font-size:12.5px;font-weight:500;color:var(--gray-800)">Verifikator</div>
+              </div>
+              <div>
+                <div style="font-size:10px;font-weight:700;color:var(--gray-400);text-transform:uppercase;letter-spacing:.08em;margin-bottom:3px">Status</div>
+                <span style="display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:99px;font-size:11px;font-weight:700;background:var(--success-bg);border:1px solid var(--success-bdr);color:var(--success)">
+                  <span style="width:6px;height:6px;border-radius:50%;background:#22c55e;display:inline-block"></span>
+                  Aktif
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /kiri -->
+
+      <!-- KANAN -->
+      <div>
+
+        <!-- Edit Profil -->
+        <div class="form-card">
+          <div class="form-card-head">
+            <div class="form-card-head-icon" style="background:#f0fdf4">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            </div>
+            <div class="form-card-head-title">Informasi Pribadi</div>
+          </div>
+          <div class="form-card-body">
+            <div class="form-row" style="margin-bottom:14px">
+              <div class="form-group" style="margin-bottom:0">
+                <label class="form-label">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                  Nama Lengkap <span class="req">*</span>
+                </label>
+                <input class="form-control" id="pf-nama" type="text" value="${session.namaLengkap}" placeholder="Nama lengkap"/>
+              </div>
+              <div class="form-group" style="margin-bottom:0">
+                <label class="form-label">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+                  NIP
+                </label>
+                <input class="form-control" id="pf-nip" type="text" value="${session.nip || ''}" placeholder="Nomor Induk Pegawai"/>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="2"/></svg>
+                Jabatan
+              </label>
+              <input class="form-control" id="pf-jabatan" type="text" value="${session.jabatan || ''}" placeholder="Jabatan"/>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ganti Password -->
+        <div class="form-card">
+          <div class="form-card-head">
+            <div class="form-card-head-icon" style="background:#fefce8">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#b8860b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </div>
+            <div class="form-card-head-title">Keamanan & Password</div>
+          </div>
+          <div class="form-card-body">
+            <div class="info-box info" style="margin-bottom:18px">
+              <span class="ib-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              </span>
+              <span>Kosongkan kolom password jika tidak ingin mengubah password saat ini.</span>
+            </div>
+            <div class="form-row">
+              <div class="form-group" style="margin-bottom:0">
+                <label class="form-label">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                  Password Baru
+                </label>
+                <input class="form-control" id="pf-pass" type="password" placeholder="Min. 6 karakter" oninput="cekPassStrength()"/>
+                <div class="pass-strength-wrap" id="pass-strength-wrap" style="display:none">
+                  <div class="pass-strength-bar"><div class="pass-strength-fill" id="pass-strength-fill"></div></div>
+                  <div class="pass-strength-label" id="pass-strength-label"></div>
+                </div>
+              </div>
+              <div class="form-group" style="margin-bottom:0">
+                <label class="form-label">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                  Konfirmasi Password
+                </label>
+                <input class="form-control" id="pf-pass2" type="password" placeholder="Ulangi password baru"/>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Error & Simpan -->
+        <div id="profil-error" class="info-box danger" style="display:none;margin-bottom:14px">
+          <span class="ib-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+          </span>
+          <span id="profil-error-msg"></span>
+        </div>
+
+        <div style="display:flex;gap:10px;justify-content:flex-end">
+          <button class="btn btn-outline" onclick="initProfil()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.49"/></svg>
+            Reset
+          </button>
+          <button class="btn btn-primary" onclick="simpanProfil()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+            Simpan Perubahan
+          </button>
+        </div>
+
+      </div><!-- /kanan -->
+    </div>
+  `;
+};
+
+function cekPassStrength() {
+  const pass = document.getElementById('pf-pass')?.value || '';
+  const wrap = document.getElementById('pass-strength-wrap');
+  const fill = document.getElementById('pass-strength-fill');
+  const lbl  = document.getElementById('pass-strength-label');
+  if (!wrap || !fill || !lbl) return;
+  if (!pass) { wrap.style.display = 'none'; return; }
+  wrap.style.display = 'block';
+  let score = 0;
+  if (pass.length >= 6)  score++;
+  if (pass.length >= 10) score++;
+  if (/[A-Z]/.test(pass)) score++;
+  if (/[0-9]/.test(pass)) score++;
+  if (/[^A-Za-z0-9]/.test(pass)) score++;
+  const levels = [
+    { w:'20%', color:'#dc2626', label:'Sangat lemah' },
+    { w:'40%', color:'#ea580c', label:'Lemah' },
+    { w:'60%', color:'#d97706', label:'Cukup' },
+    { w:'80%', color:'#16a34a', label:'Kuat' },
+    { w:'100%',color:'#15803d', label:'Sangat kuat' },
+  ];
+  const lv = levels[Math.min(score, 4)];
+  fill.style.width = lv.w;
+  fill.style.background = lv.color;
+  lbl.textContent = lv.label;
+  lbl.style.color = lv.color;
+}
+
+function gantiFoto(input) {
+  const session = getSession();
+  if (!input.files || !input.files[0]) return;
+  const file = input.files[0];
+
+  // Max 2MB
+  if (file.size > 2 * 1024 * 1024) {
+    showToast('Ukuran foto maksimal 2MB!', 'danger');
+    return;
+  }
+
+  // Upload ke server
+  const formData = new FormData();
+  formData.append('foto', file);
+  formData.append('user_id', session.id);
+
+  fetch(BASE_API + '/profil/foto', { method: 'POST', body: formData })
+    .then(r => r.json())
+    .then(data => {
+      if (data.ok) {
+        const url = data.url;
+        session.avatar = url;
+        saveSession(session);
+        const avatarEl = document.getElementById('avatar-display');
+        if (avatarEl) {
+          avatarEl.className = 'profil-avatar-xl has-foto';
+          avatarEl.innerHTML = `<img src="${url}" alt="foto profil"/>`;
+        }
+        const tbAvatar = document.querySelector('.tb-avatar');
+        if (tbAvatar) {
+          tbAvatar.style.background = 'transparent';
+          tbAvatar.style.padding = '0';
+          tbAvatar.style.overflow = 'hidden';
+          tbAvatar.innerHTML = `<img src="${url}" style="width:100%;height:100%;object-fit:cover;border-radius:8px;" alt="foto"/>`;
+        }
+        localStorage.removeItem('foto_' + session.id);
+        showToast('Foto profil berhasil diperbarui!', 'success');
+      } else {
+        showToast('Gagal upload foto!', 'danger');
+      }
+    })
+    .catch(() => showToast('Gagal upload foto!', 'danger'));
+}
+
+initProfil();
+</script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Daftar Permohonan — Verifikator SIUP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/variables.css"/>
+  <link rel="stylesheet" href="../css/global.css"/>
+  <link rel="stylesheet" href="../css/verifikator.css"/>
+</head>
+<body>
+<div class="app-shell">
+  <div id="sidebar"></div>
+  <div class="main-area">
+    <div class="topbar">
+      <div class="topbar-left">
+        <h1 id="topbar-title">Daftar Permohonan</h1>
+        <div class="breadcrumb" id="breadcrumb">Verifikator / Daftar Permohonan</div>
+      </div>
+      <div class="topbar-right" id="topbar-user"></div>
+    </div>
+    <div class="page-content">
+
+      <div class="card">
+        <div class="card-header">
+          <h3>📋 Daftar Permohonan Masuk</h3>
+          <div class="search-bar" style="width:260px">
+            <span style="color:var(--gray-400);font-size:14px">🔍</span>
+            <input type="text" id="search-input" placeholder="Cari nama, no. reg..." oninput="cariPermohonan()"/>
+          </div>
+        </div>
+        <div class="card-body" style="padding:16px 20px 0">
+          <div class="filter-bar">
+            <button class="filter-tab active" id="tab-semua"    onclick="switchFilter('semua',this)">Semua <span class="tab-count" id="cnt-semua">0</span></button>
+            <button class="filter-tab"        id="tab-pending"  onclick="switchFilter('pending',this)">⏳ Menunggu <span class="tab-count" id="cnt-pending">0</span></button>
+            <button class="filter-tab"        id="tab-dikembalikan" onclick="switchFilter('dikembalikan',this)">↩️ Dikembalikan <span class="tab-count" id="cnt-dikembalikan">0</span></button>
+            <button class="filter-tab"        id="tab-lolos"    onclick="switchFilter('lolos',this)">✅ Lolos <span class="tab-count" id="cnt-lolos">0</span></button>
+            <button class="filter-tab"        id="tab-tolak"    onclick="switchFilter('tolak',this)">❌ Ditolak <span class="tab-count" id="cnt-tolak">0</span></button>
+          </div>
+        </div>
+        <div class="card-body" style="padding:0">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>No. Registrasi</th>
+                  <th>Pemohon</th>
+                  <th>Nama Usaha</th>
+                  <th>Tgl. Masuk</th>
+                  <th>Status</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tbl-verifikasi">
+                <tr><td colspan="6" style="text-align:center;padding:40px;color:var(--gray-400)">Memuat data...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+<script src="../js/auth.js"></script>
+<script src="../js/blockchain.js"></script>
+<script src="../js/verifikator-app.js"></script>
+<script>initDaftar();</script>
+</body>
+</html>

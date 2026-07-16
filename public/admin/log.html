@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Log Aktivitas — Admin SIUP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/variables.css"/>
+  <link rel="stylesheet" href="../css/global.css"/>
+  
+  
+<style>
+    :root { --c-admin:#374151; }
+    #sidebar, .sidebar { background:#1e293b !important; }
+    .sb-logo-text h2 { color:#fff !important; }
+    .sb-logo-text p  { color:rgba(255,255,255,.5) !important; }
+    .sb-item { color:rgba(255,255,255,.65) !important; }
+    .sb-item:hover { color:#fff !important; }
+    .sb-item.active { color:#fff !important; }
+    .sb-icon { color:inherit !important; }
+    .sb-logout { color:rgba(255,255,255,.5) !important; }
+
+    /* Card */
+    .page-content .card { border-radius:14px; overflow:hidden; box-shadow:0 1px 4px rgba(0,0,0,.05); border:1px solid #e2e8f0; }
+    .card-head { padding:13px 18px; border-bottom:1.5px solid #f1f5f9; display:flex; align-items:center; justify-content:space-between; background:#fafbfc; flex-wrap:wrap; gap:8px; }
+    .card-title { font-family:'Plus Jakarta Sans',sans-serif; font-size:13px; font-weight:700; color:#0f2d4a; display:flex; align-items:center; gap:7px; }
+
+    /* Log item */
+    .log-item { display:flex; align-items:flex-start; gap:12px; padding:12px 18px; border-bottom:1px solid #f8fafc; position:relative; transition:background .15s; }
+    .log-item:last-child { border-bottom:none; }
+    .log-item:hover { background:#f8faff; }
+    .log-item::before { content:''; position:absolute; left:0; top:0; bottom:0; width:3px; }
+    .log-icon { width:30px; height:30px; border-radius:8px; flex-shrink:0; display:flex; align-items:center; justify-content:center; margin-left:8px; }
+    .log-icon svg { width:14px; height:14px; }
+    .log-user { font-size:13px; font-weight:700; color:#1e293b; font-family:'Plus Jakarta Sans',sans-serif; }
+    .log-aksi { font-size:12px; color:#64748b; margin-top:2px; line-height:1.5; }
+    .log-time { font-size:11px; color:#94a3b8; white-space:nowrap; margin-left:auto; padding-left:12px; flex-shrink:0; }
+
+    /* Filter row */
+    .filter-row { display:flex; gap:10px; padding:12px 18px; border-bottom:1px solid #f1f5f9; flex-wrap:wrap; align-items:center; background:#fff; }
+    .filter-row select { padding:8px 12px; border:1.5px solid #e2e8f0; border-radius:9px; font-size:12.5px; color:#334155; background:#fff; font-family:inherit; outline:none; }
+    .filter-row input[type="date"] { padding:8px 12px; border:1.5px solid #e2e8f0; border-radius:9px; font-size:12.5px; color:#334155; outline:none; font-family:inherit; background:#fff; }
+    .filter-row select:focus, .filter-row input:focus { border-color:#374151; box-shadow:0 0 0 3px rgba(55,65,81,.08); }
+
+    /* Btn */
+    .btn { display:inline-flex !important; align-items:center !important; justify-content:center !important; gap:5px !important; border-radius:8px !important; font-family:'Plus Jakarta Sans',sans-serif !important; font-weight:700 !important; cursor:pointer !important; transition:all .15s !important; white-space:nowrap !important; line-height:1 !important; }
+    .btn-outline { background:#fff !important; border:1.5px solid #e2e8f0 !important; color:#475569 !important; }
+    .btn-outline:hover { border-color:#374151 !important; color:#374151 !important; }
+    .btn-sm { padding:6px 12px !important; font-size:11.5px !important; border-radius:8px !important; }
+
+    /* Badge */
+    .badge { display:inline-flex; align-items:center; gap:4px; padding:3px 9px; border-radius:99px; font-size:10.5px; font-weight:700; font-family:'Plus Jakarta Sans',sans-serif; white-space:nowrap; }
+    .b-teal   { background:#ecfeff; color:#0e7490; border:1.5px solid #a5f3fc; }
+    .b-blue   { background:#eff6ff; color:#1d4ed8; border:1.5px solid #bfdbfe; }
+    .b-purple { background:#f5f3ff; color:#6d28d9; border:1.5px solid #ddd6fe; }
+    .b-pink   { background:#fdf2f8; color:#be185d; border:1.5px solid #fbcfe8; }
+    .b-gold   { background:#fefce8; color:#a16207; border:1.5px solid #fde68a; }
+    .b-gray   { background:#f1f5f9; color:#475569; border:1.5px solid #cbd5e1; }
+    .b-navy   { background:#eff6ff; color:#0c4a6e; border:1.5px solid #bfdbfe; }
+    .b-green  { background:#f0fdf4; color:#047857; border:1.5px solid #bbf7d0; }
+  </style>
+</head>
+<body class="admin-page">
+<div class="app-shell">
+  <div id="sidebar"></div>
+  <div class="main-area">
+    <div class="topbar">
+      <div class="topbar-left">
+        <h1 id="topbar-title">Log Aktivitas</h1>
+        <div class="breadcrumb">Admin / Log Aktivitas</div>
+      </div>
+      <div class="topbar-right" id="topbar-user"></div>
+    </div>
+    <div class="page-content">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            Log Aktivitas Sistem
+          </div>
+          <span style="font-size:11px;color:#94a3b8" id="log-count"></span>
+        </div>
+        <div>
+          <div class="filter-row">
+            <select id="filter-role" onchange="muatLog()">
+              <option value="">Semua Role</option>
+              <option value="admin">Admin</option>
+              <option value="verifikator">Verifikator</option>
+              <option value="timteknis">Tim Teknis</option>
+              <option value="koordinator">Koordinator</option>
+              <option value="sekretaris">Sekretaris</option>
+              <option value="kepala_dinas">Kepala Dinas</option>
+              <option value="pemohon">Pemohon</option>
+            </select>
+            <input type="date" id="filter-dari" onchange="muatLog()"/>
+            <input type="date" id="filter-sampai" onchange="muatLog()"/>
+            <button class="btn btn-outline btn-sm" onclick="resetFilter()">Reset Filter</button>
+          </div>
+          <div id="log-container">
+            <div style="text-align:center;padding:32px;color:var(--gray-400)">Memuat...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../js/auth.js"></script>
+<script src="../js/admin-app.js"></script>
+<script>
+async function initLog() {
+  const session = requireAuth('admin');
+  if (!session) return;
+  initAdminSidebar('log');
+  renderTopbarUser(session);
+  await muatLog();
+}
+
+async function muatLog() {
+  const role = document.getElementById('filter-role').value;
+  const dari = document.getElementById('filter-dari').value;
+  const sampai = document.getElementById('filter-sampai').value;
+
+  let url = '/admin/log?';
+  if (role) url += 'role=' + encodeURIComponent(role) + '&';
+  if (dari) url += 'dari=' + encodeURIComponent(dari) + '&';
+  if (sampai) url += 'sampai=' + encodeURIComponent(sampai) + '&';
+
+  const res = await adminFetch(url);
+  const container = document.getElementById('log-container');
+
+  if (!res.ok) {
+    container.innerHTML = '<div style="text-align:center;padding:32px;color:#dc2626">Gagal memuat log.</div>';
+    return;
+  }
+
+  const logs = res.data || [];
+  const lc = document.getElementById('log-count'); if(lc) lc.textContent = logs.length + ' aktivitas (maks. 200 terbaru)';
+
+  if (!logs.length) {
+    container.innerHTML = '<div style="text-align:center;padding:36px;color:#94a3b8;font-size:13px">Tidak ada aktivitas yang cocok dengan filter.</div>';
+    return;
+  }
+
+  const roleColor = {
+    admin:'#374151', verifikator:'#0e7490', timteknis:'#047857',
+    koordinator:'#6d28d9', sekretaris:'#be185d', kepala_dinas:'#b8860b', pemohon:'#0c4a6e'
+  };
+  container.innerHTML = logs.map(l => {
+    const rc = l.user ? (roleColor[l.user.role] || '#374151') : '#94a3b8';
+    return `
+    <div class="log-item" style="--lc:${rc}">
+      
+      <div class="log-icon" style="background:${rc}18;color:${rc};margin-left:8px">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      </div>
+      <div style="flex:1;min-width:0">
+        <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap">
+          <span class="log-user">${l.user ? l.user.name : 'Pengguna Tidak Diketahui'}</span>
+          ${l.user ? badgeRole(l.user.role) : ''}
+        </div>
+        <div class="log-aksi">${l.aksi}</div>
+      </div>
+      <div class="log-time">${formatTglAdmin(l.created_at)}</div>
+    </div>`;
+  }).join('');
+}
+
+function resetFilter() {
+  document.getElementById('filter-role').value = '';
+  document.getElementById('filter-dari').value = '';
+  document.getElementById('filter-sampai').value = '';
+  muatLog();
+}
+
+initLog();
+</script>
+</body>
+</html>

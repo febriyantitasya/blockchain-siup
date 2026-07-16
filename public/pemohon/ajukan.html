@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Ajukan Izin Usaha — Pemohon SIUP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/variables.css"/>
+  <link rel="stylesheet" href="../css/global.css"/>
+  <link rel="stylesheet" href="../css/pemohon.css"/>
+  <style>
+    /* ══ SIDEBAR PEMOHON — Biru Langit ══ */
+    #sidebar, .sidebar {
+      background:linear-gradient(180deg, #0369a1 0%, #0284c7 60%, #0ea5e9 100%) !important;
+    }
+    .sb-logo { border-bottom:1px solid rgba(255,255,255,.15) !important; }
+    .sb-logo-icon { background:rgba(255,255,255,.2) !important; border:1px solid rgba(255,255,255,.3) !important; }
+    .sb-logo-text h2 { color:#fff !important; }
+    .sb-logo-text p  { color:rgba(255,255,255,.65) !important; }
+    .sb-section-label { color:rgba(255,255,255,.5) !important; }
+    .sb-item { color:rgba(255,255,255,.75) !important; }
+    .sb-item:hover { background:rgba(255,255,255,.15) !important; color:#fff !important; }
+    .sb-item.active { background:rgba(255,255,255,.2) !important; color:#fff !important; font-weight:700 !important; }
+    .sb-item.active::before { background:#fff !important; opacity:1 !important; }
+    .sb-icon { background:rgba(255,255,255,.12) !important; }
+    .sb-item:hover .sb-icon  { background:rgba(255,255,255,.2) !important; }
+    .sb-item.active .sb-icon { background:rgba(255,255,255,.25) !important; }
+    .sb-footer { border-top:1px solid rgba(255,255,255,.15) !important; }
+    .sb-logout { color:rgba(255,255,255,.6) !important; }
+    .sb-logout:hover { color:#fff !important; background:rgba(255,255,255,.15) !important; }
+    #sidebar::-webkit-scrollbar-thumb,
+    .sidebar::-webkit-scrollbar-thumb { background:rgba(255,255,255,.25) !important; }
+
+    /* ── Wizard Progress ── */
+    .wz-wrap {
+      background:#fff; border:1px solid var(--gray-200); border-radius:14px;
+      padding:22px 32px; margin-bottom:20px;
+      box-shadow:0 1px 4px rgba(0,0,0,.04);
+    }
+    .wz-steps {
+      display:flex; align-items:center;
+      gap:0; position:relative;
+    }
+    .wz-step {
+      display:flex; flex-direction:column; align-items:center; gap:8px;
+      position:relative; z-index:1; flex:1;
+    }
+    .wz-dot {
+      width:42px; height:42px; border-radius:50%;
+      border:2.5px solid var(--gray-200); background:#fff;
+      display:flex; align-items:center; justify-content:center;
+      font-family:Plus Jakarta Sans,sans-serif; font-size:13px; font-weight:800;
+      color:var(--gray-400); transition:all .3s; position:relative; z-index:1;
+    }
+    .wz-dot.active {
+      border-color:var(--c-pemohon); background:var(--c-pemohon); color:#fff;
+      box-shadow:0 0 0 5px rgba(12,74,110,.12);
+    }
+    .wz-dot.done {
+      border-color:var(--success); background:var(--success); color:#fff;
+    }
+    .wz-dot.done::after {
+      content:''; position:absolute;
+      width:10px; height:6px; border-left:2.5px solid #fff; border-bottom:2.5px solid #fff;
+      transform:rotate(-45deg) translate(1px,-1px);
+    }
+    .wz-label {
+      font-size:11.5px; font-weight:600; color:var(--gray-400);
+      text-align:center; white-space:nowrap; font-family:var(--font-display);
+    }
+    .wz-label.active { color:var(--c-pemohon); font-weight:700; }
+    .wz-label.done   { color:var(--success); font-weight:700; }
+    .wz-line {
+      flex:1; height:3px; background:var(--gray-200);
+      margin-top:-22px; transition:background .3s; z-index:0; border-radius:2px;
+    }
+    .wz-line.done { background:var(--success); }
+
+    /* ── Step Panel ── */
+    .step-panel { display:none; }
+    .step-panel.active { display:block; }
+
+    .step-card {
+      background:#fff; border:1px solid var(--gray-200); border-radius:14px;
+      box-shadow:0 1px 4px rgba(0,0,0,.05); overflow:hidden; margin-bottom:16px;
+    }
+    .step-card-head {
+      padding:16px 22px; border-bottom:1.5px solid var(--gray-100);
+      display:flex; align-items:center; gap:12px;
+      background:#fafbfc;
+    }
+    .step-card-title { font-family:var(--font-display); font-size:15px; font-weight:800; color:var(--navy); }
+    .step-card-sub   { font-size:12px; color:var(--gray-400); margin-top:2px; }
+    .step-card-icon {
+      width:40px; height:40px; border-radius:11px;
+      display:flex; align-items:center; justify-content:center; flex-shrink:0;
+    }
+    .step-card-icon svg { width:18px; height:18px; }
+    .step-card-title { font-family:Plus Jakarta Sans,sans-serif; font-size:15px; font-weight:800; color:var(--navy); }
+    .step-card-sub   { font-size:12px; color:var(--gray-400); margin-top:2px; }
+    .step-card-body  { padding:22px 24px; }
+
+    .form-grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+    .form-grid-3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px; }
+    @media(max-width:700px){ .form-grid-2,.form-grid-3{ grid-template-columns:1fr; } }
+
+    .field-group { display:flex; flex-direction:column; gap:6px; }
+    .field-label { font-size:11.5px; font-weight:700; color:var(--gray-700); font-family:var(--font-display); }
+    .field-label .req { color:var(--danger); margin-left:2px; }
+    .field-hint  { font-size:11px; color:var(--gray-400); margin-top:2px; }
+    .field-input {
+      padding:9px 13px; border:1.5px solid var(--gray-200); border-radius:9px;
+      font-size:13px; font-family:'Inter',sans-serif; color:var(--gray-800);
+      background:#fff; transition:border-color .15s, box-shadow .15s; width:100%;
+    }
+    .field-input:focus { outline:none; border-color:var(--c-pemohon); box-shadow:0 0 0 3px rgba(37,99,235,.1); }
+    .field-input.prefill { background:#f1f5f9; color:var(--gray-500); cursor:not-allowed; border-color:var(--gray-100); }
+    textarea.field-input { resize:vertical; min-height:80px; }
+
+    /* Dokumen upload */
+    .dok-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    @media(max-width:700px){ .dok-grid{ grid-template-columns:1fr; } }
+    .dok-item {
+      border:1.5px dashed var(--gray-200); border-radius:12px; padding:16px;
+      transition:all .2s; background:#fafafa; position:relative;
+    }
+    .dok-item.has-file { border-color:var(--success); background:var(--success-bg); border-style:solid; }
+    .dok-item-head { display:flex; align-items:center; gap:10px; margin-bottom:10px; }
+    .dok-item-icon {
+      width:32px; height:32px; border-radius:8px;
+      display:flex; align-items:center; justify-content:center; flex-shrink:0;
+      background:var(--gray-100);
+    }
+    .dok-item-icon svg { width:15px; height:15px; }
+    .dok-item-name { font-size:12.5px; font-weight:700; color:var(--gray-700); }
+    .dok-item-req  { font-size:10.5px; color:var(--gray-400); }
+    .dok-upload-btn {
+      width:100%; padding:8px; border:1.5px solid var(--gray-200);
+      border-radius:8px; background:#fff; color:var(--gray-600);
+      font-size:11.5px; font-weight:600; cursor:pointer;
+      display:flex; align-items:center; justify-content:center; gap:6px;
+      transition:all .15s;
+    }
+    .dok-upload-btn:hover { border-color:var(--c-pemohon); color:var(--c-pemohon); background:#eff6ff; }
+    .dok-uploaded {
+      display:none; align-items:center; gap:8px;
+      font-size:11.5px; font-weight:600; color:var(--success);
+    }
+    .dok-item.has-file .dok-upload-btn { display:none; }
+    .dok-item.has-file .dok-uploaded   { display:flex; }
+    input.dok-file-input { display:none; }
+
+    /* Ringkasan */
+    .sum-section { margin-bottom:16px; }
+    .sum-section-title {
+      font-size:10px; font-weight:700; color:var(--gray-400); text-transform:uppercase;
+      letter-spacing:.6px; margin-bottom:10px; display:flex; align-items:center; gap:6px;
+      font-family:var(--font-display);
+    }
+    .sum-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .sum-item-key { font-size:11px; color:var(--gray-400); font-weight:600; margin-bottom:2px; }
+    .sum-item-val { font-size:13px; font-weight:600; color:var(--gray-800); }
+    .sum-noreg {
+      background:#f0f9ff; border:1.5px solid #bae6fd;
+      border-radius:10px; padding:14px 18px; display:flex; align-items:center; gap:12px;
+      margin-bottom:16px;
+    }
+    .sum-noreg-val { font-family:JetBrains Mono,monospace; font-size:14px; font-weight:800; color:var(--c-pemohon); }
+
+    /* Pernyataan */
+    .pernyataan-box {
+      background:#fffbeb; border:1.5px solid #fde68a; border-radius:10px;
+      padding:16px 18px; margin-top:16px; display:flex; align-items:flex-start; gap:10px;
+    }
+    .pernyataan-label { display:flex; align-items:flex-start; gap:10px; cursor:pointer; flex:1; }
+    .pernyataan-label input { margin-top:3px; flex-shrink:0; accent-color:var(--c-pemohon); }
+    .pernyataan-text { font-size:12.5px; color:var(--gray-700); line-height:1.6; }
+
+    /* Navigasi tombol */
+    .step-nav {
+      display:flex; justify-content:space-between; align-items:center;
+      margin-top:16px; padding-top:16px; border-top:1.5px solid var(--gray-100);
+    }
+    .btn-next-step {
+      display:inline-flex; align-items:center; gap:6px;
+      padding:9px 22px; border:none; border-radius:9px; color:#fff;
+      font-size:12.5px; font-weight:700; cursor:pointer; font-family:var(--font-display);
+      transition:all var(--tr);
+    }
+
+    /* Modal Sukses */
+    .modal-sukses-overlay {
+      position:fixed; inset:0; background:rgba(10,22,40,.6);
+      display:none; align-items:center; justify-content:center;
+      z-index:1000; padding:20px; backdrop-filter:blur(6px);
+    }
+    .modal-sukses-overlay.show { display:flex; }
+    .modal-sukses-box {
+      background:#fff; border-radius:20px; width:100%; max-width:480px;
+      padding:36px 32px; text-align:center;
+      box-shadow:0 24px 60px rgba(0,0,0,.2);
+      animation:popIn .3s ease;
+    }
+    @keyframes popIn {
+      from { transform:scale(.9); opacity:0; }
+      to   { transform:scale(1);  opacity:1; }
+    }
+    .modal-sukses-icon {
+      width:72px; height:72px; border-radius:50%; background:var(--success-bg);
+      border:3px solid var(--success-bdr); display:flex; align-items:center;
+      justify-content:center; margin:0 auto 20px;
+    }
+    .modal-sukses-icon svg { width:34px; height:34px; }
+
+    /* ── Form Section Divider ── */
+    .form-section-divider {
+      display:flex; align-items:center; gap:10px; margin:18px 0 14px;
+    }
+    .fsd-line { flex:1; height:1px; background:var(--gray-100); }
+    .fsd-label {
+      font-size:10px; font-weight:700; letter-spacing:.6px; text-transform:uppercase;
+      color:var(--gray-400); font-family:var(--font-display); white-space:nowrap;
+      display:flex; align-items:center; gap:5px;
+    }
+    .fsd-label svg { width:11px; height:11px; }
+
+    /* ── Wizard dot warna per step ── */
+    .wz-dot.active   { border-color:var(--c-pemohon); background:var(--c-pemohon); color:#fff; box-shadow:0 0 0 5px rgba(12,74,110,.12); }
+    .wz-dot.step-2   { border-color:#047857; background:#047857; }
+    .wz-dot.step-3   { border-color:#b8860b; background:#b8860b; }
+    .wz-dot.step-4   { border-color:#6d28d9; background:#6d28d9; }
+
+    /* ── Step card accent per step ── */
+    .step-card-s1 { border-left:4px solid var(--c-pemohon); }
+    .step-card-s2 { border-left:4px solid #047857; }
+    .step-card-s3 { border-left:4px solid #b8860b; }
+    .step-card-s4 { border-left:4px solid #6d28d9; }
+    .step-head-s1 { background:#f0f7ff; }
+    .step-head-s2 { background:#f0fdf7; }
+    .step-head-s3 { background:#fefce8; }
+    .step-head-s4 { background:#f5f3ff; }
+    .step-icon-s1 { background:#dbeafe; }
+    .step-icon-s2 { background:#d1fae5; }
+    .step-icon-s3 { background:#fde68a; }
+    .step-icon-s4 { background:#ede9fe; }
+    .step-title-s1 { color:var(--c-pemohon); }
+    .step-title-s2 { color:#047857; }
+    .step-title-s3 { color:#b8860b; }
+    .step-title-s4 { color:#6d28d9; }
+
+    /* ── Btn warna per step ── */
+    .btn-next-s1 { background:var(--c-pemohon); box-shadow:0 2px 8px rgba(12,74,110,.25); }
+    .btn-next-s2 { background:#047857; box-shadow:0 2px 8px rgba(4,120,87,.25); }
+    .btn-next-s3 { background:#b8860b; box-shadow:0 2px 8px rgba(184,134,11,.25); }
+    .btn-next-s1:hover { background:#0e5a82; }
+    .btn-next-s2:hover { background:#065f46; }
+    .btn-next-s3:hover { background:#92400e; }
+
+    /* ── Ringkasan card per section ── */
+    .sum-inner-card {
+      background:#fff; border:1px solid var(--gray-100);
+      border-radius:12px; padding:14px 16px; margin-bottom:10px;
+    }
+    .sum-inner-head {
+      display:flex; align-items:center; gap:8px;
+      margin-bottom:10px; padding-bottom:8px; border-bottom:1px solid var(--gray-100);
+    }
+    .sum-inner-icon { width:26px; height:26px; border-radius:7px; display:flex; align-items:center; justify-content:center; flex-shrink:0; font-size:12px; }
+    .sum-inner-title { font-size:10px; font-weight:700; color:var(--navy); text-transform:uppercase; letter-spacing:.5px; font-family:var(--font-display); }
+
+    /* ── Noreg box ── */
+    .noreg-box-new {
+      background:#f0f9ff; border:1.5px solid #bae6fd;
+      border-radius:12px; padding:13px 16px;
+      display:flex; align-items:center; gap:12px; margin-bottom:14px;
+    }
+    .noreg-box-icon { width:36px; height:36px; border-radius:9px; background:var(--c-pemohon); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+    .noreg-box-icon svg { width:16px; height:16px; color:#7eb3d8; }
+    .noreg-box-lbl { font-size:10px; color:#0369a1; font-weight:700; text-transform:uppercase; letter-spacing:.5px; font-family:var(--font-display); margin-bottom:3px; }
+    .noreg-box-val { font-family:var(--font-mono); font-size:14px; font-weight:800; color:var(--c-pemohon); }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <div id="sidebar"></div>
+  <div class="main-area">
+    <div class="topbar">
+      <div class="topbar-left">
+        <h1 id="topbar-title">Ajukan Izin Usaha</h1>
+        <div class="breadcrumb" id="breadcrumb">Pemohon / Ajukan Izin</div>
+      </div>
+      <div class="topbar-right" id="topbar-user"></div>
+    </div>
+    <div class="page-content">
+
+      <!-- ── Wizard Progress ── -->
+      <div class="wz-wrap">
+        <div class="wz-steps">
+          <div class="wz-step">
+            <div class="wz-dot active" id="wz-dot-1">1</div>
+            <div class="wz-label active" id="wz-lbl-1">Data Diri</div>
+          </div>
+          <div class="wz-line" id="wz-line-1"></div>
+          <div class="wz-step">
+            <div class="wz-dot" id="wz-dot-2">2</div>
+            <div class="wz-label" id="wz-lbl-2">Data Usaha</div>
+          </div>
+          <div class="wz-line" id="wz-line-2"></div>
+          <div class="wz-step">
+            <div class="wz-dot" id="wz-dot-3">3</div>
+            <div class="wz-label" id="wz-lbl-3">Dokumen</div>
+          </div>
+          <div class="wz-line" id="wz-line-3"></div>
+          <div class="wz-step">
+            <div class="wz-dot" id="wz-dot-4">4</div>
+            <div class="wz-label" id="wz-lbl-4">Ringkasan</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── STEP 1: Data Diri ── -->
+      <div class="step-panel active" id="step-panel-1">
+        <div class="step-card step-card-s1">
+          <div class="step-card-head step-head-s1">
+            <div class="step-card-icon step-icon-s1">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            </div>
+            <div>
+              <div class="step-card-title step-title-s1">Data Diri Pemohon</div>
+              <div class="step-card-sub">Isi data diri sesuai KTP yang masih berlaku</div>
+            </div>
+          </div>
+          <div class="step-card-body">
+            <div class="info-box info" style="margin-bottom:16px">
+              <span class="ib-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              </span>
+              <span>Data diri diambil otomatis dari akun Anda. Jika ada yang salah, silakan <a href="profil.html" style="color:var(--c-pemohon);font-weight:600">edit profil</a> terlebih dahulu.</span>
+            </div>
+            <div class="form-section-divider"><div class="fsd-line"></div><div class="fsd-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>Identitas</div><div class="fsd-line"></div></div>
+            <div class="form-grid-2" style="margin-bottom:14px">
+              <div class="field-group">
+                <label class="field-label">Nama Lengkap</label>
+                <input class="field-input prefill" id="f-nama-pemohon" type="text" disabled/>
+              </div>
+              <div class="field-group">
+                <label class="field-label">NIK</label>
+                <input class="field-input prefill" id="f-nik" type="text" disabled style="font-family:JetBrains Mono,monospace"/>
+              </div>
+              <div class="field-group">
+                <label class="field-label">No. HP / WhatsApp</label>
+                <input class="field-input prefill" id="f-hp" type="tel" disabled/>
+              </div>
+              <div class="field-group">
+                <label class="field-label">Email</label>
+                <input class="field-input prefill" id="f-email" type="email" disabled/>
+              </div>
+            </div>
+            <div class="form-section-divider"><div class="fsd-line"></div><div class="fsd-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>Wilayah</div><div class="fsd-line"></div></div>
+            <div class="form-grid-2" style="margin-bottom:14px">
+              <div class="field-group">
+                <label class="field-label">Kecamatan</label>
+                <input class="field-input prefill" id="f-kecamatan" type="text" disabled/>
+              </div>
+              <div class="field-group">
+                <label class="field-label">Kelurahan</label>
+                <input class="field-input prefill" id="f-kelurahan" type="text" disabled/>
+              </div>
+            </div>
+            <div class="form-section-divider"><div class="fsd-line"></div><div class="fsd-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Alamat</div><div class="fsd-line"></div></div>
+            <div class="field-group">
+              <label class="field-label">Alamat Lengkap</label>
+              <textarea class="field-input prefill" id="f-alamat" rows="3" disabled></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="step-nav">
+          <a href="daftar.html" class="btn btn-outline">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px"><polyline points="15 18 9 12 15 6"/></svg>
+            Batal
+          </a>
+          <button class="btn btn-primary btn-next-step btn-next-s1" onclick="langkahSelanjutnya(1)">
+            Selanjutnya
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- ── STEP 2: Data Usaha ── -->
+      <div class="step-panel" id="step-panel-2">
+        <div class="step-card step-card-s2">
+          <div class="step-card-head step-head-s2">
+            <div class="step-card-icon step-icon-s2">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+            </div>
+            <div>
+              <div class="step-card-title step-title-s2">Data Usaha</div>
+              <div class="step-card-sub">Informasi lengkap mengenai usaha yang akan didaftarkan</div>
+            </div>
+          </div>
+          <div class="step-card-body">
+            <div class="form-grid-2" style="margin-bottom:16px">
+              <div class="field-group">
+                <label class="field-label">Nama Usaha <span class="req">*</span></label>
+                <input class="field-input" id="f-nama-usaha" type="text" placeholder="Nama usaha / toko"/>
+              </div>
+              <div class="field-group">
+                <label class="field-label">Jenis Usaha <span class="req">*</span></label>
+                <select class="field-input" id="f-jenis-usaha">
+                  <option value="">-- Pilih Jenis --</option>
+                  <option value="Perdagangan">Perdagangan</option>
+                  <option value="Jasa">Jasa</option>
+                  <option value="Industri">Industri</option>
+                  <option value="Kuliner">Kuliner</option>
+                  <option value="Konstruksi">Konstruksi</option>
+                  <option value="Pertanian">Pertanian</option>
+                  <option value="Pariwisata">Pariwisata</option>
+                  <option value="Lainnya">Lainnya</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label class="field-label">Bidang Usaha</label>
+                <input class="field-input" id="f-bidang" type="text" placeholder="Contoh: Retail, Fashion, Kuliner..."/>
+              </div>
+              <div class="field-group">
+                <label class="field-label">Modal Usaha (Rp) <span class="req">*</span></label>
+                <input class="field-input" id="f-modal" type="number" placeholder="0" min="0"/>
+              </div>
+              <div class="field-group">
+                <label class="field-label">Jumlah Tenaga Kerja</label>
+                <input class="field-input" id="f-tk" type="number" placeholder="0" min="0"/>
+                <span class="field-hint">Termasuk pemilik</span>
+              </div>
+            </div>
+            <div class="form-section-divider"><div class="fsd-line"></div><div class="fsd-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>Lokasi Usaha</div><div class="fsd-line"></div></div>
+            <div class="field-group">
+              <label class="field-label">Alamat Usaha <span class="req">*</span></label>
+              <textarea class="field-input" id="f-alamat-usaha" rows="3" placeholder="Alamat lengkap lokasi usaha..."></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="step-nav">
+          <button class="btn btn-outline" onclick="langkahSebelumnya(2)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px"><polyline points="15 18 9 12 15 6"/></svg>
+            Kembali
+          </button>
+          <button class="btn btn-next-step btn-next-s2" onclick="langkahSelanjutnya(2)">
+            Selanjutnya
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- ── STEP 3: Dokumen ── -->
+      <div class="step-panel" id="step-panel-3">
+        <div class="step-card step-card-s3">
+          <div class="step-card-head step-head-s3">
+            <div class="step-card-icon step-icon-s3">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#b8860b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            </div>
+            <div>
+              <div class="step-card-title step-title-s3">Dokumen Pendukung</div>
+              <div class="step-card-sub">Upload dokumen yang diperlukan (min. 2 dokumen)</div>
+            </div>
+          </div>
+          <div class="step-card-body">
+            <div class="dok-grid">
+              <!-- KTP -->
+              <div class="dok-item doc-check" id="dok-ktp">
+                <div class="dok-item-head">
+                  <div class="dok-item-icon" style="background:#eff6ff">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+                  </div>
+                  <div>
+                    <div class="dok-item-name">KTP Pemohon</div>
+                    <div class="dok-item-req">Wajib · JPG/PNG/PDF maks 5MB</div>
+                  </div>
+                </div>
+                <input type="checkbox" id="cb-ktp" value="ktp" class="dok-file-input" style="display:none"/>
+                <input type="file" id="file-ktp" class="dok-file-input" accept="image/*,.pdf" onchange="handleDokUpload(this,'ktp')"/>
+                <button class="dok-upload-btn" onclick="document.getElementById('file-ktp').click()">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                  Pilih File
+                </button>
+                <div class="dok-uploaded">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px"><polyline points="20 6 9 17 4 12"/></svg>
+                  <span id="dok-ktp-name">Terupload</span>
+                  <button onclick="hapusDok('ktp')" style="margin-left:auto;background:none;border:none;color:var(--danger);cursor:pointer;font-size:11px">Hapus</button>
+                </div>
+              </div>
+
+              <!-- NPWP -->
+              <div class="dok-item doc-check" id="dok-npwp">
+                <div class="dok-item-head">
+                  <div class="dok-item-icon" style="background:#f5f3ff">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="#6d28d9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                  </div>
+                  <div>
+                    <div class="dok-item-name">NPWP</div>
+                    <div class="dok-item-req">Wajib · JPG/PNG/PDF maks 5MB</div>
+                  </div>
+                </div>
+                <input type="checkbox" id="cb-npwp" value="npwp" class="dok-file-input" style="display:none"/>
+                <input type="file" id="file-npwp" class="dok-file-input" accept="image/*,.pdf" onchange="handleDokUpload(this,'npwp')"/>
+                <button class="dok-upload-btn" onclick="document.getElementById('file-npwp').click()">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                  Pilih File
+                </button>
+                <div class="dok-uploaded">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px"><polyline points="20 6 9 17 4 12"/></svg>
+                  <span id="dok-npwp-name">Terupload</span>
+                  <button onclick="hapusDok('npwp')" style="margin-left:auto;background:none;border:none;color:var(--danger);cursor:pointer;font-size:11px">Hapus</button>
+                </div>
+              </div>
+
+              <!-- Surat Keterangan Domisili -->
+              <div class="dok-item doc-check" id="dok-domisili">
+                <div class="dok-item-head">
+                  <div class="dok-item-icon" style="background:#f0fdf4">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                  </div>
+                  <div>
+                    <div class="dok-item-name">Surat Domisili Usaha</div>
+                    <div class="dok-item-req">Opsional · JPG/PNG/PDF maks 5MB</div>
+                  </div>
+                </div>
+                <input type="checkbox" id="cb-domisili" value="domisili" class="dok-file-input" style="display:none"/>
+                <input type="file" id="file-domisili" class="dok-file-input" accept="image/*,.pdf" onchange="handleDokUpload(this,'domisili')"/>
+                <button class="dok-upload-btn" onclick="document.getElementById('file-domisili').click()">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                  Pilih File
+                </button>
+                <div class="dok-uploaded">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px"><polyline points="20 6 9 17 4 12"/></svg>
+                  <span id="dok-domisili-name">Terupload</span>
+                  <button onclick="hapusDok('domisili')" style="margin-left:auto;background:none;border:none;color:var(--danger);cursor:pointer;font-size:11px">Hapus</button>
+                </div>
+              </div>
+
+              <!-- Foto Usaha -->
+              <div class="dok-item doc-check" id="dok-foto">
+                <div class="dok-item-head">
+                  <div class="dok-item-icon" style="background:#fdf2f8">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="#be185d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                  </div>
+                  <div>
+                    <div class="dok-item-name">Foto Tempat Usaha</div>
+                    <div class="dok-item-req">Opsional · JPG/PNG maks 5MB</div>
+                  </div>
+                </div>
+                <input type="checkbox" id="cb-foto" value="foto_usaha" class="dok-file-input" style="display:none"/>
+                <input type="file" id="file-foto" class="dok-file-input" accept="image/*" onchange="handleDokUpload(this,'foto_usaha')"/>
+                <button class="dok-upload-btn" onclick="document.getElementById('file-foto').click()">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                  Pilih File
+                </button>
+                <div class="dok-uploaded">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px"><polyline points="20 6 9 17 4 12"/></svg>
+                  <span id="dok-foto-name">Terupload</span>
+                  <button onclick="hapusDok('foto_usaha')" style="margin-left:auto;background:none;border:none;color:var(--danger);cursor:pointer;font-size:11px">Hapus</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="info-box info" style="margin-top:16px;margin-bottom:0">
+              <span class="ib-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              </span>
+              <span>Minimal <strong>2 dokumen</strong> wajib diupload (KTP + NPWP). Dokumen akan disimpan di server dan tercatat di blockchain.</span>
+            </div>
+          </div>
+        </div>
+        <div class="step-nav">
+          <button class="btn btn-outline" onclick="langkahSebelumnya(3)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px"><polyline points="15 18 9 12 15 6"/></svg>
+            Kembali
+          </button>
+          <button class="btn btn-next-step btn-next-s3" onclick="langkahSelanjutnya(3)">
+            Selanjutnya
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- ── STEP 4: Ringkasan ── -->
+      <div class="step-panel" id="step-panel-4">
+        <div class="step-card step-card-s4">
+          <div class="step-card-head step-head-s4">
+            <div class="step-card-icon step-icon-s4">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            </div>
+            <div>
+              <div class="step-card-title step-title-s4">Ringkasan Permohonan</div>
+              <div class="step-card-sub">Periksa kembali data sebelum mengirim</div>
+            </div>
+          </div>
+          <div class="step-card-body">
+
+            <!-- Data Diri -->
+            <div class="sum-inner-card">
+              <div class="sum-inner-head"><div class="sum-inner-icon" style="background:#dbeafe">👤</div><div class="sum-inner-title">Data Diri</div></div>
+              <div class="sum-section-title" style="display:none">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:12px;height:12px"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                Data Diri
+              </div>
+              <div class="sum-grid">
+                <div><div class="sum-item-key">Nama Lengkap</div><div class="sum-item-val" id="sum-nama">—</div></div>
+                <div><div class="sum-item-key">NIK</div><div class="sum-item-val" id="sum-nik" style="font-family:JetBrains Mono,monospace;font-size:12px">—</div></div>
+                <div><div class="sum-item-key">No. HP</div><div class="sum-item-val" id="sum-hp">—</div></div>
+                <div><div class="sum-item-key">Email</div><div class="sum-item-val" id="sum-email">—</div></div>
+                <div style="grid-column:1/-1"><div class="sum-item-key">Wilayah</div><div class="sum-item-val" id="sum-kec">—</div></div>
+              </div>
+            </div>
+
+            <div style="border-top:1px solid var(--gray-100);margin:14px 0"></div>
+
+            <!-- Data Usaha -->
+            <div class="sum-section">
+              <div class="sum-section-title">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:12px;height:12px"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+                Data Usaha
+              </div>
+              <div class="sum-grid">
+                <div><div class="sum-item-key">Nama Usaha</div><div class="sum-item-val" id="sum-usaha">—</div></div>
+                <div><div class="sum-item-key">Jenis Usaha</div><div class="sum-item-val" id="sum-jenis">—</div></div>
+                <div><div class="sum-item-key">Modal Usaha</div><div class="sum-item-val" id="sum-modal">—</div></div>
+                <div><div class="sum-item-key">Tenaga Kerja</div><div class="sum-item-val" id="sum-tk">—</div></div>
+              </div>
+            </div>
+
+            <div style="border-top:1px solid var(--gray-100);margin:14px 0"></div>
+
+            <!-- Dokumen -->
+            <div class="sum-section" style="margin-bottom:0">
+              <div class="sum-section-title">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:12px;height:12px"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg>
+                Dokumen Dilampirkan
+              </div>
+              <div id="sum-dokumen" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+            </div>
+
+            <!-- Pernyataan -->
+            <div class="pernyataan-box">
+              <label class="pernyataan-label" id="label-setuju">
+                <input type="checkbox" id="f-setuju"/>
+                <span class="pernyataan-text">
+                  Saya menyatakan bahwa seluruh data dan dokumen yang saya lampirkan adalah
+                  <strong>benar dan dapat dipertanggungjawabkan</strong>. Saya memahami bahwa
+                  data permohonan ini akan dicatat secara permanen di blockchain dan
+                  <strong>tidak dapat diubah</strong> setelah dikirim.
+                </span>
+              </label>
+              <div id="warn-setuju" style="display:none;font-size:11.5px;color:var(--danger);margin-top:8px;font-weight:600">
+                ⚠ Centang pernyataan di atas untuk melanjutkan.
+              </div>
+            </div>
+
+          </div>
+        </div>
+        <div class="step-nav">
+          <button class="btn btn-outline" onclick="langkahSebelumnya(4)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px"><polyline points="15 18 9 12 15 6"/></svg>
+            Kembali
+          </button>
+          <button class="btn btn-primary" style="background:#16a34a;border-color:#16a34a;padding:10px 24px" onclick="submitPermohonan()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            Kirim Permohonan
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Modal Sukses -->
+<div class="modal-sukses-overlay" id="modal-sukses">
+  <div class="modal-sukses-box">
+    <div class="modal-sukses-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="var(--success)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+    </div>
+    <div style="font-family:Plus Jakarta Sans,sans-serif;font-size:20px;font-weight:800;color:var(--navy);margin-bottom:6px">Permohonan Terkirim!</div>
+    <div style="font-size:13px;color:var(--gray-500);margin-bottom:20px">Permohonan SIUP Anda berhasil dicatat di blockchain</div>
+    <div style="background:var(--gray-50);border:1px solid var(--gray-200);border-radius:10px;padding:14px 18px;margin-bottom:20px;text-align:left">
+      <div style="font-size:11px;color:var(--gray-400);font-weight:600;margin-bottom:4px">NO. REGISTRASI</div>
+      <div style="font-family:JetBrains Mono,monospace;font-size:15px;font-weight:800;color:var(--c-pemohon)" id="suc-noreg">—</div>
+      <div style="font-size:11px;color:var(--gray-400);font-weight:600;margin-top:10px;margin-bottom:4px">HASH BLOCKCHAIN</div>
+      <div style="font-family:JetBrains Mono,monospace;font-size:10px;color:var(--gray-600);word-break:break-all" id="suc-hash">—</div>
+      <div style="font-size:11px;color:var(--gray-400);margin-top:6px" id="suc-blok">—</div>
+    </div>
+    <div style="font-size:12px;color:var(--gray-500);margin-bottom:20px">
+      Simpan nomor registrasi di atas. Anda dapat memantau status permohonan di halaman <strong>Daftar Permohonan</strong>.
+    </div>
+    <button class="btn btn-primary" style="background:var(--c-pemohon);border-color:var(--c-pemohon);width:100%;justify-content:center" onclick="tutupModalSukses()">
+      Lihat Status Permohonan →
+    </button>
+  </div>
+</div>
+
+<!-- Mining Overlay -->
+<div class="mining-overlay" id="mining-overlay">
+  <div class="mining-box">
+    <div class="mining-spinner"></div>
+    <div class="mining-title" id="mining-title">Memproses...</div>
+    <div class="mining-sub" id="mining-sub"></div>
+    <div class="mining-progress">
+      <div class="mining-bar" id="mining-bar"></div>
+    </div>
+    <div class="mining-hash" id="mining-hash" style="font-family:JetBrains Mono,monospace;font-size:10px;color:rgba(255,255,255,.5);margin-top:8px"></div>
+  </div>
+</div>
+
+<script src="../js/auth.js"></script>
+<script src="../js/blockchain.js"></script>
+<script src="../js/pemohon-app.js"></script>
+<script>
+// File upload handler
+var _uploadedFiles = {};
+
+function handleDokUpload(input, jenis) {
+  const file = input.files[0];
+  if (!file) return;
+  if (file.size > 5 * 1024 * 1024) {
+    showToast('File terlalu besar! Maksimal 5MB.', 'danger');
+    input.value = '';
+    return;
+  }
+  _uploadedFiles[jenis] = file;
+  const item = document.getElementById('dok-' + (jenis === 'foto_usaha' ? 'foto' : jenis));
+  if (item) {
+    item.classList.add('has-file');
+    const nameEl = document.getElementById('dok-' + (jenis === 'foto_usaha' ? 'foto' : jenis) + '-name');
+    if (nameEl) nameEl.textContent = file.name.length > 25 ? file.name.substring(0,22)+'...' : file.name;
+  }
+  // Centang checkbox
+  const cb = document.getElementById('cb-' + (jenis === 'foto_usaha' ? 'foto' : jenis));
+  if (cb) cb.checked = true;
+  showToast('Dokumen berhasil dipilih!', 'success');
+}
+
+function hapusDok(jenis) {
+  delete _uploadedFiles[jenis];
+  const key = jenis === 'foto_usaha' ? 'foto' : jenis;
+  const item = document.getElementById('dok-' + key);
+  if (item) item.classList.remove('has-file');
+  const fi = document.getElementById('file-' + key);
+  if (fi) fi.value = '';
+  const cb = document.getElementById('cb-' + key);
+  if (cb) cb.checked = false;
+}
+
+function validateDokumen() {
+  const uploaded = Object.keys(_uploadedFiles);
+  if (uploaded.length < 2) {
+    showToast('Upload minimal 2 dokumen (KTP + NPWP)!', 'danger');
+    return false;
+  }
+  if (!_uploadedFiles['ktp']) {
+    showToast('KTP wajib diupload!', 'danger');
+    return false;
+  }
+  if (!_uploadedFiles['npwp']) {
+    showToast('NPWP wajib diupload!', 'danger');
+    return false;
+  }
+  return true;
+}
+
+// Override isiRingkasan untuk tampilkan dokumen juga
+const _origIsiRingkasan = isiRingkasan;
+isiRingkasan = function() {
+  _origIsiRingkasan();
+  // Dokumen
+  const dokEl = document.getElementById('sum-dokumen');
+  if (dokEl) {
+    const uploaded = Object.keys(_uploadedFiles);
+    if (!uploaded.length) {
+      dokEl.innerHTML = '<span style="color:var(--gray-400);font-size:12px">Belum ada dokumen</span>';
+    } else {
+      const labels = { ktp:'KTP', npwp:'NPWP', domisili:'Surat Domisili', foto_usaha:'Foto Usaha' };
+      dokEl.innerHTML = uploaded.map(k =>
+        '<span style="display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:99px;font-size:11px;font-weight:700;background:var(--success-bg);border:1px solid var(--success-bdr);color:var(--success)">'
+        + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width:11px;height:11px"><polyline points="20 6 9 17 4 12"/></svg>'
+        + (labels[k] || k) + '</span>'
+      ).join('');
+    }
+  }
+};
+
+// Update wizard dots label style
+const _origTampilStep = tampilStep;
+tampilStep = function(n) {
+  _origTampilStep(n);
+  for (let i = 1; i <= 4; i++) {
+    const lbl = document.getElementById('wz-lbl-' + i);
+    if (!lbl) continue;
+    lbl.className = 'wz-label' + (i < n ? ' done' : i === n ? ' active' : '');
+  }
+};
+
+// Prefill data diri dari session
+const _origInitAjukan = initAjukan;
+initAjukan = async function() {
+  await _origInitAjukan();
+  const session = getSession();
+  if (!session) return;
+
+  // Prefill data diri
+  const setVal = (id, val) => { const el = document.getElementById(id); if(el) el.value = val||''; };
+  setVal('f-nama-pemohon', session.namaLengkap);
+  setVal('f-nik',          session.nik);
+  setVal('f-hp',           session.noHp);
+  setVal('f-email',        session.email);
+  setVal('f-kecamatan',    session.kecamatan);
+  setVal('f-kelurahan',    session.kelurahan);
+  setVal('f-alamat',       session.alamat);
+
+  // Muat opsi Jenis Usaha dari Master Data (Admin) — fallback ke opsi hardcoded jika gagal
+  try {
+    const resJU = await fetch(BASE_API + '/jenis-usaha', { headers: { 'Accept': 'application/json' } });
+    const resultJU = await resJU.json();
+    if (resultJU.ok && resultJU.data && resultJU.data.length > 0) {
+      const selJenis = document.getElementById('f-jenis-usaha');
+      if (selJenis) {
+        const currentVal = selJenis.value; // simpan kalau ada nilai terisi sebelumnya
+        selJenis.innerHTML = '<option value="">-- Pilih Jenis --</option>'
+          + resultJU.data.map(j => '<option value="' + j.nama + '">' + j.nama + '</option>').join('');
+        if (currentVal) selJenis.value = currentVal;
+      }
+    }
+    // Kalau API gagal/kosong, dropdown tetap pakai opsi hardcoded bawaan HTML (fallback aman)
+  } catch (e) {
+    // diam — biarkan dropdown pakai opsi default HTML
+  }
+
+  // Validasi: cek permohonan aktif milik pemohon ini
+  try {
+    const noRegs = getSemuaNoReg(chain);
+    const milik  = noRegs.filter(function(nr) {
+      var blok = getBlokPertama(chain, nr);
+      return blok && blok.data && blok.data.pemohonId === session.id;
+    });
+
+    const aktif = milik.filter(function(nr) {
+      var status = getStatusTerkini(chain, nr);
+      return !['APPROVED','REJECTED'].includes(status);
+    });
+
+    if (aktif.length > 0) {
+      // Sembunyikan wizard, tampilkan peringatan
+      var wzWrap = document.querySelector('.wz-wrap');
+      if (wzWrap) wzWrap.style.display = 'none';
+
+      // Sembunyikan semua step-panel
+      document.querySelectorAll('.step-panel').forEach(function(el){ el.style.display='none'; });
+
+      // Buat peringatan
+      var noRegAktif = aktif[aktif.length-1];
+      var blokAktif  = getBlokPertama(chain, noRegAktif);
+      var namaUsaha  = blokAktif&&blokAktif.data?blokAktif.data.namaUsaha||'—':'—';
+      var status     = getStatusTerkini(chain, noRegAktif);
+      var sMap = {
+        PROSES_VERIFIKASI:'Menunggu Verifikasi',
+        DIKEMBALIKAN:'Dikembalikan — Perlu Revisi',
+        PROSES_SURVEI:'Survei Lapangan',
+        PROSES_KOORDINASI:'Review Koordinator',
+        PROSES_ADMINISTRASI:'Proses Sekretaris',
+        PROSES_KEPUTUSAN:'Menunggu Keputusan Kadis',
+        PENDING_KEPUTUSAN:'Menunggu Keputusan Kadis',
+      };
+      var statusLabel = sMap[status]||status;
+
+      var pc = document.querySelector('.page-content');
+      if (pc) {
+        var notice = document.createElement('div');
+        notice.innerHTML =
+          '<div style="max-width:600px;margin:0 auto;padding:20px 0">'
+          +'<div style="background:#fffbeb;border:2px solid #fde68a;border-radius:16px;padding:28px 32px;text-align:center">'
+          +'<div style="width:56px;height:56px;border-radius:50%;background:#fef3c7;border:2px solid #fde68a;display:flex;align-items:center;justify-content:center;margin:0 auto 16px">'
+          +'<svg viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:24px;height:24px"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>'
+          +'</div>'
+          +'<h3 style="font-family:Plus Jakarta Sans,sans-serif;font-size:17px;font-weight:800;color:#92400e;margin-bottom:8px">Permohonan Masih Aktif</h3>'
+          +'<p style="font-size:13px;color:#78350f;margin-bottom:20px;line-height:1.7">'
+          +'Anda masih memiliki permohonan yang sedang diproses.<br>'
+          +'Pengajuan baru hanya dapat dilakukan setelah keputusan Kepala Dinas dikeluarkan.'
+          +'</p>'
+          +'<div style="background:#fff;border:1px solid #fde68a;border-radius:10px;padding:14px 18px;margin-bottom:20px;text-align:left">'
+          +'<div style="font-size:10.5px;font-weight:700;color:#92400e;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px">Permohonan Aktif</div>'
+          +'<div style="font-family:JetBrains Mono,monospace;font-size:13px;font-weight:700;color:#b8860b;margin-bottom:4px">'+noRegAktif+'</div>'
+          +'<div style="font-size:13px;font-weight:600;color:var(--navy);margin-bottom:6px">'+namaUsaha+'</div>'
+          +'<span style="display:inline-block;padding:3px 10px;border-radius:99px;font-size:11px;font-weight:700;background:#fef3c7;color:#d97706;border:1px solid #fde68a">'+statusLabel+'</span>'
+          +'</div>'
+          +'<div style="display:flex;gap:10px;justify-content:center">'
+          +'<a href="daftar.html" class="btn btn-primary" style="background:#b8860b;border-color:#b8860b;color:#fff">'
+          +'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg>'
+          +' Lihat Daftar Permohonan</a>'
+          +'<a href="detail.html?noreg='+noRegAktif+'" class="btn btn-outline">'
+          +'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>'
+          +' Lihat Status</a>'
+          +'</div>'
+          +'</div></div>';
+        pc.insertBefore(notice, pc.firstChild);
+      }
+    }
+  } catch(e) {
+    console.warn('Cek permohonan aktif gagal:', e);
+  }
+};
+initAjukan();
+</script>
+</body>
+</html>

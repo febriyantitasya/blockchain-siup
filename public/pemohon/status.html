@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Status Permohonan — Pemohon SIUP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/variables.css"/>
+  <link rel="stylesheet" href="../css/global.css"/>
+  <link rel="stylesheet" href="../css/pemohon.css"/>
+  <style>
+    /* ══ SIDEBAR PEMOHON — Biru Langit ══ */
+    #sidebar, .sidebar {
+      background:linear-gradient(180deg, #0369a1 0%, #0284c7 60%, #0ea5e9 100%) !important;
+    }
+    .sb-logo { border-bottom:1px solid rgba(255,255,255,.15) !important; }
+    .sb-logo-icon { background:rgba(255,255,255,.2) !important; border:1px solid rgba(255,255,255,.3) !important; }
+    .sb-logo-text h2 { color:#fff !important; }
+    .sb-logo-text p  { color:rgba(255,255,255,.65) !important; }
+    .sb-section-label { color:rgba(255,255,255,.5) !important; }
+    .sb-item { color:rgba(255,255,255,.75) !important; }
+    .sb-item:hover { background:rgba(255,255,255,.15) !important; color:#fff !important; }
+    .sb-item.active { background:rgba(255,255,255,.2) !important; color:#fff !important; font-weight:700 !important; }
+    .sb-item.active::before { background:#fff !important; opacity:1 !important; }
+    .sb-icon { background:rgba(255,255,255,.12) !important; }
+    .sb-item:hover .sb-icon  { background:rgba(255,255,255,.2) !important; }
+    .sb-item.active .sb-icon { background:rgba(255,255,255,.25) !important; }
+    .sb-footer { border-top:1px solid rgba(255,255,255,.15) !important; }
+    .sb-logout { color:rgba(255,255,255,.6) !important; }
+    .sb-logout:hover { color:#fff !important; background:rgba(255,255,255,.15) !important; }
+    #sidebar::-webkit-scrollbar-thumb,
+    .sidebar::-webkit-scrollbar-thumb { background:rgba(255,255,255,.25) !important; }
+  </style>
+</head>
+<body>
+
+<div class="app-shell">
+  <div id="sidebar"></div>
+  <div class="main-area">
+
+    <div class="topbar">
+      <div class="topbar-left">
+        <h1 id="topbar-title">Status Permohonan</h1>
+        <div class="breadcrumb" id="breadcrumb">Pemohon / Status Permohonan</div>
+      </div>
+      <div class="topbar-right" id="topbar-user"></div>
+    </div>
+
+    <div class="page-content">
+
+      <div class="section-header">
+        <h2>Daftar Permohonan</h2>
+        <div class="section-divider"></div>
+        <p>Pantau perkembangan setiap permohonan SIUP yang telah Anda ajukan. Hash SHA-256 membuktikan data tidak dapat dimanipulasi.</p>
+      </div>
+
+
+
+      <!-- Filter Tab -->
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px">
+        <button class="btn btn-primary btn-sm filter-tab active" onclick="filterStatus(this,'semua')">Semua</button>
+        <button class="btn btn-outline btn-sm filter-tab" onclick="filterStatus(this,'pending')">⏳ Menunggu</button>
+        <button class="btn btn-outline btn-sm filter-tab" onclick="filterStatus(this,'proses')">🔄 Diproses</button>
+        <button class="btn btn-outline btn-sm filter-tab" onclick="filterStatus(this,'selesai')">✅ Disetujui</button>
+        <button class="btn btn-outline btn-sm filter-tab" onclick="filterStatus(this,'tolak')">❌ Ditolak</button>
+      </div>
+
+      <!-- Daftar Permohonan -->
+      <div id="daftar-status">
+        <div style="text-align:center;padding:40px;color:var(--gray-400)">Memuat data...</div>
+      </div>
+
+      <div class="info-box info" style="margin-top:8px">
+        <span class="ib-icon">🔒</span>
+        <span>Hash SHA-256 di setiap permohonan adalah bukti kriptografis bahwa data telah dicatat di blockchain dan tidak dapat diubah oleh siapapun termasuk petugas DPMPTSP.</span>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script src="../js/auth.js"></script>
+<script src="../js/blockchain.js"></script>
+<script src="../js/pemohon-app.js"></script>
+<script>
+  initStatus();
+
+  // Style filter tab aktif
+  document.addEventListener('click', function(e) {
+    if (e.target.classList.contains('filter-tab')) {
+      document.querySelectorAll('.filter-tab').forEach(t => {
+        t.classList.remove('btn-primary');
+        t.classList.add('btn-outline');
+      });
+      e.target.classList.add('btn-primary');
+      e.target.classList.remove('btn-outline');
+    }
+  });
+</script>
+</body>
+</html>

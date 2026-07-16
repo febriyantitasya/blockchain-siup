@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Verifikasi Surat — DPMPTSP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    :root {
+      --navy:#0f172a; --gray-50:#f8fafc; --gray-100:#f1f5f9;
+      --gray-200:#e2e8f0; --gray-400:#94a3b8; --gray-500:#64748b;
+      --gray-700:#334155; --gray-800:#1e293b;
+      --font-display:'Plus Jakarta Sans', sans-serif;
+      --font-body:'Inter', sans-serif;
+      --font-mono:'JetBrains Mono', monospace;
+    }
+    body { font-family:var(--font-body); background:#f1f5f9; color:var(--gray-800); min-height:100vh; }
+
+    /* ── Header ── */
+    .header { background:linear-gradient(135deg,#0f172a 0%,#1e3a5f 100%); color:#fff; padding:0; position:sticky; top:0; z-index:10; box-shadow:0 2px 12px rgba(0,0,0,.2); }
+    .header-inner { max-width:680px; margin:0 auto; padding:14px 24px; display:flex; align-items:center; justify-content:space-between; gap:14px; }
+    .header-brand { display:flex; align-items:center; gap:12px; }
+    .header-icon { width:40px; height:40px; background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.15); border-radius:11px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+    .header-icon svg { width:20px; height:20px; }
+    .header-title { font-family:var(--font-display); font-size:14px; font-weight:800; line-height:1.2; }
+    .header-sub { font-size:11px; color:rgba(255,255,255,.5); margin-top:2px; }
+    .header-back { display:inline-flex; align-items:center; gap:6px; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.12); color:rgba(255,255,255,.7); padding:7px 14px; border-radius:99px; font-size:11.5px; font-weight:600; text-decoration:none; transition:all .15s; font-family:var(--font-display); }
+    .header-back:hover { background:rgba(255,255,255,.14); color:#fff; }
+
+    /* ── Container ── */
+    .container { max-width:680px; margin:0 auto; padding:28px 20px 48px; }
+
+    /* ── Search card ── */
+    .search-card { background:#fff; border-radius:16px; border:1px solid var(--gray-200); box-shadow:0 1px 4px rgba(0,0,0,.05); overflow:hidden; margin-bottom:20px; }
+    .search-card-head { padding:20px 24px 16px; background:linear-gradient(135deg,#0f172a,#1e3a5f); color:#fff; }
+    .search-card-title { font-family:var(--font-display); font-size:15px; font-weight:800; margin-bottom:4px; display:flex; align-items:center; gap:8px; }
+    .search-card-title svg { width:16px; height:16px; color:rgba(255,255,255,.7); }
+    .search-card-sub { font-size:12px; color:rgba(255,255,255,.55); line-height:1.6; }
+    .search-card-body { padding:20px 24px; }
+    .search-row { display:flex; gap:10px; }
+    .search-input { flex:1; padding:11px 14px; border:1.5px solid var(--gray-200); border-radius:10px; font-size:13px; font-family:var(--font-mono); outline:none; transition:all .2s; background:var(--gray-50); color:var(--gray-800); }
+    .search-input:focus { border-color:var(--navy); background:#fff; box-shadow:0 0 0 3px rgba(15,23,42,.08); }
+    .search-input::placeholder { font-family:var(--font-body); color:var(--gray-400); }
+    .btn-cek { padding:11px 22px; background:var(--navy); color:#fff; border:none; border-radius:10px; font-size:13px; font-weight:700; cursor:pointer; font-family:var(--font-display); transition:all .2s; white-space:nowrap; display:flex; align-items:center; gap:7px; }
+    .btn-cek svg { width:14px; height:14px; }
+    .btn-cek:hover { background:#1e3a5f; transform:translateY(-1px); box-shadow:0 4px 14px rgba(15,23,42,.25); }
+    .btn-cek:disabled { opacity:.5; cursor:not-allowed; transform:none; box-shadow:none; }
+
+    /* ── Hasil card ── */
+    .hasil-card { background:#fff; border-radius:16px; border:1px solid var(--gray-200); box-shadow:0 1px 4px rgba(0,0,0,.05); overflow:hidden; margin-bottom:14px; }
+
+    /* ── Status banner ── */
+    .status-banner { padding:18px 20px; display:flex; align-items:center; gap:14px; }
+    .status-banner.valid    { background:linear-gradient(135deg,#f0fdf4,#dcfce7); border-bottom:1.5px solid #bbf7d0; }
+    .status-banner.rejected { background:linear-gradient(135deg,#fefce8,#fef9c3); border-bottom:1.5px solid #fde047; }
+    .status-banner.pending  { background:linear-gradient(135deg,#f8fafc,#f1f5f9); border-bottom:1.5px solid var(--gray-200); }
+    .status-banner.invalid  { background:linear-gradient(135deg,#fef2f2,#fee2e2); border-bottom:1.5px solid #fecaca; }
+    .status-icon { width:44px; height:44px; border-radius:12px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+    .status-icon svg { width:22px; height:22px; }
+    .status-icon.valid    { background:#dcfce7; color:#16a34a; }
+    .status-icon.rejected { background:#fef9c3; color:#a16207; }
+    .status-icon.pending  { background:var(--gray-100); color:var(--gray-500); }
+    .status-icon.invalid  { background:#fee2e2; color:#dc2626; }
+    .status-title { font-family:var(--font-display); font-size:14px; font-weight:800; margin-bottom:3px; }
+    .status-title.valid    { color:#166534; }
+    .status-title.rejected { color:#854d0e; }
+    .status-title.pending  { color:#475569; }
+    .status-title.invalid  { color:#991b1b; }
+    .status-desc { font-size:12px; color:var(--gray-500); line-height:1.5; }
+
+    /* ── Info section ── */
+    .info-wrap { padding:18px 20px; }
+    .info-section { margin-bottom:18px; }
+    .info-section:last-child { margin-bottom:0; }
+    .info-section-title { font-size:10px; font-weight:700; color:var(--gray-400); text-transform:uppercase; letter-spacing:.5px; margin-bottom:12px; display:flex; align-items:center; gap:7px; font-family:var(--font-display); }
+    .info-section-title::after { content:''; flex:1; height:1px; background:#f1f5f9; }
+    .info-section-title svg { width:11px; height:11px; flex-shrink:0; }
+    .info-row { display:flex; align-items:flex-start; gap:10px; padding:9px 0; border-bottom:1px solid #f8fafc; }
+    .info-row:last-child { border-bottom:none; }
+    .info-key { font-size:11.5px; color:var(--gray-500); width:150px; flex-shrink:0; }
+    .info-val { font-size:12.5px; font-weight:600; color:var(--gray-700); flex:1; }
+    .info-val.mono { font-family:var(--font-mono); font-size:11px; word-break:break-all; color:var(--navy); }
+
+    /* ── Badge ── */
+    .bc-badge { display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:99px; font-size:11px; font-weight:700; font-family:var(--font-display); }
+    .bc-badge svg { width:10px; height:10px; }
+    .bc-badge.valid   { background:#f0fdf4; color:#16a34a; border:1.5px solid #bbf7d0; }
+    .bc-badge.invalid { background:#fef2f2; color:#dc2626; border:1.5px solid #fecaca; }
+
+    /* ── Noreg chip ── */
+    .noreg-chip { font-family:var(--font-mono); font-size:11px; font-weight:700; color:var(--navy); background:#f1f5f9; padding:2px 8px; border-radius:6px; border:1px solid var(--gray-200); }
+
+    /* ── Card footer note ── */
+    .card-footer-note { padding:12px 20px; background:#f8fafc; border-top:1px solid #f1f5f9; font-size:11px; color:var(--gray-400); text-align:center; display:flex; align-items:center; justify-content:center; gap:6px; }
+    .card-footer-note svg { width:11px; height:11px; }
+
+    /* ── Invalid card ── */
+    .invalid-bc-card { background:#fff; border-radius:16px; border:1.5px solid #fecaca; box-shadow:0 1px 4px rgba(220,38,38,.08); overflow:hidden; margin-bottom:14px; }
+    .invalid-alert { padding:14px 20px; background:#fef2f2; border-bottom:1.5px solid #fecaca; font-size:12px; color:#991b1b; display:flex; align-items:flex-start; gap:8px; line-height:1.6; }
+    .invalid-alert svg { width:14px; height:14px; flex-shrink:0; margin-top:1px; }
+
+    /* ── Loading & Error ── */
+    .loading { text-align:center; padding:40px; color:var(--gray-400); font-size:13px; }
+    .spinner { width:28px; height:28px; border:3px solid var(--gray-200); border-top-color:var(--navy); border-radius:50%; animation:spin .7s linear infinite; margin:0 auto 12px; }
+    @keyframes spin { to { transform:rotate(360deg); } }
+    .error-card { background:#fef2f2; border:1.5px solid #fecaca; border-radius:12px; padding:16px 18px; font-size:13px; color:#dc2626; text-align:center; }
+
+    /* ── Page footer ── */
+    .page-footer { text-align:center; margin-top:20px; font-size:11.5px; color:var(--gray-400); display:flex; align-items:center; justify-content:center; gap:8px; }
+    .page-footer::before,.page-footer::after { content:''; flex:1; height:1px; background:var(--gray-200); max-width:80px; }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-inner">
+    <div class="header-brand">
+      <div class="header-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+          <polyline points="9 22 9 12 15 12 15 22"/>
+        </svg>
+      </div>
+      <div>
+        <div class="header-title">DPMPTSP — Verifikasi Surat</div>
+        <div class="header-sub">Dinas Penanaman Modal dan Pelayanan Terpadu Satu Pintu</div>
+      </div>
+    </div>
+    <a href="home.html" class="header-back">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      Beranda
+    </a>
+  </div>
+</div>
+
+<div class="container">
+  <div class="search-card">
+    <div class="search-card-head">
+      <div class="search-card-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg>
+        Verifikasi Keaslian Surat
+      </div>
+      <div class="search-card-sub">Masukkan Nomor Registrasi yang tertera pada surat untuk memverifikasi keasliannya melalui teknologi blockchain SHA-256.</div>
+    </div>
+    <div class="search-card-body">
+      <div class="search-row">
+        <input type="text" class="search-input" id="inp-noreg" placeholder="Contoh: SIUP/2026/00001" maxlength="30"/>
+        <button class="btn-cek" onclick="cekSurat()" id="btn-cek">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          Verifikasi
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="hasil-wrap"></div>
+
+  <div class="page-footer">Sistem Informasi Perizinan DPMPTSP · Verifikasi Blockchain SHA-256</div>
+</div>
+
+<script>
+const BASE_API = 'http://103.247.8.28/api';
+
+window.addEventListener('DOMContentLoaded', () => {
+  const params = new URLSearchParams(window.location.search);
+  const noreg = params.get('noreg');
+  if (noreg) {
+    document.getElementById('inp-noreg').value = decodeURIComponent(noreg);
+    cekSurat();
+  }
+  document.getElementById('inp-noreg').addEventListener('keydown', e => {
+    if (e.key === 'Enter') cekSurat();
+  });
+});
+
+async function cekSurat() {
+  const noReg = document.getElementById('inp-noreg').value.trim();
+  if (!noReg) {
+    document.getElementById('hasil-wrap').innerHTML = '<div class="error-card">Nomor Registrasi tidak boleh kosong.</div>';
+    return;
+  }
+
+  const btn = document.getElementById('btn-cek');
+  btn.disabled = true; btn.textContent = 'Memverifikasi...';
+  document.getElementById('hasil-wrap').innerHTML = '<div class="hasil-card"><div class="loading"><div class="spinner"></div>Menghubungi server blockchain...</div></div>';
+
+  try {
+    const [resChain, resValidasi, resSuratList] = await Promise.all([
+      fetch(BASE_API + '/blockchain?noReg=' + encodeURIComponent(noReg)).then(r => r.json()),
+      fetch(BASE_API + '/blockchain/validate').then(r => r.json()),
+      fetch(BASE_API + '/surat-list?noReg=' + encodeURIComponent(noReg)).then(r => r.json()).catch(() => ({ ok: false, data: [] }))
+    ]);
+
+    if (!resChain.ok || !resChain.data || resChain.data.length === 0) {
+      document.getElementById('hasil-wrap').innerHTML =
+        '<div class="error-card">❌ Nomor Registrasi <strong>' + noReg + '</strong> tidak ditemukan. Pastikan nomor yang dimasukkan benar.</div>';
+      return;
+    }
+
+    const bloks      = resChain.data;
+    const blokApp    = bloks.find(b => b.data && b.data.type === 'PERMIT_APPLICATION');
+    const blokInvalidDecision = bloks.slice().reverse().find(b => b.data && b.data.type === 'HEAD_DECISION' && b.data.keputusan === 'SURAT_INVALID');
+
+    const invalidList   = resValidasi.invalid || [];
+    // Ambil data surat dari DB (lebih stabil dari chain karena blok bisa dihapus)
+    const suratList    = (resSuratList.ok && Array.isArray(resSuratList.data)) ? resSuratList.data : [];
+    const suratSIUP    = suratList.find(s => s.jenis === 'persetujuan');
+    const suratTolak   = suratList.find(s => s.jenis === 'penolakan');
+    const suratInvalid = suratList.find(s => s.jenis === 'invalid');
+
+    const isInvalidChain = invalidList.some(i => i.noReg === noReg);
+    const isInvalid      = isInvalidChain || !!suratInvalid;
+    const invalidReason  = isInvalidChain ? (invalidList.find(i => i.noReg === noReg)?.reason || 'Integritas data blockchain terganggu.') : (suratInvalid ? 'Surat keterangan pelanggaran integritas telah diterbitkan.' : '');
+
+    const namaUsaha  = blokApp?.data?.namaUsaha  || '—';
+    const jenisUsaha = blokApp?.data?.jenisUsaha || '—';
+    const tglDaftar  = formatTgl(blokApp?.mined_at);
+    const lastBlok   = bloks[bloks.length - 1];
+    const hashBlok   = lastBlok?.hash || '—';
+
+    // ── Section 1: Status dari tabel surat_keputusan (stabil meski blok dihapus) ──
+    let sc, si, st, sd;
+    let tglKeputusan = '—';
+
+    if (suratSIUP) {
+      // Pernah diterbitkan SIUP
+      sc = 'valid'; st = '✅ Surat Terverifikasi — SIUP Diterbitkan';
+      sd = 'Surat ini resmi diterbitkan oleh DPMPTSP dan tercatat dalam sistem perizinan.';
+      si = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg>';
+      tglKeputusan = formatTgl(suratSIUP.diterbitkan_at);
+    } else if (suratInvalid && !suratSIUP && !suratTolak) {
+      sc = 'invalid'; st = '🚨 Blockchain Invalid — Permohonan Bermasalah';
+      sd = 'Terdeteksi pelanggaran integritas blockchain. Surat keterangan pelanggaran telah diterbitkan oleh Kepala Dinas.';
+      si = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>';
+    } else if (suratTolak) {
+      // Pernah diterbitkan surat penolakan
+      sc = 'rejected'; st = '📄 Surat Penolakan Diterbitkan';
+      sd = 'Permohonan ini ditolak dan surat penolakan resmi telah diterbitkan.';
+      si = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>';
+      tglKeputusan = formatTgl(suratTolak.diterbitkan_at);
+    } else {
+      // Belum ada surat apapun — masih diproses
+      sc = 'pending'; st = '⏳ Permohonan Masih Diproses';
+      sd = 'Permohonan ini belum selesai diproses.';
+      si = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>';
+    }
+
+    // ── Section 2: Blockchain Invalid (hanya tampil jika ada) ──
+    const section2 = isInvalid ? `
+      <div class="invalid-bc-card">
+        <div class="status-banner invalid">
+          <div class="status-icon invalid">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          </div>
+          <div>
+            <div class="status-title invalid">⚠️ Pelanggaran Integritas Blockchain Terdeteksi</div>
+            <div class="status-desc">Data blockchain permohonan ini mengalami perubahan setelah blok ditambahkan — terindikasi manipulasi data.</div>
+          </div>
+        </div>
+
+        <div class="info-wrap"><div class="info-section">
+          <div class="info-section-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>Detail Pelanggaran</div>
+          ${invalidReason ? `<div class="info-row"><div class="info-key">Alasan</div><div class="info-val" style="color:#dc2626;font-size:12px">${invalidReason}</div></div>` : ''}
+          <div class="info-row">
+            <div class="info-key">Surat Resmi</div>
+            <div class="info-val">
+              ${(suratInvalid || blokInvalidDecision?.data?.suratUrl)
+                ? '<span style="display:inline-flex;align-items:center;gap:5px;padding:4px 12px;background:#fef2f2;color:#dc2626;border:1px solid #fca5a5;border-radius:99px;font-size:11.5px;font-weight:700">✅ Surat Keterangan Invalid Telah Diterbitkan</span>'
+                : '<span style="color:var(--gray-400);font-size:12px">Belum diterbitkan</span>'}
+            </div>
+          </div>
+          ${blokInvalidDecision ? `<div class="info-row"><div class="info-key">Tgl Surat Invalid</div><div class="info-val">${formatTgl(blokInvalidDecision.mined_at)}</div></div>` : ''}
+        </div>
+
+        </div></div>
+        <div class="invalid-alert"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>Surat SIUP yang diterbitkan sebelumnya <strong>tetap berlaku secara hukum</strong> berdasarkan data yang sah pada saat penerbitan. Namun integritas data blockchain setelah penerbitan telah terganggu.</div>
+      </div>` : '';
+
+    document.getElementById('hasil-wrap').innerHTML = `
+      <div class="hasil-card">
+        <div class="status-banner ${sc}">
+          <div class="status-icon ${sc}">${si}</div>
+          <div>
+            <div class="status-title ${sc}">${st}</div>
+            <div class="status-desc">${sd}</div>
+          </div>
+        </div>
+
+        <div class="info-wrap"><div class="info-section">
+          <div class="info-section-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Informasi Permohonan</div>
+          <div class="info-row"><div class="info-key">No. Registrasi</div><div class="info-val"><span class="noreg-chip">${noReg}</span></div></div>
+          <div class="info-row"><div class="info-key">Nama Usaha</div><div class="info-val">${namaUsaha}</div></div>
+          <div class="info-row"><div class="info-key">Jenis Usaha</div><div class="info-val">${jenisUsaha}</div></div>
+          <div class="info-row"><div class="info-key">Tanggal Pengajuan</div><div class="info-val">${tglDaftar}</div></div>
+          ${tglKeputusan !== '—' ? `<div class="info-row"><div class="info-key">Tanggal Keputusan</div><div class="info-val">${tglKeputusan}</div></div>` : ''}
+        </div>
+
+        <div class="info-section">
+          <div class="info-section-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="9" height="9" rx="1"/><rect x="13" y="2" width="9" height="9" rx="1"/><rect x="2" y="13" width="9" height="9" rx="1"/><rect x="13" y="13" width="9" height="9" rx="1"/></svg>Integritas Blockchain</div>
+          <div class="info-row">
+            <div class="info-key">Status</div>
+            <div class="info-val"><span class="bc-badge ${isInvalid ? 'invalid' : 'valid'}">${isInvalid ? '⚠️ Tidak Valid' : '✅ Valid'}</span></div>
+          </div>
+          <div class="info-row"><div class="info-key">Hash Blok</div><div class="info-val mono">${hashBlok}</div></div>
+          <div class="info-row"><div class="info-key">Total Blok</div><div class="info-val">${bloks.length} blok tercatat</div></div>
+        </div></div>
+
+        <div class="card-footer-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="9" height="9" rx="1"/><rect x="13" y="2" width="9" height="9" rx="1"/><rect x="2" y="13" width="9" height="9" rx="1"/><rect x="13" y="13" width="9" height="9" rx="1"/></svg>Diverifikasi melalui Blockchain SHA-256 DPMPTSP · ${new Date().toLocaleDateString('id-ID', {day:'numeric', month:'long', year:'numeric', hour:'2-digit', minute:'2-digit'})}</div>
+      </div>
+      ${section2}`;
+
+  } catch (e) {
+    document.getElementById('hasil-wrap').innerHTML =
+      '<div class="error-card">Gagal menghubungi server. Pastikan koneksi jaringan tersedia dan coba lagi.</div>';
+  } finally {
+    btn.disabled = false; btn.textContent = 'Verifikasi';
+  }
+}
+
+function formatTgl(iso) {
+  if (!iso) return '—';
+  return new Date(iso).toLocaleDateString('id-ID', {day:'2-digit', month:'long', year:'numeric', hour:'2-digit', minute:'2-digit'});
+}
+</script>
+</body>
+</html>

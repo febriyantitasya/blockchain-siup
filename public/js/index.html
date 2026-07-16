@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard Verifikator — SIUP DPMPTSP Medan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/variables.css"/>
+  <link rel="stylesheet" href="../css/global.css"/>
+  <link rel="stylesheet" href="../css/verifikator.css"/>
+</head>
+<body>
+<div class="app-shell">
+  <div id="sidebar"></div>
+  <div class="main-area">
+    <div class="topbar">
+      <div class="topbar-left">
+        <h1 id="topbar-title">Dashboard</h1>
+        <div class="breadcrumb" id="breadcrumb">Verifikator / Dashboard</div>
+      </div>
+      <div class="topbar-right" id="topbar-user"></div>
+    </div>
+    <div class="page-content">
+
+      <!-- Greeting -->
+      <div class="greeting-row">
+        <div>
+          <h2 class="greeting-title">Selamat datang, <span id="sapa-nama">—</span> 👋</h2>
+          <p class="greeting-sub">Berikut ringkasan permohonan yang perlu Anda tangani.</p>
+        </div>
+        <div id="greeting-date" class="greeting-date"></div>
+      </div>
+
+      <!-- Alert -->
+      <div class="alert-banner warning" id="alert-pending" style="display:none">
+        <span style="font-size:18px">⚠️</span>
+        <div><strong><span id="alert-count">0</span> permohonan</strong> menunggu verifikasi Anda.
+          <a href="daftar.html?filter=pending" style="color:var(--warning);text-decoration:underline;margin-left:6px">Periksa sekarang →</a>
+        </div>
+      </div>
+
+      <!-- Stat Cards -->
+      <div class="stats-grid">
+        <a href="daftar.html?filter=semua" class="stat-card stat-card-link">
+          <div class="stat-icon" style="background:var(--blue-pale)">📥</div>
+          <div class="stat-info">
+            <div class="stat-value" id="stat-masuk">0</div>
+            <div class="stat-label">Total Masuk</div>
+          </div>
+          <span class="stat-arrow">→</span>
+        </a>
+        <a href="daftar.html?filter=pending" class="stat-card stat-card-link">
+          <div class="stat-icon" style="background:var(--warning-bg)">⏳</div>
+          <div class="stat-info">
+            <div class="stat-value" id="stat-pending" style="color:var(--warning)">0</div>
+            <div class="stat-label">Menunggu Verifikasi</div>
+          </div>
+          <span class="stat-arrow" style="color:var(--warning)">→</span>
+        </a>
+        <a href="daftar.html?filter=lolos" class="stat-card stat-card-link">
+          <div class="stat-icon" style="background:var(--success-bg)">✅</div>
+          <div class="stat-info">
+            <div class="stat-value" id="stat-lolos" style="color:var(--success)">0</div>
+            <div class="stat-label">Lolos Verifikasi</div>
+          </div>
+          <span class="stat-arrow" style="color:var(--success)">→</span>
+        </a>
+        <a href="daftar.html?filter=tolak" class="stat-card stat-card-link">
+          <div class="stat-icon" style="background:var(--danger-bg)">❌</div>
+          <div class="stat-info">
+            <div class="stat-value" id="stat-tolak" style="color:var(--danger)">0</div>
+            <div class="stat-label">Ditolak / Dikembalikan</div>
+          </div>
+          <span class="stat-arrow" style="color:var(--danger)">→</span>
+        </a>
+      </div>
+
+      <div class="info-box info">
+        <span class="ib-icon">⛓️</span>
+        <span>Setiap keputusan verifikasi akan di-<strong>mining</strong> sebagai blok baru yang terhubung ke blockchain dan <strong>tidak dapat diubah</strong> setelah dimining.</span>
+      </div>
+
+    </div>
+  </div>
+</div>
+<script src="../js/auth.js"></script>
+<script src="../js/blockchain.js"></script>
+<script src="../js/verifikator-app.js"></script>
+<script>initDashboard();</script>
+</body>
+</html>

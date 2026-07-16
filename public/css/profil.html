@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Profil — Verifikator SIUP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/variables.css"/>
+  <link rel="stylesheet" href="../css/global.css"/>
+  <link rel="stylesheet" href="../css/verifikator.css"/>
+</head>
+<body>
+<div class="app-shell">
+  <div id="sidebar"></div>
+  <div class="main-area">
+    <div class="topbar">
+      <div class="topbar-left">
+        <h1 id="topbar-title">Profil Saya</h1>
+        <div class="breadcrumb" id="breadcrumb">Verifikator / Profil</div>
+      </div>
+      <div class="topbar-right" id="topbar-user"></div>
+    </div>
+    <div class="page-content">
+      <div id="profil-container">
+        <div style="text-align:center;padding:60px;color:var(--gray-400)">Memuat profil...</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Mining Overlay (untuk ganti password) -->
+<div class="mining-overlay" id="mining-overlay">
+  <div class="mining-box">
+    <span class="mining-spinner">⛏️</span>
+    <div class="mining-title">Mining Blok Perubahan...</div>
+    <div class="mining-sub">Perubahan profil diproses ke blockchain</div>
+    <div class="mining-bar-wrap"><div class="mining-bar" id="mining-bar"></div></div>
+    <div class="mining-nonce" id="mining-nonce">Nonce: 0</div>
+    <div class="mining-hash"  id="mining-hash">Menghitung...</div>
+  </div>
+</div>
+
+<script src="../js/auth.js"></script>
+<script src="../js/blockchain.js"></script>
+<script src="../js/verifikator-app.js"></script>
+<script>initProfil();</script>
+</body>
+</html>

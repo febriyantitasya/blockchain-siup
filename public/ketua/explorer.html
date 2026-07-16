@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Blockchain Explorer — Kepala Dinas SIUP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/variables.css"/>
+  <link rel="stylesheet" href="../css/global.css"/>
+  <link rel="stylesheet" href="../css/ketua.css"/>
+  <style>
+    /* ── Explorer Header ── */
+    .explorer-header {
+      background:linear-gradient(135deg,#1a1200 0%,#2d1f00 60%,#3d2b00 100%);
+      border-radius:16px; padding:24px 28px; margin-bottom:20px;
+      display:flex; align-items:center; justify-content:space-between;
+      gap:16px; flex-wrap:wrap; position:relative; overflow:hidden;
+    }
+    .explorer-header::before {
+      content:''; position:absolute; inset:0; pointer-events:none;
+      background:radial-gradient(ellipse 50% 80% at 80% 50%,rgba(184,134,11,.2),transparent);
+    }
+    .explorer-header-left { position:relative; z-index:1; }
+    .explorer-header-left h3 {
+      font-family:'Plus Jakarta Sans',sans-serif; font-size:18px; font-weight:800;
+      color:#fff; margin-bottom:4px; display:flex; align-items:center; gap:8px;
+    }
+    .explorer-header-left p { font-size:12px; color:rgba(255,255,255,.5); }
+    .chain-valid-badge {
+      position:relative; z-index:1;
+      display:inline-flex; align-items:center; gap:6px;
+      padding:8px 14px; border-radius:99px; font-size:12px; font-weight:700;
+    }
+    .chain-valid-badge.valid {
+      background:rgba(22,163,74,.2); border:1px solid rgba(22,163,74,.3); color:#4ade80;
+    }
+    .chain-valid-badge.invalid {
+      background:rgba(220,38,38,.2); border:1px solid rgba(220,38,38,.3); color:#f87171;
+    }
+
+    /* ── Stats Row ── */
+    .explorer-stats {
+      display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:20px;
+    }
+    .exp-stat {
+      background:#fff; border:2px solid var(--gray-200); border-radius:12px;
+      padding:14px 16px; box-shadow:0 1px 3px rgba(0,0,0,.04);
+      cursor:pointer; transition:all .15s; position:relative; overflow:hidden;
+    }
+    .exp-stat::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; border-radius:12px 12px 0 0; background:transparent; transition:background .15s; }
+    .exp-stat:hover { transform:translateY(-2px); box-shadow:0 4px 12px rgba(0,0,0,.08); }
+    .exp-stat.active { border-color:var(--exp-color,#b8860b); box-shadow:0 0 0 3px var(--exp-shadow,rgba(184,134,11,.15)); }
+    .exp-stat.active::before { background:var(--exp-color,#b8860b); }
+    .exp-stat-num { font-family:'Plus Jakarta Sans',sans-serif; font-size:22px; font-weight:800; color:var(--navy); }
+    .exp-stat-lbl { font-size:11px; color:var(--gray-500); margin-top:2px; }
+
+
+
+    /* ── Search ── */
+    .explorer-search {
+      position:relative; margin-bottom:16px;
+    }
+    .explorer-search svg {
+      position:absolute; left:12px; top:50%; transform:translateY(-50%);
+      width:14px; height:14px; color:var(--gray-400);
+    }
+    .explorer-search input {
+      width:100%; padding:10px 12px 10px 36px;
+      border:1.5px solid var(--gray-200); border-radius:10px;
+      font-size:13px; font-family:'Inter',sans-serif; outline:none;
+      transition:border-color .15s;
+    }
+    .explorer-search input:focus { border-color:#b8860b; }
+
+    /* ── Timeline Card ── */
+    .perm-timeline-card {
+      background:#fff; border:1px solid var(--gray-200); border-radius:14px;
+      margin-bottom:12px; box-shadow:0 1px 3px rgba(0,0,0,.04); overflow:hidden;
+    }
+    .perm-timeline-head {
+      padding:14px 18px; display:flex; align-items:center;
+      justify-content:space-between; cursor:pointer; gap:12px;
+      transition:background .15s;
+    }
+    .perm-timeline-head:hover { background:var(--gray-50); }
+    .perm-timeline-noreg {
+      font-family:'JetBrains Mono',monospace; font-size:12px;
+      font-weight:700; color:#b8860b; margin-bottom:3px;
+    }
+    .perm-timeline-nama { font-size:13px; font-weight:600; color:var(--navy); }
+    .perm-timeline-body {
+      border-top:1px solid var(--gray-100); padding:16px 18px;
+      display:none;
+    }
+    .perm-timeline-body.open { display:block; }
+    .perm-timeline-arrow { color:var(--gray-400); font-size:11px; transition:transform .2s; }
+    .perm-timeline-arrow.open { transform:rotate(180deg); }
+
+    /* ── Timeline Steps ── */
+    .timeline-steps { display:flex; flex-direction:column; gap:0; }
+    .tl-step {
+      display:flex; gap:12px; padding:12px 0;
+      border-bottom:1px solid var(--gray-100); position:relative;
+    }
+    .tl-step:last-child { border-bottom:none; }
+    .tl-dot {
+      width:32px; height:32px; border-radius:50%; flex-shrink:0;
+      display:flex; align-items:center; justify-content:center;
+      border:2px solid var(--gray-200); background:#fff; font-size:13px;
+    }
+    .tl-step.done .tl-dot    { background:var(--success-bg); border-color:var(--success-bdr); }
+    .tl-step.rejected .tl-dot{ background:var(--danger-bg);  border-color:var(--danger-bdr); }
+    .tl-step.pending .tl-dot { background:#fffbeb; border-color:#fde68a; }
+    .tl-step.waiting .tl-dot { background:var(--gray-50); border-color:var(--gray-200); }
+    .tl-label { font-size:13px; font-weight:600; color:var(--gray-800); margin-bottom:2px; }
+    .tl-step.done .tl-label    { color:var(--success); }
+    .tl-step.rejected .tl-label{ color:var(--danger); }
+    .tl-step.pending .tl-label { color:#b8860b; }
+    .tl-step.waiting .tl-label { color:var(--gray-400); }
+    .tl-meta { font-size:11px; color:var(--gray-400); }
+    .tl-note { font-size:11.5px; color:var(--gray-600); margin-top:4px; background:var(--gray-50); padding:6px 10px; border-radius:6px; border:1px solid var(--gray-200); }
+
+    /* ── Hash Detail ── */
+    .hash-detail {
+      background:#0f172a; border-radius:8px; padding:10px 12px; margin-top:8px;
+    }
+    .hash-detail-row {
+      display:flex; gap:10px; align-items:flex-start; margin-bottom:4px;
+      font-family:'JetBrains Mono',monospace; font-size:10px;
+    }
+    .hash-detail-row:last-child { margin-bottom:0; }
+    .hash-detail-row span:first-child {
+      color:rgba(184,134,11,.7); font-weight:700; min-width:36px; flex-shrink:0;
+    }
+    .hash-detail-row span:last-child {
+      color:#93c5fd; word-break:break-all;
+    }
+
+    /* ── Empty State ── */
+    .empty-state {
+      text-align:center; padding:60px; color:var(--gray-400);
+      background:#fff; border:1px solid var(--gray-200); border-radius:14px;
+    }
+    .empty-state h4 { font-size:16px; font-weight:700; color:var(--navy); margin:12px 0 6px; }
+
+    /* ── Blok counter per permohonan ── */
+    .blok-pills { display:flex; flex-wrap:wrap; gap:4px; margin-top:8px; padding-top:8px; border-top:1px solid var(--gray-100); }
+    .blok-pill {
+      font-size:9.5px; font-weight:700; padding:2px 8px; border-radius:99px;
+      font-family:'JetBrains Mono',monospace;
+    }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <div id="sidebar"></div>
+  <div class="main-area">
+    <div class="topbar">
+      <div class="topbar-left">
+        <h1 id="topbar-title">Blockchain Explorer</h1>
+        <div class="breadcrumb" id="breadcrumb">Kepala Dinas / Blockchain Explorer</div>
+      </div>
+      <div class="topbar-right" id="topbar-user"></div>
+    </div>
+    <div class="page-content">
+      <div id="explorer-container">
+        <div style="text-align:center;padding:60px;color:var(--gray-400)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width:40px;height:40px;margin-bottom:10px"><rect x="2" y="2" width="9" height="9" rx="1"/><rect x="13" y="2" width="9" height="9" rx="1"/><rect x="2" y="13" width="9" height="9" rx="1"/><rect x="13" y="13" width="9" height="9" rx="1"/></svg>
+          <div>Memuat blockchain explorer...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../js/auth.js"></script>
+<script src="../js/blockchain.js"></script>
+<script src="../js/ketua-app.js"></script>
+<script>
+async function initExplorerKetua() {
+  const session = requireAuth('kepala_dinas');
+  if (!session) return;
+  initSidebar('ketua', 'explorer', MENU_KETUA);
+  renderTopbarUser(session);
+  chain = await initChain();
+  // Ambil hasil validasi dari backend
+  try {
+    const res = await fetch(BASE_API + '/blockchain/validate', { headers: { 'Accept': 'application/json' } });
+    window._validasiResult = await res.json();
+  } catch(e) {
+    window._validasiResult = { ok: true, valid: true, msg: 'Tidak dapat terhubung ke server validasi' };
+  }
+  // Ambil daftar noReg yang punya surat invalid (permanen)
+  try {
+    const resSI = await fetch(BASE_API + '/surat-invalid-list', { headers: { 'Accept': 'application/json' } });
+    const dataSI = await resSI.json();
+    window._suratInvalidNoRegs = dataSI.ok ? dataSI.data : [];
+  } catch(e) {
+    window._suratInvalidNoRegs = [];
+  }
+  try {
+    const rSP = await fetch(BASE_API + '/surat-persetujuan-list', { headers: { 'Accept': 'application/json' } });
+    const dSP = await rSP.json();
+    window._suratPersetujuanNoRegs = dSP.ok ? dSP.data : [];
+  } catch(e) { window._suratPersetujuanNoRegs = []; }
+  try {
+    const rPN = await fetch(BASE_API + '/surat-penolakan-list', { headers: { 'Accept': 'application/json' } });
+    const dPN = await rPN.json();
+    window._suratPenolakanNoRegs = dPN.ok ? dPN.data : [];
+  } catch(e) { window._suratPenolakanNoRegs = []; }
+  renderExplorerUI();
+}
+
+function renderExplorerUI(filterVal, searchVal) {
+  filterVal  = filterVal  || 'semua';
+  searchVal  = searchVal  || '';
+
+  const noRegs   = getSemuaNoReg(chain);
+  // Gunakan hasil validasi dari backend (validateChain — sumber kebenaran tunggal)
+  const validity = window._validasiResult || { valid: true, msg: 'Memuat...' };
+  const invalidList = validity.invalid || [];
+  // Cek juga dari surat_keputusan DB (permanen meski chain sudah seimbang)
+  const suratInvalidSetExplGlobal = new Set(window._suratInvalidNoRegs || []);
+  const totalInvalidCount = Math.max(invalidList.length, suratInvalidSetExplGlobal.size);
+  const isAnyInvalid = totalInvalidCount > 0 || !validity.valid;
+  const firstInvalid = invalidList.length > 0 ? invalidList[0] : null;
+  const suratPersetujuanSetExpl = new Set(window._suratPersetujuanNoRegs || []);
+  const suratPenolakanSetExpl   = new Set(window._suratPenolakanNoRegs   || []);
+  const approved = noRegs.filter(nr=>suratPersetujuanSetExpl.has(nr)).length;
+  const rejected = noRegs.filter(nr=>suratPenolakanSetExpl.has(nr)).length;
+  const proses   = noRegs.length - approved - rejected;
+
+  // Filter
+  var filtered = noRegs.filter(function(nr){
+    var s = getStatusTerkini(chain, nr);
+    if (filterVal==='approved') return s==='APPROVED';
+    if (filterVal==='rejected') return s==='REJECTED'||s==='PENDING_KEPUTUSAN';
+    if (filterVal==='proses')   return !['APPROVED','REJECTED','PENDING_KEPUTUSAN'].includes(s);
+    return true;
+  });
+
+  // Search
+  if (searchVal) {
+    var kw = searchVal.toLowerCase();
+    filtered = filtered.filter(function(nr){
+      var b = getBlokPertama(chain, nr);
+      return nr.toLowerCase().includes(kw)
+        || (b&&b.data&&b.data.namaPemohon||'').toLowerCase().includes(kw)
+        || (b&&b.data&&b.data.namaUsaha||'').toLowerCase().includes(kw);
+    });
+  }
+
+  var container = document.getElementById('explorer-container');
+
+  // Render stats
+  var statsHtml = '<div class="explorer-stats">'
+    +'<div class="exp-stat'+(filterVal==='semua'?' active':'')+' cursor-pointer" style="--exp-color:#b8860b;--exp-shadow:rgba(184,134,11,.15);cursor:pointer;border-top:3px solid #b8860b" onclick="renderExplorerUI(\'semua\',document.getElementById(\'exp-search\').value)">'
+    +'<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">'
+    +'<div style="width:32px;height:32px;border-radius:8px;background:#fefce8;display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" fill="none" stroke="#b8860b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:15px;height:15px"><rect x="2" y="2" width="9" height="9" rx="1"/><rect x="13" y="2" width="9" height="9" rx="1"/><rect x="2" y="13" width="9" height="9" rx="1"/><rect x="13" y="13" width="9" height="9" rx="1"/></svg></div>'
+    +(filterVal==='semua'?'<span style="font-size:9px;font-weight:700;padding:2px 8px;border-radius:99px;background:#b8860b;color:#fff">Aktif</span>':'')
+    +'</div>'
+    +'<div class="exp-stat-num" style="color:#b8860b">'+noRegs.length+'</div><div class="exp-stat-lbl">Semua Permohonan</div></div>'
+
+    +'<div class="exp-stat'+(filterVal==='proses'?' active':'')+' cursor-pointer" style="--exp-color:#d97706;--exp-shadow:rgba(217,119,6,.15);cursor:pointer;border-top:3px solid #d97706" onclick="renderExplorerUI(\'proses\',document.getElementById(\'exp-search\').value)">'
+    +'<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">'
+    +'<div style="width:32px;height:32px;border-radius:8px;background:#fffbeb;display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:15px;height:15px"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>'
+    +(filterVal==='proses'?'<span style="font-size:9px;font-weight:700;padding:2px 8px;border-radius:99px;background:#d97706;color:#fff">Aktif</span>':'')
+    +'</div>'
+    +'<div class="exp-stat-num" style="color:#d97706">'+proses+'</div><div class="exp-stat-lbl">Sedang Berjalan</div></div>'
+
+    +'<div class="exp-stat'+(filterVal==='approved'?' active':'')+' cursor-pointer" style="--exp-color:#16a34a;--exp-shadow:rgba(22,163,74,.15);cursor:pointer;border-top:3px solid #16a34a" onclick="renderExplorerUI(\'approved\',document.getElementById(\'exp-search\').value)">'
+    +'<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">'
+    +'<div style="width:32px;height:32px;border-radius:8px;background:#f0fdf4;display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:15px;height:15px"><polyline points="20 6 9 17 4 12"/></svg></div>'
+    +(filterVal==='approved'?'<span style="font-size:9px;font-weight:700;padding:2px 8px;border-radius:99px;background:#16a34a;color:#fff">Aktif</span>':'')
+    +'</div>'
+    +'<div class="exp-stat-num" style="color:#16a34a">'+approved+'</div><div class="exp-stat-lbl">SIUP Diterbitkan</div></div>'
+
+    +'<div class="exp-stat'+(filterVal==='rejected'?' active':'')+' cursor-pointer" style="--exp-color:#dc2626;--exp-shadow:rgba(220,38,38,.15);cursor:pointer;border-top:3px solid #dc2626" onclick="renderExplorerUI(\'rejected\',document.getElementById(\'exp-search\').value)">'
+    +'<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">'
+    +'<div style="width:32px;height:32px;border-radius:8px;background:#fef2f2;display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:15px;height:15px"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg></div>'
+    +(filterVal==='rejected'?'<span style="font-size:9px;font-weight:700;padding:2px 8px;border-radius:99px;background:#dc2626;color:#fff">Aktif</span>':'')
+    +'</div>'
+    +'<div class="exp-stat-num" style="color:#dc2626">'+rejected+'</div><div class="exp-stat-lbl">Ditolak</div></div>'
+    +'</div>';
+
+  // Header
+  var headerHtml = '<div class="explorer-header">'
+    +'<div class="explorer-header-left"><h3>'
+    +'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px"><rect x="2" y="2" width="9" height="9" rx="1"/><rect x="13" y="2" width="9" height="9" rx="1"/><rect x="2" y="13" width="9" height="9" rx="1"/><rect x="13" y="13" width="9" height="9" rx="1"/></svg>'
+    +' Blockchain Explorer</h3>'
+    +'<p>'+chain.length+' total blok · '+noRegs.length+' permohonan tercatat · '+(isAnyInvalid ? '<span style="color:#fca5a5;font-weight:600">'+totalInvalidCount+' permohonan bermasalah terdeteksi</span>' : 'Semua data terverifikasi')+'</p>'
+    +'</div>'
+    +'<div class="chain-valid-badge '+(!isAnyInvalid?'valid':'invalid')+'">'
+    +(!isAnyInvalid
+      ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px"><polyline points="20 6 9 17 4 12"/></svg> Semua Chain Valid'
+      : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg> '+totalInvalidCount+' Permohonan Bermasalah')
+    +'</div></div>';
+
+  // Filter
+  var filterHtml = '';
+
+  // Search
+  var searchHtml = '<div class="explorer-search">'
+    +'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>'
+    +'<input type="text" id="exp-search" placeholder="Cari No. Reg, nama pemohon, nama usaha..." value="'+searchVal+'" oninput="renderExplorerUI(\''+filterVal+'\',this.value)"/>'
+    +'</div>';
+
+  // Timeline cards
+  var cardsHtml = filtered.length === 0
+    ? '<div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width:40px;height:40px;margin-bottom:8px"><rect x="2" y="2" width="9" height="9" rx="1"/><rect x="13" y="2" width="9" height="9" rx="1"/><rect x="2" y="13" width="9" height="9" rx="1"/><rect x="13" y="13" width="9" height="9" rx="1"/></svg><h4>Tidak ada data</h4><p>Tidak ada permohonan untuk filter ini.</p></div>'
+    : filtered.map(function(nr){ return buildTimelineCard(nr); }).join('');
+
+  container.innerHTML = headerHtml + statsHtml + filterHtml + searchHtml + cardsHtml;
+}
+
+function buildTimelineCard(noReg) {
+  var blok   = getBlokPertama(chain, noReg);
+  var status = getStatusTerkini(chain, noReg);
+  var bloks  = chain.filter(function(b){ return b.data.noReg===noReg; })
+                    .sort(function(a,b){ return new Date(a.timestamp)-new Date(b.timestamp); });
+
+  var tColors = {
+    PERMIT_APPLICATION:   ['#2563eb','Pengajuan'],
+    PERMIT_REVISION:      ['#d97706','Revisi'],
+    VERIFICATION_DECISION:['#0e7490','Verifikasi'],
+    FIELD_SURVEY:         ['#047857','Survei'],
+    COORDINATOR_DECISION: ['#6d28d9','Koordinator'],
+    SECRETARY_DECISION:   ['#be185d','Sekretaris'],
+    HEAD_DECISION:        ['#b8860b','Kepala Dinas'],
+    BLOCKCHAIN_INVALID:   ['#dc2626','⚠️ Blockchain Invalid'],
+  };
+
+  // Cek validasi blockchain untuk permohonan ini
+  // Gunakan hasil validasi backend per-noReg (sumber kebenaran tunggal)
+  var validityGlobal = window._validasiResult || { valid: true, invalid: [] };
+  var invalidEntry = (validityGlobal.invalid || []).find(function(x){ return x.noReg === noReg; });
+  // Cek juga dari chain — blok BLOCKCHAIN_INVALID tidak bisa dihapus dari frontend
+  var hasBlokInvalid = chain.some(function(b){ return b.data && b.data.noReg === noReg && b.data.type === 'BLOCKCHAIN_INVALID'; });
+  // Cek dari tabel surat_keputusan — kalau pernah terbit surat invalid, tandai permanen
+  var hasSuratInvalid = (window._suratInvalidNoRegs || []).indexOf(noReg) !== -1;
+  var isInvalidCard = !!invalidEntry || hasBlokInvalid || hasSuratInvalid;
+
+  // Cek revisi
+  var blokRevisi = bloks.filter(function(b){ return b.data.type===BLOCK_TYPE.PERMIT_REVISION; });
+  var revisiBadge = blokRevisi.length>0
+    ? '<span style="font-size:10px;font-weight:700;padding:2px 8px;border-radius:99px;background:#fffbeb;border:1px solid #fde68a;color:#b8860b;margin-left:6px">'+blokRevisi.length+'x Revisi</span>'
+    : '';
+
+  // Label & icon per tipe blok
+  var tipeLabel = {
+    PERMIT_APPLICATION    : { label:'Pengajuan Berkas',       svg:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>',                            color:'#2563eb' },
+    PERMIT_REVISION       : { label:'Revisi Berkas',          svg:'<path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>',                                              color:'#d97706' },
+    VERIFICATION_DECISION : { label:'Verifikasi Berkas',      svg:'<polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',                            color:'#0e7490' },
+    FIELD_SURVEY          : { label:'Survei Tim Teknis',      svg:'<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>',                                            color:'#047857' },
+    COORDINATOR_DECISION  : { label:'Keputusan Koordinator',  svg:'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 4 4v2"/><circle cx="9" cy="7" r="4"/>',                                                    color:'#6d28d9' },
+    SECRETARY_DECISION    : { label:'Keputusan Sekretaris',   svg:'<path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>',                                              color:'#be185d' },
+    HEAD_DECISION         : { label:'Keputusan Kepala Dinas', svg:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',                                                                               color:'#b8860b' },
+    BLOCKCHAIN_INVALID    : { label:'⚠️ Blockchain Invalid',  svg:'<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>',                                color:'#dc2626' },
+    SIUP_ISSUED           : { label:'SIUP Diterbitkan',       svg:'<polyline points="20 6 9 17 4 12"/>',                                                                                                    color:'#16a34a' },
+    FINAL_REJECTION       : { label:'Surat Penolakan',        svg:'<circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/>',                           color:'#dc2626' },
+  };
+
+  // Aktor yang mungkin tidak menangani (ditampilkan terpisah di bawah)
+  var tipeAktor = [BLOCK_TYPE.FIELD_SURVEY, BLOCK_TYPE.COORDINATOR_DECISION, BLOCK_TYPE.SECRETARY_DECISION];
+
+  // Render berdasarkan URUTAN BLOK di chain (skip GENESIS)
+  var bloksRender = bloks.filter(function(b){ return b.data.type !== 'GENESIS'; });
+
+  var stepsHtml = bloksRender.map(function(blok){
+    var info = tipeLabel[blok.data.type] || { label:blok.data.type, svg:'<circle cx="12" cy="12" r="3"/>', color:'#94a3b8' };
+    var isRej = blok.data.keputusan==='TOLAK' || blok.data.status==='REJECTED' || blok.data.status==='PENDING_KEPUTUSAN';
+    var state = isRej ? 'rejected' : 'done';
+    var aktorNama = blok.data.verifikatorNama||blok.data.timTeknisNama||blok.data.koordinatorNama||blok.data.sekretarisNama||blok.data.ketuaNama||blok.data.pemohonNama||'';
+    var note = blok.data.catatan||blok.data.catatanLapangan||'';
+    if(note==='—') note='';
+    var hashHtml = '<div class="hash-detail">'
+      +'<div class="hash-detail-row"><span>hash</span><span>'+(blok.hash||'—')+'</span></div>'
+      +'<div class="hash-detail-row"><span>prev</span><span>'+(blok.prevHash||'—')+'</span></div>'
+      +'<div class="hash-detail-row"><span>blok</span><span>#'+blok.index+' · nonce: '+(blok.nonce?Number(blok.nonce).toLocaleString('id-ID'):'0')+'</span></div>'
+      +'</div>';
+    var dotColor  = state==='rejected' ? 'var(--danger-bg)'  : 'var(--success-bg)';
+    var dotBorder = state==='rejected' ? 'var(--danger-bdr)' : 'var(--success-bdr)';
+    var dotStroke = state==='rejected' ? 'var(--danger)'     : 'var(--success)';
+    var lblColor  = state==='rejected' ? 'var(--danger)'     : info.color;
+    return '<div class="tl-step '+state+'">'
+      +'<div class="tl-dot" style="background:'+dotColor+';border-color:'+dotBorder+'">'
+      +'<svg viewBox="0 0 24 24" fill="none" stroke="'+dotStroke+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px">'+info.svg+'</svg>'
+      +'</div>'
+      +'<div style="flex:1">'
+      +'<div class="tl-label" style="color:'+lblColor+'">'+info.label+(aktorNama?'<span style="font-size:10.5px;font-weight:400;color:var(--gray-400);margin-left:6px">'+aktorNama+'</span>':'')+'</div>'
+      +'<div class="tl-meta">'+formatDateTime(blok.timestamp)+'</div>'
+      +(note?'<div class="tl-note">'+note+'</div>':'')
+      +hashHtml
+      +'</div></div>';
+  }).join('');
+
+  // Aktor tidak menangani — tidak ditampilkan
+
+
+  // Badge pills semua blok
+  var pillsHtml = '<div class="blok-pills">'
+    +bloks.map(function(b){
+      var info=tColors[b.data.type]||['#94a3b8','Blok'];
+      return '<span class="blok-pill" style="background:'+info[0]+'18;color:'+info[0]+';border:1px solid '+info[0]+'30">'
+        +'#'+b.index+' '+info[1]+'</span>';
+    }).join('')
+    +'</div>';
+
+  // Tambah info blockchain invalid kalau ada
+  var invalidHtml = '';
+  if (isInvalidCard) {
+    var statusCard = getStatusTerkini(chain, noReg);
+    var isFinalCard = ['APPROVED','REJECTED'].includes(statusCard);
+    var titleCard = isFinalCard ? '🚨 Peringatan Integritas — Kemungkinan Fraud' : '⛔ Blockchain Tidak Valid';
+    var descCard  = isFinalCard
+      ? 'Permohonan ini sudah memiliki keputusan final, namun terdeteksi perubahan data setelah keputusan dikeluarkan. Keputusan resmi sebelumnya tetap berlaku.'
+      : 'Permohonan ini diblokir untuk diproses. Hanya Kepala Dinas yang dapat memberikan keputusan resmi.';
+    invalidHtml = '<div style="margin-top:12px;padding:12px 14px;background:#fef2f2;border:2px solid #dc2626;border-radius:10px">'
+      +'<div style="font-size:12px;font-weight:700;color:#dc2626;margin-bottom:4px">'+titleCard+'</div>'
+      +'<div style="font-size:11px;color:#7f1d1d;line-height:1.6">'+(invalidEntry && invalidEntry.reason ? invalidEntry.reason : 'Integritas data tidak valid')+'</div>'
+      +'<div style="font-size:10px;color:#991b1b;margin-top:4px">'+descCard+'</div>'
+      +'</div>';
+  }
+
+  var bodyId = 'tl-body-'+noReg.replace(/\//g,'-');
+  var arrowId = 'tl-arrow-'+noReg.replace(/\//g,'-');
+
+  return '<div class="perm-timeline-card">'
+    +'<div class="perm-timeline-head" onclick="toggleCard(\''+bodyId+'\',\''+arrowId+'\')">'
+    +'<div>'
+    +'<div class="perm-timeline-noreg">'+noReg+'</div>'
+    +'<div class="perm-timeline-nama">'+(blok&&blok.data?blok.data.namaPemohon||'—':'—')+' · '+(blok&&blok.data?blok.data.namaUsaha||'—':'—')+revisiBadge+'</div>'
+    +'</div>'
+    +'<div style="display:flex;align-items:center;gap:10px">'
+    +(isInvalidCard ? '<span style="display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:99px;font-size:10.5px;font-weight:700;background:#fef2f2;border:1px solid #fca5a5;color:#dc2626"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width:11px;height:11px"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>Blockchain Invalid</span>' : '<span style="display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:99px;font-size:10.5px;font-weight:700;background:#f0fdf4;border:1px solid #bbf7d0;color:#16a34a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width:11px;height:11px"><polyline points="20 6 9 17 4 12"/></svg>Valid</span>')
+    +(function(){
+      var spSet = new Set(window._suratPersetujuanNoRegs||[]);
+      var snSet = new Set(window._suratPenolakanNoRegs||[]);
+      if (spSet.has(noReg)) return '<span style="display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:99px;font-size:10.5px;font-weight:700;background:#f0fdf418;color:#16a34a;border:1px solid #86efac">✅ SIUP Diterbitkan</span>';
+      if (snSet.has(noReg)) return '<span style="display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:99px;font-size:10.5px;font-weight:700;background:#fef9c318;color:#a16207;border:1px solid #fde047">❌ Permohonan Ditolak</span>';
+      if (isInvalidCard)   return '<span style="display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:99px;font-size:10.5px;font-weight:700;background:#fef2f2;border:1px solid #fca5a5;color:#dc2626">🚨 Blockchain Invalid</span>';
+      return statusBadge(status);
+    })()
+    +'<svg id="'+arrowId+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;color:var(--gray-400);transition:transform .2s"><polyline points="6 9 12 15 18 9"/></svg>'
+    +'</div></div>'
+    +'<div class="perm-timeline-body" id="'+bodyId+'">'
+    + pillsHtml
+    + invalidHtml
+    +'<div class="timeline-steps" style="margin-top:12px">'+stepsHtml+'</div>'
+
+    +'</div></div>';
+}
+
+function toggleCard(bodyId, arrowId) {
+  var body  = document.getElementById(bodyId);
+  var arrow = document.getElementById(arrowId);
+  if(!body) return;
+  var open = body.classList.toggle('open');
+  if(arrow) arrow.style.transform = open ? 'rotate(180deg)' : '';
+}
+
+initExplorerKetua();
+</script>
+</body>
+</html>

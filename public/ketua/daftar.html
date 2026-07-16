@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Daftar Permohonan — Kepala Dinas SIUP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/variables.css"/>
+  <link rel="stylesheet" href="../css/global.css"/>
+  <link rel="stylesheet" href="../css/ketua.css"/>
+  <style>
+
+    .stat-mini-row { display:grid; grid-template-columns:repeat(5,1fr); gap:12px; margin-bottom:20px; }
+    .stat-mini {
+      background:#fff; border:1px solid var(--gray-200); border-radius:10px;
+      padding:14px 16px; cursor:pointer; transition:all .15s;
+      border-left:3px solid var(--gray-200);
+    }
+    .stat-mini:hover { border-color:var(--c-ketua); box-shadow:0 2px 8px rgba(0,0,0,.06); }
+    .stat-mini.active { border-left-color:var(--c-ketua); background:#fefce8; }
+    .stat-mini-num { font-family:'Plus Jakarta Sans',sans-serif; font-size:22px; font-weight:800; color:var(--navy); line-height:1; margin-bottom:3px; }
+    .stat-mini-lbl { font-size:11px; color:var(--gray-500); font-weight:600; }
+    .tr-clickable { cursor:pointer; }
+.tl-mini { display:flex; flex-direction:column; gap:0; }
+    .tl-mini-item {
+      display:flex; gap:12px; padding-bottom:16px; position:relative;
+    }
+    .tl-mini-item:not(:last-child)::before {
+      content:''; position:absolute; left:11px; top:24px; bottom:0;
+      width:1.5px; background:var(--gray-200);
+    }
+    .tl-mini-dot {
+      width:24px; height:24px; border-radius:50%; flex-shrink:0;
+      display:flex; align-items:center; justify-content:center;
+      font-size:10px; z-index:1;
+    }
+    .tl-mini-dot svg { width:11px; height:11px; }
+    .tl-mini-content { padding-top:2px; }
+    .tl-mini-label { font-size:12px; font-weight:600; color:var(--gray-800); }
+    .tl-mini-time  { font-size:10.5px; color:var(--gray-400); margin-top:1px; }
+
+    /* Dokumen pills */
+    .dok-pills { display:flex; flex-wrap:wrap; gap:6px; }
+    .dok-pill {
+      display:inline-flex; align-items:center; gap:5px;
+      padding:4px 10px; border-radius:99px;
+      font-size:11px; font-weight:600;
+      background:var(--success-bg); border:1px solid var(--success-bdr); color:var(--success);
+    }
+.preview-section { margin-bottom:22px; padding-bottom:22px; border-bottom:1px solid var(--gray-100); }
+    .preview-section:last-child { margin-bottom:0; padding-bottom:0; border-bottom:none; }
+    .preview-section-title {
+      font-size:10px; font-weight:700; color:var(--gray-400);
+      letter-spacing:.1em; text-transform:uppercase;
+      font-family:var(--font-display); margin-bottom:10px;
+      display:flex; align-items:center; gap:6px;
+    }
+    .preview-section-title svg { width:12px; height:12px; }
+    .preview-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+    .preview-kv-key { font-size:10.5px; color:var(--gray-400); margin-bottom:4px; }
+    .preview-kv-val { font-size:13px; font-weight:500; color:var(--gray-800); }
+    .preview-kv-val.mono { font-family:var(--font-mono); font-size:11px; color:var(--c-ketua); }
+
+    /* Timeline mini */
+    .tl-mini { display:flex; flex-direction:column; gap:0; }
+    .tl-mini-item {
+      display:flex; gap:12px; padding-bottom:16px; position:relative;
+    }
+    .tl-mini-item:not(:last-child)::before {
+      content:''; position:absolute; left:11px; top:24px; bottom:0;
+      width:1.5px; background:var(--gray-200);
+    }
+    .tl-mini-dot {
+      width:24px; height:24px; border-radius:50%; flex-shrink:0;
+      display:flex; align-items:center; justify-content:center;
+      font-size:10px; z-index:1;
+    }
+    .tl-mini-dot svg { width:11px; height:11px; }
+    .tl-mini-content { padding-top:2px; }
+    .tl-mini-label { font-size:12px; font-weight:600; color:var(--gray-800); }
+    .tl-mini-time  { font-size:10.5px; color:var(--gray-400); margin-top:1px; }
+
+    /* Dokumen pills */
+    .dok-pills { display:flex; flex-wrap:wrap; gap:6px; }
+    .dok-pill {
+      display:inline-flex; align-items:center; gap:5px;
+      padding:4px 10px; border-radius:99px;
+      font-size:11px; font-weight:600;
+      background:var(--success-bg); border:1px solid var(--success-bdr); color:var(--success);
+    }
+    .dok-pill svg { width:11px; height:11px; }
+
+    /* Preview Footer */
+    .preview-foot {
+      padding:18px 24px 22px;
+      border-top:1px solid var(--gray-100);
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+      position:sticky; bottom:0; background:#fff; border-radius:0 0 18px 18px;
+    }
+    .preview-foot-info { font-size:11.5px; color:var(--gray-400); }
+    .preview-foot-info strong { color:var(--gray-600); }
+    .tr-clickable:hover td { background:#fefce8!important; }
+    /* Preview Modal */
+    .preview-overlay {
+      position:fixed; inset:0; background:rgba(10,22,40,.55);
+      z-index:1000; display:flex; align-items:center; justify-content:center;
+      padding:20px; opacity:0; pointer-events:none;
+      transition:opacity .2s ease; backdrop-filter:blur(4px);
+    }
+    .preview-overlay.show { opacity:1; pointer-events:all; }
+    .preview-box {
+      background:#fff; border-radius:18px;
+      width:100%; max-width:540px; max-height:88vh; overflow-y:auto;
+      box-shadow:0 24px 60px rgba(0,0,0,.18);
+      transform:translateY(16px); transition:transform .22s ease;
+    }
+    .preview-overlay.show .preview-box { transform:translateY(0); }
+    .preview-head {
+      padding:22px 24px 18px; border-bottom:1px solid var(--gray-100);
+      display:flex; align-items:flex-start; justify-content:space-between; gap:12px;
+      position:sticky; top:0; background:#fff; border-radius:18px 18px 0 0; z-index:1;
+    }
+    .preview-noreg { font-family:var(--font-mono);font-size:12px;font-weight:700;color:var(--c-ketua);margin-bottom:4px; }
+    .preview-title { font-family:var(--font-display);font-size:16px;font-weight:800;color:var(--navy); }
+    .preview-close { width:30px;height:30px;border-radius:8px;background:var(--gray-100);border:none;color:var(--gray-500);cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all var(--tr); }
+    .preview-close:hover { background:var(--gray-200);color:var(--gray-800); }
+    .preview-close svg { width:14px;height:14px; }
+    .preview-body { padding:20px 24px; }
+    .pv-section { margin-bottom:16px; }
+    .pv-section-title { font-size:10px;font-weight:700;color:var(--gray-400);letter-spacing:.1em;text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;gap:6px; }
+    .pv-grid { display:grid;grid-template-columns:1fr 1fr;gap:12px; }
+    .pv-key { font-size:10.5px;color:var(--gray-400);margin-bottom:4px; }
+    .pv-val { font-size:13px;font-weight:500;color:var(--gray-800); }
+    .pv-foot { padding:14px 24px;border-top:1px solid var(--gray-100);display:flex;gap:10px;justify-content:flex-end; }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <div id="sidebar"></div>
+  <div class="main-area">
+    <div class="topbar">
+      <div class="topbar-left">
+        <h1 id="topbar-title">Daftar Permohonan</h1>
+        <div class="breadcrumb" id="breadcrumb">Kepala Dinas / Daftar Permohonan</div>
+      </div>
+      <div class="topbar-right" id="topbar-user"></div>
+    </div>
+    <div class="page-content">
+
+      <!-- Stat Cards -->
+      <div class="stat-mini-row">
+        <div class="stat-mini active" id="tab-semua" onclick="switchFilter('semua',this)">
+          <div class="stat-mini-num" id="cnt-semua">0</div>
+          <div class="stat-mini-lbl">Total Masuk</div>
+        </div>
+        <div class="stat-mini" id="tab-menunggu" onclick="switchFilter('menunggu',this)" style="border-left-color:#b8860b">
+          <div class="stat-mini-num" id="cnt-menunggu" style="color:#b8860b">0</div>
+          <div class="stat-mini-lbl">Menunggu Keputusan</div>
+        </div>
+        <div class="stat-mini" id="tab-proses" onclick="switchFilter('proses',this)" style="border-left-color:#d97706">
+          <div class="stat-mini-num" id="cnt-proses" style="color:#d97706">0</div>
+          <div class="stat-mini-lbl">Sedang Diproses</div>
+        </div>
+        <div class="stat-mini" id="tab-approved" onclick="switchFilter('approved',this)" style="border-left-color:#16a34a">
+          <div class="stat-mini-num" id="cnt-approved" style="color:#16a34a">0</div>
+          <div class="stat-mini-lbl">SIUP Diterbitkan</div>
+        </div>
+        <div class="stat-mini" id="tab-rejected" onclick="switchFilter('rejected',this)" style="border-left-color:#dc2626">
+          <div class="stat-mini-num" id="cnt-rejected" style="color:#dc2626">0</div>
+          <div class="stat-mini-lbl">Ditolak</div>
+        </div>
+      </div>
+
+      <!-- Tabel -->
+      <div class="card">
+        <div class="card-header">
+          <h3>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg>
+            Daftar Permohonan
+          </h3>
+        </div>
+        <!-- Filter bar -->
+        <div style="display:flex;gap:8px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--gray-100);flex-wrap:wrap">
+          <div style="position:relative;display:flex;align-items:center">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px;position:absolute;left:10px;color:var(--gray-400)"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="search-input" placeholder="Cari nama, no. reg, usaha..." oninput="cariPermohonan()" style="padding:8px 10px 8px 30px;border:1.5px solid var(--gray-200);border-radius:8px;font-size:12px;width:230px;font-family:inherit;outline:none;" onfocus="this.style.borderColor='var(--c-ketua)'" onblur="this.style.borderColor='var(--gray-200)'"/>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;background:#fff;border:1.5px solid var(--gray-200);border-radius:8px;padding:4px 10px">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:12px;height:12px;color:var(--gray-400)"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            <input type="date" id="filter-dari" onchange="applyDateFilter()" style="border:none;font-size:12px;color:var(--gray-600);outline:none;font-family:inherit;background:transparent;width:110px"/>
+            <span style="font-size:11px;color:var(--gray-300)">–</span>
+            <input type="date" id="filter-sampai" onchange="applyDateFilter()" style="border:none;font-size:12px;color:var(--gray-600);outline:none;font-family:inherit;background:transparent;width:110px"/>
+            <button onclick="resetDateFilter()" id="btn-reset-date" style="display:none;background:none;border:none;cursor:pointer;color:var(--gray-400);padding:0">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+
+        </div>
+        <div class="card-body" style="padding:0">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>No. Registrasi</th>
+                  <th>Pemohon</th>
+                  <th>Nama Usaha</th>
+                  <th>Jenis Usaha</th>
+                  <th>Tgl. Masuk</th>
+                  <th>Dokumen</th>
+                  <th>Status</th>
+                  <th>Integritas</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tbl-ketua">
+                <tr><td colspan="8" style="text-align:center;padding:32px;color:var(--gray-400)">Memuat data...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL PREVIEW ══ -->
+<div class="preview-overlay" id="preview-overlay" onclick="closePreview(event)">
+  <div class="preview-box" id="preview-box">
+    <div class="preview-head">
+      <div>
+        <div class="preview-noreg" id="pv-noreg">—</div>
+        <div class="preview-title" id="pv-usaha">—</div>
+      </div>
+      <button class="preview-close" onclick="tutupPreview()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="preview-body">
+      <div style="margin-bottom:16px" id="pv-status-wrap"></div>
+      <div class="preview-section">
+        <div class="preview-section-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          Data Pemohon
+        </div>
+        <div class="preview-grid">
+          <div><div class="preview-kv-key">Nama Lengkap</div><div class="preview-kv-val" id="pv-nama">—</div></div>
+          <div><div class="preview-kv-key">NIK</div><div class="preview-kv-val mono" id="pv-nik">—</div></div>
+          <div><div class="preview-kv-key">No. HP</div><div class="preview-kv-val" id="pv-hp">—</div></div>
+          <div><div class="preview-kv-key">Kecamatan</div><div class="preview-kv-val" id="pv-kec">—</div></div>
+        </div>
+      </div>
+      <div class="preview-section">
+        <div class="preview-section-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+          Data Usaha
+        </div>
+        <div class="preview-grid">
+          <div><div class="preview-kv-key">Jenis Usaha</div><div class="preview-kv-val" id="pv-jenis">—</div></div>
+          <div><div class="preview-kv-key">Modal Usaha</div><div class="preview-kv-val" id="pv-modal">—</div></div>
+          <div><div class="preview-kv-key">Tenaga Kerja</div><div class="preview-kv-val" id="pv-tk">—</div></div>
+          <div><div class="preview-kv-key">Alamat Usaha</div><div class="preview-kv-val" id="pv-alamat">—</div></div>
+        </div>
+      </div>
+      <div class="preview-section">
+        <div class="preview-section-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          Dokumen Dilampirkan
+        </div>
+        <div class="dok-pills" id="pv-dokumen"></div>
+      </div>
+      <div class="preview-section">
+        <div class="preview-section-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          Riwayat Proses
+        </div>
+        <div class="tl-mini" id="pv-riwayat"></div>
+      </div>
+    </div>
+    <div class="preview-foot">
+      <div class="preview-foot-info">Terdaftar: <strong id="pv-tgl">—</strong></div>
+      <a id="pv-detail-btn" href="#" class="btn btn-primary" style="background:#2563eb;border-color:#2563eb;color:#fff">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        Lihat Detail Lengkap
+      </a>
+    </div>
+  </div>
+</div>
+
+<script src="../js/auth.js"></script>
+<script src="../js/blockchain.js"></script>
+<script src="../js/ketua-app.js"></script>
+<script>
+// Override initDaftar - ketua
+const _origInitDaftar = initDaftar;
+let _invalidNoRegs = []; // noReg yang terdeteksi invalid dari backend
+initDaftar = async function() {
+  const session = requireAuth('kepala_dinas');
+  if (!session) return;
+  initSidebar('ketua', 'daftar', MENU_KETUA);
+  renderTopbarUser(session);
+  chain = await initChain();
+
+  // Ambil hasil validasi dari backend
+  try {
+    const vRes = await fetch(BASE_API + '/blockchain/validate', { headers: { 'Accept': 'application/json' } });
+    const vData = await vRes.json();
+    _invalidNoRegs = (vData.invalid || []).map(i => i.noReg || i.no_reg || i);
+  } catch(e) {
+    _invalidNoRegs = [];
+  }
+  // Ambil daftar surat persetujuan dan penolakan dari DB
+  try {
+    const rSP = await fetch(BASE_API + '/surat-persetujuan-list', { headers: { 'Accept': 'application/json' } });
+    const dSP = await rSP.json();
+    window._suratPersetujuanNoRegs = dSP.ok ? dSP.data : [];
+  } catch(e) { window._suratPersetujuanNoRegs = []; }
+  try {
+    const rPN = await fetch(BASE_API + '/surat-penolakan-list', { headers: { 'Accept': 'application/json' } });
+    const dPN = await rPN.json();
+    window._suratPenolakanNoRegs = dPN.ok ? dPN.data : [];
+  } catch(e) { window._suratPenolakanNoRegs = []; }
+
+  updateTabCounts();
+  const urlFilter = new URLSearchParams(window.location.search).get('filter') || 'semua';
+  const tabEl = document.getElementById('tab-' + urlFilter);
+  document.querySelectorAll('.stat-mini').forEach(t=>t.classList.remove('active'));
+  if (tabEl) tabEl.classList.add('active');
+  renderTabelKetua(urlFilter);
+};
+
+function renderTabelKetua(filter) {
+  const noRegs = getSemuaNoReg(chain);
+  const filtered = noRegs.filter(nr => {
+    const s = getStatusTerkini(chain, nr);
+    if (filter==='semua')    return true;
+    if (filter==='menunggu') return ['PROSES_KEPUTUSAN','PENDING_KEPUTUSAN'].includes(s);
+    if (filter==='approved') return s==='APPROVED';
+    if (filter==='rejected') return s==='REJECTED';
+    if (filter==='proses')   return !['PROSES_KEPUTUSAN','APPROVED','REJECTED'].includes(s);
+    return true;
+  });
+
+  const tbody = document.getElementById('tbl-ketua');
+  if (!tbody) return;
+
+  if (!filtered.length) {
+    tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:32px;color:var(--gray-400)">Tidak ada permohonan untuk filter ini.</td></tr>';
+    return;
+  }
+
+  let rows = '';
+  [...filtered].reverse().forEach(function(nr) {
+    const blok     = getBlokPertama(chain, nr);
+    const status   = getStatusTerkini(chain, nr);
+    const dokCount = (blok?.data?.dokumen||[]).length;
+    const isBaru   = ['PROSES_KEPUTUSAN','PENDING_KEPUTUSAN'].includes(status);
+    const isPending= status==='PENDING_KEPUTUSAN';
+    let aktorTolak = '';
+    if (isPending) {
+      const bloksNr = chain.filter(b=>b.data.noReg===nr);
+      const blokInvalidCek = bloksNr.find(b=>b.data.type===BLOCK_TYPE.BLOCKCHAIN_INVALID);
+      if (!blokInvalidCek) {
+        const blokT = bloksNr.slice().reverse().find(b=>['VERIFICATION_DECISION','COORDINATOR_DECISION','SECRETARY_DECISION'].includes(b.data.type)&&b.data.keputusan==='TOLAK');
+        const aMap  = {VERIFICATION_DECISION:'Verifikator',COORDINATOR_DECISION:'Koordinator',SECRETARY_DECISION:'Sekretaris'};
+        if (blokT) aktorTolak = aMap[blokT.data.type]||'';
+      }
+    }
+    rows += '<tr class="tr-clickable" data-noreg="'+nr+'">'
+      + '<td class="td-mono" style="font-size:11px;color:var(--c-ketua)">'+nr+'</td>'
+      + '<td><div style="font-size:12.5px;font-weight:600">'+(blok?.data?.namaPemohon||'—')+'</div><div style="font-size:10.5px;color:var(--gray-400);font-family:monospace">'+(blok?.data?.nik||'—')+'</div></td>'
+      + '<td style="font-weight:500;font-size:12.5px">'+(blok?.data?.namaUsaha||'—')+'</td>'
+      + '<td style="font-size:12px;color:var(--gray-600)">'+(blok?.data?.jenisUsaha||'—')+'</td>'
+      + '<td style="font-size:12px;color:var(--gray-500);white-space:nowrap">'+formatTglShort(blok?.timestamp)+'</td>'
+      + '<td><span style="display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:99px;font-size:10.5px;font-weight:700;background:'+(dokCount>0?'var(--success-bg)':'var(--gray-100)')+';border:1px solid '+(dokCount>0?'var(--success-bdr)':'var(--gray-200)')+';color:'+(dokCount>0?'var(--success)':'var(--gray-500)')+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:10px;height:10px"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg>'+dokCount+' Dok</span></td>'
+      + (function(){
+          var bloksNrAll = chain.filter(function(b){return b.data.noReg===nr;}).sort(function(a,b){return a.index-b.index;});
+          var blokInv = bloksNrAll.find(function(b){return b.data.type===BLOCK_TYPE.BLOCKCHAIN_INVALID;});
+          // Cek integritas hash chain — selalu dicek
+          var chainBroken = false;
+          for (var i=1;i<bloksNrAll.length;i++) {
+            if (bloksNrAll[i].prevHash !== bloksNrAll[i-1].hash) { chainBroken=true; break; }
+          }
+          var blokHD = bloksNrAll.slice().reverse().find(function(b){return b.data.type===BLOCK_TYPE.HEAD_DECISION;});
+          var isSuratInvalid = !!(blokHD && blokHD.data.keputusan==='SURAT_INVALID');
+          // Gabungkan semua sumber deteksi termasuk hasil validasi backend
+          var isInvalidBackend = _invalidNoRegs.indexOf(nr) !== -1;
+          var isInvalid = !!(blokInv || chainBroken || isSuratInvalid || isInvalidBackend);
+          // Status: cek dari surat_keputusan DB dulu, lalu chain
+          var suratPersetujuanSet = new Set(window._suratPersetujuanNoRegs || []);
+          var suratPenolakanSet   = new Set(window._suratPenolakanNoRegs   || []);
+          var statusHtml;
+          if (suratPersetujuanSet.has(nr)) {
+            statusHtml = '<span style="display:inline-flex;align-items:center;padding:4px 10px;border-radius:99px;font-size:11px;font-weight:700;background:#f0fdf4;color:#16a34a;border:1px solid #86efac">✅ SIUP Diterbitkan</span>';
+          } else if (suratPenolakanSet.has(nr)) {
+            statusHtml = '<span style="display:inline-flex;align-items:center;padding:4px 10px;border-radius:99px;font-size:11px;font-weight:700;background:#fef9c3;color:#a16207;border:1px solid #fde047">❌ Permohonan Ditolak</span>';
+          } else if (isInvalid) {
+            statusHtml = '<span style="display:inline-flex;align-items:center;padding:4px 10px;border-radius:99px;font-size:11px;font-weight:700;background:#fef2f2;color:#dc2626;border:1px solid #fca5a5">🚨 Blockchain Invalid</span>';
+          } else {
+            statusHtml = statusBadge(status);
+          }
+          // Badge integritas
+          var integritasHtml = isInvalid
+            ? '<span style="display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:700;color:#dc2626;background:#fef2f2;border:1px solid #fca5a5;padding:4px 10px;border-radius:99px">⚠️ Blockchain Invalid</span>'
+            : '<span style="display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:700;color:#16a34a;background:#f0fdf4;border:1px solid #86efac;padding:4px 10px;border-radius:99px">✅ Blockchain Valid</span>';
+          // Label tambahan rekomendasi tolak
+          var labelExtra = '';
+          if (isPending && aktorTolak && !isInvalid) {
+            labelExtra = '<div style="margin-top:3px;font-size:10px;font-weight:700;color:var(--danger);background:var(--danger-bg);border:1px solid var(--danger-bdr);padding:2px 8px;border-radius:99px;display:inline-block">Rek. Tolak: '+aktorTolak+'</div>';
+          }
+          return '<td>'+statusHtml+labelExtra+'</td><td>'+integritasHtml+'</td>';
+        })()
+      + '<td onclick="event.stopPropagation()" style="text-align:center"><div style="display:flex;gap:6px;align-items:center;justify-content:center">'
+      + '<button class="btn-prev-row" data-nrg=' + JSON.stringify(nr) + ' style="width:30px;height:30px;border-radius:7px;border:1px solid #e2e8f0;background:#fff;color:#64748b;cursor:pointer;display:inline-flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>'
+      + '<a href="detail.html?noreg='+nr+'" onclick="event.stopPropagation()" class="btn btn-sm btn-outline">'+( isBaru?'Putuskan':'Detail')+'</a>'
+      + '</div></td></tr>';
+  });
+  tbody.innerHTML = rows;
+  tbody.querySelectorAll('tr.tr-clickable').forEach(function(tr) {
+    tr.addEventListener('click', function(e) {
+      if(e.target.tagName==='A'||e.target.tagName==='BUTTON'||e.target.closest('a')||e.target.closest('button'))return;
+      window.location.href='detail.html?noreg='+tr.dataset.noreg;
+    });
+    tr.addEventListener('mouseover',function(){tr.style.background='#fefce8';});
+    tr.addEventListener('mouseout', function(){tr.style.background='';});
+  });
+  tbody.querySelectorAll('.btn-prev-row').forEach(function(btn){
+    btn.addEventListener('click',function(e){e.stopPropagation();bukaPreview(btn.dataset.nrg);});
+  });
+}
+
+// switchFilter pakai renderTabelKetua
+function switchFilter(filter, el) {
+  document.querySelectorAll('.stat-mini').forEach(t=>t.classList.remove('active'));
+  if(el) el.classList.add('active');
+  renderTabelKetua(filter);
+  document.getElementById('tbl-ketua')?.closest('.card')?.scrollIntoView({behavior:'smooth'});
+}
+
+function cariPermohonan() {
+  const q = (document.getElementById('search-input')?.value||'').toLowerCase();
+  document.querySelectorAll('#tbl-ketua tr.tr-clickable').forEach(function(tr){
+    tr.style.display=(!q||tr.textContent.toLowerCase().includes(q))?'':'none';
+  });
+}
+
+function applyDateFilter() {
+  const dari=document.getElementById('filter-dari')?.value;
+  const sampai=document.getElementById('filter-sampai')?.value;
+  const rb=document.getElementById('btn-reset-date');
+  if(rb) rb.style.display=(dari||sampai)?'':'none';
+  if(!dari&&!sampai)return;
+  const bm={Jan:0,Feb:1,Mar:2,Apr:3,Mei:4,Jun:5,Jul:6,Agu:7,Sep:8,Okt:9,Nov:10,Des:11};
+  document.querySelectorAll('#tbl-ketua tr.tr-clickable').forEach(function(tr){
+    const tc=tr.cells[4]?.textContent?.trim();if(!tc)return;
+    const p=tc.split(' ');if(p.length<3)return;
+    const t=new Date(p[2],bm[p[1]]||0,parseInt(p[0]));
+    let show=true;
+    if(dari&&t<new Date(dari))show=false;
+    if(sampai&&t>new Date(sampai+'T23:59:59'))show=false;
+    tr.style.display=show?'':'none';
+  });
+}
+
+function resetDateFilter(){
+  document.getElementById('filter-dari').value='';
+  document.getElementById('filter-sampai').value='';
+  document.getElementById('btn-reset-date').style.display='none';
+  document.querySelectorAll('#tbl-ketua tr.tr-clickable').forEach(tr=>tr.style.display='');
+}
+
+// Modal preview
+function bukaPreview(noreg) {
+  const blok    = getBlokPertama(chain, noreg);
+  const status  = getStatusTerkini(chain, noreg);
+  const bloksAll= chain.filter(b=>b.data.noReg===noreg&&b.data.type!=='GENESIS');
+  if (!blok) return;
+  const d = blok.data;
+  document.getElementById('pv-noreg').textContent     = noreg;
+  document.getElementById('pv-usaha').textContent     = d.namaUsaha||'—';
+  document.getElementById('pv-nama').textContent      = d.namaPemohon||'—';
+  document.getElementById('pv-nik').textContent       = d.nik||'—';
+  document.getElementById('pv-hp').textContent        = d.noHp||'—';
+  document.getElementById('pv-kec').textContent       = d.kecamatan||'—';
+  document.getElementById('pv-jenis').textContent     = d.jenisUsaha||'—';
+  document.getElementById('pv-modal').textContent     = typeof fmtRupiah==='function'?fmtRupiah(d.modal):'Rp '+Number(d.modal||0).toLocaleString('id-ID');
+  document.getElementById('pv-tk').textContent        = (d.jumlahTK||0)+' orang';
+  document.getElementById('pv-alamat').textContent    = d.alamatUsaha||d.alamat||'—';
+  document.getElementById('pv-tgl').textContent       = formatTgl(blok.timestamp);
+  document.getElementById('pv-status-wrap').innerHTML = statusBadge(status);
+  document.getElementById('pv-detail-btn').href       = 'detail.html?noreg='+noreg;
+  const dok=d.dokumen||[];
+  const dokEl=document.getElementById('pv-dokumen');
+  if(!dok.length){dokEl.innerHTML='<span style="font-size:12px;color:var(--gray-400)">Tidak ada dokumen</span>';}
+  else{dokEl.innerHTML=dok.map(function(d){const nama=typeof d==='object'?d.jenis:d;const label=nama.charAt(0).toUpperCase()+nama.slice(1);const url=typeof d==='object'?d.url:null;return '<span class="dok-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width:10px;height:10px"><polyline points="20 6 9 17 4 12"/></svg>'+label+'</span>';}).join('');}
+  const tLabel={PERMIT_APPLICATION:['Diajukan','#2563eb'],PERMIT_REVISION:['Revisi','#d97706'],VERIFICATION_DECISION:['Verifikasi','#0e7490'],FIELD_SURVEY:['Survei','#047857'],COORDINATOR_DECISION:['Koordinator','#6d28d9'],SECRETARY_DECISION:['Sekretaris','#be185d'],HEAD_DECISION:['Kepala Dinas','#b8860b']};
+  const rwEl=document.getElementById('pv-riwayat');
+  const bloksShow=bloksAll.filter(b=>tLabel[b.data.type]).sort((a,b)=>new Date(a.timestamp)-new Date(b.timestamp));
+  if(!bloksShow.length){rwEl.innerHTML='<div style="font-size:12px;color:var(--gray-400)">Belum ada riwayat</div>';}
+  else{rwEl.innerHTML=bloksShow.map(function(b){const [lbl,clr]=tLabel[b.data.type]||[b.data.type,'#94a3b8'];return '<div class="tl-mini-item"><div class="tl-mini-dot" style="background:'+clr+'18;border:1.5px solid '+clr+'40"><svg viewBox="0 0 24 24" fill="none" stroke="'+clr+'" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div><div class="tl-mini-content"><div class="tl-mini-label" style="color:'+clr+'">'+lbl+'</div><div class="tl-mini-time">'+formatDateTime(b.timestamp)+'</div></div></div>';}).join('');}
+  document.getElementById('preview-overlay').classList.add('show');
+  document.body.style.overflow='hidden';
+}
+
+function tutupPreview(){document.getElementById('preview-overlay').classList.remove('show');document.body.style.overflow='';}
+function closePreview(e){if(e.target===document.getElementById('preview-overlay'))tutupPreview();}
+document.addEventListener('keydown',function(e){if(e.key==='Escape')tutupPreview();});
+
+initDaftar();
+</script>
+</body>
+</html>

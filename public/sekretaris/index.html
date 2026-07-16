@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard Sekretaris — SIUP DPMPTSP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/variables.css"/>
+  <link rel="stylesheet" href="../css/global.css"/>
+  <link rel="stylesheet" href="../css/sekretaris.css"/>
+  <style>
+    /* ── Greeting Band & Stat Cards ── */
+    .dash-greeting {
+      background:linear-gradient(135deg,#1e0614 0%,#2d0920 60%,#be185d 100%) !important;
+      padding:18px 22px !important;
+    }
+    .dash-greeting-sup  { color:#fbcfe8 !important; }
+    .dash-greeting-name { color:#fff !important; font-size:18px !important; }
+    .dash-greeting-date { color:#fbcfe8 !important; }
+    .dash-badge-warn { background:rgba(255,255,255,.1) !important; color:rgba(255,255,255,.9) !important; border-color:rgba(255,255,255,.2) !important; }
+    .dash-badge-succ { background:rgba(255,255,255,.1) !important; color:rgba(255,255,255,.9) !important; border-color:rgba(255,255,255,.2) !important; }
+    .dash-badge-info { background:rgba(255,255,255,.08) !important; color:rgba(255,255,255,.7) !important; border-color:rgba(255,255,255,.15) !important; }
+    .bento-stat { padding:14px 16px !important; }
+    .bento-stat-val { font-size:28px !important; }
+
+
+    
+
+    .bento-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}
+    .b-c3{grid-column:span 3}.b-c4{grid-column:span 4}.b-c12{grid-column:span 12}
+    @media(max-width:1100px){.b-c3{grid-column:span 6}.b-c4{grid-column:span 12}}
+    @media(max-width:640px){.b-c3,.b-c4,.b-c12{grid-column:span 12}}
+
+    .dash-greeting{background:var(--navy);border-radius:14px;padding:22px 26px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+    .dash-greeting-sup{font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:#f9a8d4;margin-bottom:5px}
+    .dash-greeting-name{font-family:var(--font-display);font-size:20px;font-weight:800;color:#fff;margin-bottom:3px}
+    .dash-greeting-date{font-size:12px;color:#f9a8d4}
+    .dash-greeting-badges{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+    .dash-badge{display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:999px;font-size:11px;font-weight:700;font-family:var(--font-display)}
+    .dash-badge-warn{background:rgba(245,158,11,.15);color:#fcd34d;border:1.5px solid rgba(245,158,11,.35)}
+    .dash-badge-succ{background:rgba(34,197,94,.12);color:#86efac;border:1.5px solid rgba(34,197,94,.3)}
+
+    .bento-stat{background:#fff;border:1px solid var(--gray-200);border-radius:14px;padding:18px 20px;border-left:4px solid var(--c-sekretaris);box-shadow:0 1px 4px rgba(0,0,0,.05);display:flex;flex-direction:column;gap:4px}
+    .bento-stat-label{font-size:10px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--gray-400);font-family:var(--font-display)}
+    .bento-stat-val{font-family:var(--font-display);font-size:36px;font-weight:800;line-height:1;margin:2px 0}
+    .bento-stat-sub{font-size:11px;color:var(--gray-400)}
+    .bento-stat-bar-bg{background:var(--gray-100);border-radius:4px;height:5px;overflow:hidden;margin-top:8px}
+    .bento-stat-bar{height:100%;border-radius:4px;width:0%;transition:width .6s ease}
+    .bento-stat-link{font-size:11px;font-weight:700;margin-top:10px;padding-top:10px;border-top:1px solid var(--gray-100);text-decoration:none;display:block;color:var(--c-sekretaris)}
+
+    .donut-wrap{display:flex;align-items:center;gap:16px;margin-top:12px}
+    .donut-svg-wrap{position:relative;flex-shrink:0;width:100px;height:100px}
+    .donut-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+    .donut-total-num{font-family:var(--font-display);font-size:22px;font-weight:800;color:var(--navy);line-height:1}
+    .donut-total-lbl{font-size:9px;color:var(--gray-400);margin-top:2px}
+    .donut-legend{display:flex;flex-direction:column;gap:7px;flex:1}
+    .donut-leg-item{display:flex;align-items:center;gap:8px;font-size:11.5px}
+    .donut-leg-dot{width:10px;height:10px;border-radius:3px;flex-shrink:0}
+    .donut-leg-label{flex:1;color:var(--gray-500)}
+    .donut-leg-val{font-weight:700;color:var(--navy);font-family:var(--font-display);font-size:13px}
+
+    .aksi-btn{width:100%;padding:10px 14px;border:1.5px solid var(--gray-200);border-radius:10px;font-size:12.5px;font-weight:600;cursor:pointer;text-align:left;display:flex;align-items:center;gap:10px;margin-bottom:8px;background:#fff;color:var(--gray-700);transition:all var(--tr);font-family:var(--font-display);text-decoration:none}
+    .aksi-btn:last-of-type{margin-bottom:0}
+    .aksi-btn:hover{border-color:var(--c-sekretaris);color:var(--c-sekretaris);background:#fdf2f8}
+    .aksi-btn-warn{border-color:var(--warning-bdr)!important;color:var(--warning)!important;background:var(--warning-bg)!important}
+    .aksi-btn-warn:hover{border-color:#d97706!important;background:#fef3c7!important}
+    .aksi-icon{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .aksi-icon svg{width:15px;height:15px}
+
+    .tahap-row{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--gray-100);font-size:12px}
+    .tahap-row:last-child{border-bottom:none;padding-bottom:0}
+    .tahap-left{display:flex;align-items:center;gap:8px;color:var(--gray-600)}
+    .tahap-dot{width:8px;height:8px;border-radius:2px;flex-shrink:0}
+    .tahap-val{font-weight:700;font-family:var(--font-display);font-size:13px;color:var(--navy)}
+
+    .bc-strip{background:var(--blue-pale);border:1.5px solid var(--blue-bdr);border-radius:12px;padding:13px 18px;display:flex;align-items:center;gap:12px}
+    .bc-strip-icon{width:36px;height:36px;border-radius:9px;background:var(--navy);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .bc-strip-icon svg{width:17px;height:17px;color:#7eb3d8}
+    .bc-strip-title{font-size:12px;font-weight:700;color:var(--navy);font-family:var(--font-display)}
+    .bc-strip-sub{font-size:11px;color:var(--blue);margin-top:2px;line-height:1.5}
+    .bc-strip-badge{flex-shrink:0;background:var(--navy);color:#bae6fd;font-size:10px;font-weight:700;font-family:var(--font-display);padding:4px 10px;border-radius:999px}
+
+    .tbl-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+    .tbl-header-title{font-family:var(--font-display);font-size:13px;font-weight:700;color:var(--navy)}
+    .tbl-header-link{font-size:11px;font-weight:700;color:var(--c-sekretaris);border:1.5px solid #fbcfe8;padding:4px 10px;border-radius:7px;text-decoration:none;transition:all var(--tr)}
+    .tbl-header-link:hover{background:#fdf2f8}
+    .bento-card-label{font-size:10px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--gray-400);font-family:var(--font-display);margin-bottom:10px}
+    .tr-clickable{cursor:pointer}
+    .tr-clickable:hover td{background:#fdf2f8!important}
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <div id="sidebar"></div>
+  <div class="main-area">
+    <div class="topbar">
+      <div class="topbar-left">
+        <h1 id="topbar-title">Dashboard</h1>
+        <div class="breadcrumb" id="breadcrumb">Sekretaris / Dashboard</div>
+      </div>
+      <div class="topbar-right" id="topbar-user"></div>
+    </div>
+    <div class="page-content">
+
+      <div class="alert-banner warning" id="alert-menunggu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        <div><strong><span id="alert-count">0</span> permohonan</strong> menunggu proses administrasi Anda.
+          <a href="daftar.html?filter=menunggu" style="color:var(--warning);text-decoration:underline;margin-left:6px">Proses sekarang →</a>
+        </div>
+      </div>
+
+      <div class="bento-grid">
+
+        <!-- GREETING -->
+        <div class="b-c12 dash-greeting">
+          <div>
+            <div class="dash-greeting-sup">Selamat datang kembali</div>
+            <div class="dash-greeting-name" id="sapa-nama">—</div>
+            <div class="dash-greeting-date" id="greeting-date"></div>
+          </div>
+          <div class="dash-greeting-badges" id="greeting-badges"></div>
+        </div>
+
+        <!-- STAT: Total -->
+        <div class="bento-stat b-c3" style="border-left-color:var(--c-sekretaris)">
+          <div class="bento-stat-label">Total masuk</div>
+          <div class="bento-stat-val" style="color:var(--c-sekretaris)" id="stat-total">0</div>
+          <div class="bento-stat-sub">Semua permohonan</div>
+          <a href="daftar.html?filter=semua" class="bento-stat-link">Lihat semua →</a>
+        </div>
+
+        <!-- STAT: Menunggu -->
+        <div class="bento-stat b-c3" style="border-left-color:#d97706">
+          <div class="bento-stat-label">Menunggu proses</div>
+          <div class="bento-stat-val" style="color:#d97706" id="stat-menunggu">0</div>
+          <div class="bento-stat-bar-bg"><div class="bento-stat-bar" id="bar-menunggu" style="background:#d97706"></div></div>
+          <div class="bento-stat-sub" style="color:#d97706;font-weight:600">Perlu ditindaklanjuti</div>
+        </div>
+
+        <!-- STAT: Disetujui -->
+        <div class="bento-stat b-c3" style="border-left-color:#16a34a">
+          <div class="bento-stat-label">Disetujui</div>
+          <div class="bento-stat-val" style="color:#16a34a" id="stat-setuju">0</div>
+          <div class="bento-stat-bar-bg"><div class="bento-stat-bar" id="bar-setuju" style="background:#16a34a"></div></div>
+          <div class="bento-stat-sub">Diteruskan ke kepala dinas</div>
+        </div>
+
+        <!-- STAT: Ditolak -->
+        <div class="bento-stat b-c3" style="border-left-color:#dc2626">
+          <div class="bento-stat-label">Ditolak</div>
+          <div class="bento-stat-val" style="color:#dc2626" id="stat-tolak">0</div>
+          <div class="bento-stat-bar-bg"><div class="bento-stat-bar" id="bar-tolak" style="background:#dc2626"></div></div>
+          <div class="bento-stat-sub">Permohonan ditolak</div>
+        </div>
+
+        <!-- DONUT -->
+        <div class="card b-c4" style="padding:18px 20px">
+          <div class="bento-card-label">Distribusi status</div>
+          <div class="donut-wrap">
+            <div class="donut-svg-wrap">
+              <svg viewBox="0 0 100 100" width="100" height="100">
+                <circle cx="50" cy="50" r="38" fill="none" stroke="#f1f5f9" stroke-width="13"/>
+                <circle cx="50" cy="50" r="38" fill="none" stroke="#d97706" stroke-width="13"
+                  stroke-dasharray="0 238.76" stroke-linecap="round"
+                  transform="rotate(-90 50 50)" id="donut-menunggu" style="transition:stroke-dasharray .6s ease"/>
+                <circle cx="50" cy="50" r="38" fill="none" stroke="#16a34a" stroke-width="13"
+                  stroke-dasharray="0 238.76" stroke-linecap="round"
+                  transform="rotate(-90 50 50)" id="donut-setuju" style="transition:stroke-dasharray .6s ease"/>
+                <circle cx="50" cy="50" r="38" fill="none" stroke="#dc2626" stroke-width="13"
+                  stroke-dasharray="0 238.76" stroke-linecap="round"
+                  transform="rotate(-90 50 50)" id="donut-tolak" style="transition:stroke-dasharray .6s ease"/>
+              </svg>
+              <div class="donut-center">
+                <div class="donut-total-num" id="donut-total">0</div>
+                <div class="donut-total-lbl">total</div>
+              </div>
+            </div>
+            <div class="donut-legend">
+              <div class="donut-leg-item">
+                <div class="donut-leg-dot" style="background:#d97706"></div>
+                <span class="donut-leg-label">Menunggu</span>
+                <span class="donut-leg-val" id="leg-menunggu">0</span>
+              </div>
+              <div class="donut-leg-item">
+                <div class="donut-leg-dot" style="background:#16a34a"></div>
+                <span class="donut-leg-label">Disetujui</span>
+                <span class="donut-leg-val" id="leg-setuju">0</span>
+              </div>
+              <div class="donut-leg-item">
+                <div class="donut-leg-dot" style="background:#dc2626"></div>
+                <span class="donut-leg-label">Ditolak</span>
+                <span class="donut-leg-val" id="leg-tolak">0</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- AKSI CEPAT -->
+        <div class="card b-c4" style="padding:18px 20px">
+          <div class="bento-card-label">Aksi cepat</div>
+          <a href="daftar.html?filter=menunggu" class="aksi-btn aksi-btn-warn" id="aksi-menunggu" style="display:none">
+            <div class="aksi-icon" style="background:#fef3c7">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </div>
+            Menunggu proses (<span id="aksi-menunggu-count">0</span>)
+          </a>
+          <a href="daftar.html?filter=semua" class="aksi-btn">
+            <div class="aksi-icon" style="background:#fdf2f8">
+              <svg viewBox="0 0 24 24" fill="none" stroke="var(--c-sekretaris)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+            </div>
+            Daftar semua permohonan
+          </a>
+          <a href="laporan.html" class="aksi-btn">
+            <div class="aksi-icon" style="background:#f0fdf4">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+            </div>
+            Laporan perizinan
+          </a>
+        </div>
+
+        <!-- RINGKASAN -->
+        <div class="card b-c4" style="padding:18px 20px">
+          <div class="bento-card-label">Ringkasan status</div>
+          <div class="tahap-row">
+            <div class="tahap-left"><div class="tahap-dot" style="background:var(--c-sekretaris)"></div>Total masuk</div>
+            <span class="tahap-val" id="ring-total">0</span>
+          </div>
+          <div class="tahap-row">
+            <div class="tahap-left"><div class="tahap-dot" style="background:#d97706"></div>Menunggu proses</div>
+            <span class="tahap-val" style="color:#d97706" id="ring-menunggu">0</span>
+          </div>
+          <div class="tahap-row">
+            <div class="tahap-left"><div class="tahap-dot" style="background:#16a34a"></div>Disetujui</div>
+            <span class="tahap-val" style="color:#16a34a" id="ring-setuju">0</span>
+          </div>
+          <div class="tahap-row">
+            <div class="tahap-left"><div class="tahap-dot" style="background:#dc2626"></div>Ditolak</div>
+            <span class="tahap-val" style="color:#dc2626" id="ring-tolak">0</span>
+          </div>
+        </div>
+
+        <!-- BLOCKCHAIN STRIP -->
+        <div class="b-c12 bc-strip">
+          <div class="bc-strip-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="9" height="9" rx="1"/><rect x="13" y="2" width="9" height="9" rx="1"/><rect x="2" y="13" width="9" height="9" rx="1"/><rect x="13" y="13" width="9" height="9" rx="1"/></svg>
+          </div>
+          <div style="flex:1">
+            <div class="bc-strip-title">Integritas Blockchain Aktif</div>
+            <div class="bc-strip-sub">Setiap keputusan administrasi dicatat secara permanen menggunakan SHA-256 Proof-of-Work dan tidak dapat diubah.</div>
+          </div>
+          <div class="bc-strip-badge">● AKTIF</div>
+        </div>
+
+        <!-- TABEL -->
+        <div class="card b-c12" style="padding:18px 20px">
+          <div class="tbl-header">
+            <div class="tbl-header-title">Permohonan terbaru</div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <div class="search-bar" style="width:200px;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="text" id="dash-search" placeholder="Cari nama, no. reg..." oninput="filterDashSearch(this.value)"/>
+              </div>
+              <a href="daftar.html?filter=semua" class="tbl-header-link">Lihat semua →</a>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>No. Reg</th>
+                  <th>Pemohon</th>
+                  <th>Usaha</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="tbl-recent">
+                <tr><td colspan="4" style="text-align:center;padding:32px;color:var(--gray-400)">
+                  <div style="display:flex;flex-direction:column;align-items:center;gap:8px">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width:28px;height:28px;color:var(--gray-300)"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    Memuat data...
+                  </div>
+                </td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div><!-- /bento-grid -->
+    </div>
+  </div>
+</div>
+
+<script src="../js/auth.js"></script>
+<script src="../js/blockchain.js"></script>
+<script src="../js/sekretaris-app.js"></script>
+<script>
+initDashboard = async function() {
+  const session = requireAuth('sekretaris');
+  if (!session) return;
+  initSidebar('sekretaris','dashboard',MENU_SEKRETARIS);
+  renderTopbarUser(session);
+
+  const el = document.getElementById('greeting-date');
+  if (el) {
+    const now = new Date();
+    el.textContent = now.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'})
+      + ' · ' + now.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}) + ' WIB';
+  }
+  setEl('sapa-nama', session.namaLengkap?.split(' ')[0] || session.username);
+
+  chain = await initChain();
+  const stats = hitungStats(chain);
+
+  const total    = stats.total    || 0;
+  const menunggu = stats.menunggu || 0;
+  const setuju   = stats.setuju   || 0;
+  const tolak    = stats.tolak    || 0;
+
+  setEl('stat-total',    total);
+  setEl('stat-menunggu', menunggu);
+  setEl('stat-setuju',   setuju);
+  setEl('stat-tolak',    tolak);
+  setEl('ring-total',    total);
+  setEl('ring-menunggu', menunggu);
+  setEl('ring-setuju',   setuju);
+  setEl('ring-tolak',    tolak);
+  setEl('donut-total',   total);
+  setEl('leg-menunggu',  menunggu);
+  setEl('leg-setuju',    setuju);
+  setEl('leg-tolak',     tolak);
+
+  // Alert & aksi
+  if (menunggu > 0) {
+    const a = document.getElementById('alert-menunggu');
+    if (a) { a.classList.add('show'); setEl('alert-count', menunggu); }
+    const aksi = document.getElementById('aksi-menunggu');
+    if (aksi) aksi.style.display = 'flex';
+    setEl('aksi-menunggu-count', menunggu);
+  }
+
+  // Greeting badges
+  const wrap = document.getElementById('greeting-badges');
+  if (wrap) {
+    let html = '';
+    if (menunggu > 0) html += `<span class="dash-badge dash-badge-warn">⚠ ${menunggu} menunggu proses</span>`;
+    if (setuju > 0)   html += `<span class="dash-badge dash-badge-succ">✓ ${setuju} disetujui</span>`;
+    wrap.innerHTML = html;
+  }
+
+  // Progress bars & donut
+  const tot = total || 1;
+  const pct = n => Math.round((n/tot)*100);
+  setTimeout(() => {
+    const sb = (id,w) => { const b=document.getElementById(id); if(b) b.style.width=w+'%'; };
+    sb('bar-menunggu', pct(menunggu));
+    sb('bar-setuju',   pct(setuju));
+    sb('bar-tolak',    pct(tolak));
+    const circ = 238.76;
+    const pM = (menunggu/tot)*circ;
+    const pS = (setuju/tot)*circ;
+    const pT = (tolak/tot)*circ;
+    const dm = document.getElementById('donut-menunggu');
+    const ds = document.getElementById('donut-setuju');
+    const dt = document.getElementById('donut-tolak');
+    if(dm){ dm.setAttribute('stroke-dasharray',pM+' '+(circ-pM)); dm.setAttribute('stroke-linecap',pM>0?'round':'butt'); }
+    if(ds){ ds.setAttribute('stroke-dasharray',pS+' '+(circ-pS)); ds.setAttribute('transform',`rotate(${-90+(pM/circ)*360} 50 50)`); ds.setAttribute('stroke-linecap',pS>0?'round':'butt'); }
+    if(dt){ dt.setAttribute('stroke-dasharray',pT+' '+(circ-pT)); dt.setAttribute('transform',`rotate(${-90+((pM+pS)/circ)*360} 50 50)`); dt.setAttribute('stroke-linecap',pT>0?'round':'butt'); }
+  }, 200);
+
+  // Tabel terbaru
+  const noRegs = getSemuaNoReg(chain).filter(nr => isRelevanSekretaris(chain,nr)).reverse().slice(0,5);
+  const tbody  = document.getElementById('tbl-recent');
+  if (tbody && noRegs.length > 0) {
+    tbody.innerHTML = noRegs.map(nr => {
+      const blok   = getBlokPertama(chain, nr);
+      const bloksS = chain.filter(b => b.data.noReg===nr && b.data.type===BLOCK_TYPE.SECRETARY_DECISION);
+      let color = '#be185d', label = 'Menunggu';
+      if (bloksS.length) {
+        const last = bloksS[bloksS.length-1];
+        if (last.data.keputusan==='SETUJU')      { color='#16a34a'; label='Disetujui'; }
+        else if (last.data.keputusan==='TOLAK')  { color='#dc2626'; label='Ditolak'; }
+      }
+      return `<tr class="tr-clickable" onclick="location.href='daftar.html?noreg=${nr}'" style="cursor:pointer">
+        <td class="td-mono" style="font-size:11px">${nr}</td>
+        <td style="font-weight:600;font-size:12.5px;color:var(--navy)">${blok?.data?.namaPemohon||'—'}</td>
+        <td style="font-size:12px;color:var(--gray-600)">${blok?.data?.namaUsaha||'—'}</td>
+        <td><span style="display:inline-block;padding:3px 10px;border-radius:99px;font-size:10.5px;font-weight:700;background:${color}18;color:${color};border:1.5px solid ${color}40">${label}</span></td>
+      </tr>`;
+    }).join('');
+  } else if (tbody) {
+    tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;padding:24px;color:var(--gray-400);font-size:12px">Belum ada permohonan</td></tr>';
+  }
+};
+
+function filterDashSearch(q) {
+  const kw = q.toLowerCase().trim();
+  document.querySelectorAll('#tbl-recent tr').forEach(row => {
+    if (row.querySelector('td[colspan]')) return;
+    row.style.display = (!kw || row.textContent.toLowerCase().includes(kw)) ? '' : 'none';
+  });
+}
+
+initDashboard();
+</script>
+</body>
+</html>

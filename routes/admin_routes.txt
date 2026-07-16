@@ -1,0 +1,29 @@
+// Tambahkan di bagian atas file routes/api.php (bersama use statement lain):
+use App\Http\Controllers\AdminController;
+
+// ── ADMIN ──
+// Dashboard & System Health
+Route::get('/admin/dashboard',     [AdminController::class, 'dashboard']);
+Route::get('/admin/system-health', [AdminController::class, 'systemHealth']);
+
+// Kelola Staf
+Route::get('/admin/staf',              [AdminController::class, 'getStaf']);
+Route::post('/admin/staf',             [AdminController::class, 'tambahStaf']);
+Route::put('/admin/staf/{id}',         [AdminController::class, 'editStaf']);
+Route::post('/admin/staf/{id}/toggle', [AdminController::class, 'toggleAktifStaf']);
+
+// Kelola Pemohon
+Route::get('/admin/pemohon',                  [AdminController::class, 'getPemohon']);
+Route::post('/admin/pemohon/{id}/toggle',     [AdminController::class, 'toggleAktifPemohon']);
+
+// Log Aktivitas
+Route::get('/admin/log', [AdminController::class, 'getLog']);
+
+// Master Jenis Usaha (Admin)
+Route::get('/admin/jenis-usaha',              [AdminController::class, 'getJenisUsaha']);
+Route::post('/admin/jenis-usaha',             [AdminController::class, 'tambahJenisUsaha']);
+Route::put('/admin/jenis-usaha/{id}',         [AdminController::class, 'editJenisUsaha']);
+Route::post('/admin/jenis-usaha/{id}/toggle', [AdminController::class, 'toggleJenisUsaha']);
+
+// Jenis Usaha — endpoint PUBLIK untuk dropdown ajukan.html (taruh di luar group admin, tanpa proteksi)
+Route::get('/jenis-usaha', [AdminController::class, 'getJenisUsahaAktif']);

@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Monitoring Permohonan — Admin SIUP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/variables.css"/>
+  <link rel="stylesheet" href="../css/global.css"/>
+  <style>
+    :root { --c-admin:#374151; }
+    #sidebar, .sidebar { background:#1e293b !important; }
+    .sb-logo-text h2 { color:#fff !important; }
+    .sb-logo-text p  { color:rgba(255,255,255,.5) !important; }
+    .sb-item { color:rgba(255,255,255,.65) !important; }
+    .sb-item:hover { color:#fff !important; }
+    .sb-item.active { color:#fff !important; }
+    .sb-icon { color:inherit !important; }
+    .sb-logout { color:rgba(255,255,255,.5) !important; }
+
+    .mon-table { width:100%; border-collapse:collapse; }
+    .mon-table th {
+      font-size:10px; font-weight:700; color:var(--gray-400);
+      text-transform:uppercase; letter-spacing:.5px;
+      padding:10px 16px; border-bottom:2px solid var(--gray-100);
+      text-align:left; background:#fafbfc; white-space:nowrap;
+    }
+    .mon-table td {
+      padding:12px 16px; border-bottom:1px solid #f8fafc;
+      font-size:12.5px; vertical-align:middle; color:var(--gray-600);
+    }
+    .mon-table tr:last-child td { border-bottom:none; }
+    .mon-table tbody tr:hover td { background:#f8faff; cursor:pointer; }
+    .mon-table tbody tr.row-invalid td { background:#fff5f5; }
+    .mon-table tbody tr.row-invalid:hover td { background:#fef2f2; }
+
+    .filter-row {
+      display:flex; gap:10px; padding:14px 18px;
+      border-bottom:1px solid var(--gray-100); flex-wrap:wrap; align-items:center;
+    }
+    .filter-search-wrap { position:relative; display:flex; align-items:center; flex:1; min-width:200px; }
+    .filter-search-wrap svg { position:absolute; left:10px; color:var(--gray-400); width:14px; height:14px; pointer-events:none; }
+    .filter-row input {
+      width:100%; padding:8px 12px 8px 32px;
+      border:1.5px solid var(--gray-200); border-radius:9px;
+      font-size:12.5px; outline:none; color:var(--gray-700); font-family:inherit;
+    }
+    .filter-row input:focus { border-color:var(--c-admin); }
+    .filter-row select {
+      padding:8px 12px; border:1.5px solid var(--gray-200); border-radius:9px;
+      font-size:12.5px; outline:none; color:var(--gray-700);
+      background:#fff; cursor:pointer; font-family:inherit;
+    }
+    .filter-row select:focus { border-color:var(--c-admin); }
+
+    .badge-valid   { display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:99px;font-size:10.5px;font-weight:700;background:#f0fdf4;color:#16a34a;border:1.5px solid #bbf7d0;font-family:var(--font-display); }
+    .badge-invalid { display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:99px;font-size:10.5px;font-weight:700;background:#fef2f2;color:#dc2626;border:1.5px solid #fecaca;font-family:var(--font-display); }
+    .badge-valid svg, .badge-invalid svg { width:10px; height:10px; }
+
+    .blok-chip { display:inline-block;font-family:var(--font-mono);font-size:11px;font-weight:700;color:#a16207;background:#fefce8;padding:2px 8px;border-radius:6px;border:1px solid #fde68a; }
+    .noreg-mono { font-family:var(--font-mono);font-size:11px;color:#374151;font-weight:600; }
+    .noreg-mono.invalid { color:#dc2626; }
+
+    .summary-row { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:18px; }
+    @media(max-width:900px){ .summary-row { grid-template-columns:repeat(2,1fr); } }
+    .summary-item {
+      background:#fff; border:1px solid var(--gray-200); border-radius:14px;
+      padding:16px 18px; display:flex; align-items:center; gap:14px;
+      box-shadow:0 1px 4px rgba(0,0,0,.04);
+      border-left:4px solid var(--gray-200);
+    }
+    .summary-item.s-total   { border-left-color:#374151; }
+    .summary-item.s-blok    { border-left-color:#a16207; }
+    .summary-item.s-valid   { border-left-color:#16a34a; }
+    .summary-item.s-invalid { border-left-color:#dc2626; }
+    .summary-icon { width:38px; height:38px; border-radius:10px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+    .summary-icon svg { width:17px; height:17px; }
+    .summary-val { font-size:28px; font-weight:800; color:var(--navy); font-family:var(--font-display); line-height:1; margin-bottom:3px; }
+    .summary-lbl { font-size:11px; color:var(--gray-500); }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <div id="sidebar"></div>
+  <div class="main-area">
+    <div class="topbar">
+      <div class="topbar-left">
+        <h1 id="topbar-title">Monitoring Permohonan</h1>
+        <div class="breadcrumb">Admin / Monitoring Permohonan</div>
+      </div>
+      <div class="topbar-right" id="topbar-user"></div>
+    </div>
+    <div class="page-content">
+
+      <!-- Summary row -->
+      <div class="summary-row" id="summary-row">
+        <div class="summary-item s-total">
+          <div class="summary-icon" style="background:#f1f5f9"><svg viewBox="0 0 24 24" fill="none" stroke="#374151" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+          <div><div class="summary-val" id="sum-total" style="color:#374151">—</div><div class="summary-lbl">Total Permohonan</div></div>
+        </div>
+        <div class="summary-item s-blok">
+          <div class="summary-icon" style="background:#fefce8"><svg viewBox="0 0 24 24" fill="none" stroke="#a16207" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="9" height="9" rx="1"/><rect x="13" y="2" width="9" height="9" rx="1"/><rect x="2" y="13" width="9" height="9" rx="1"/><rect x="13" y="13" width="9" height="9" rx="1"/></svg></div>
+          <div><div class="summary-val" id="sum-blok" style="color:#a16207">—</div><div class="summary-lbl">Total Blok</div></div>
+        </div>
+        <div class="summary-item s-valid">
+          <div class="summary-icon" style="background:#f0fdf4"><svg viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg></div>
+          <div><div class="summary-val" id="sum-valid" style="color:#16a34a">—</div><div class="summary-lbl">Blockchain Valid</div></div>
+        </div>
+        <div class="summary-item s-invalid">
+          <div class="summary-icon" style="background:#fef2f2"><svg viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>
+          <div><div class="summary-val" id="sum-invalid" style="color:#dc2626">—</div><div class="summary-lbl">Tidak Valid</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            Daftar Permohonan
+          </h3>
+          <span id="mon-count" style="font-size:11px;color:var(--gray-400)"></span>
+        </div>
+        <div class="card-body" style="padding:0">
+          <div class="filter-row">
+            <div class="filter-search-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="text" id="search-mon" placeholder="Cari No. Reg, nama usaha, atau pemohon..." oninput="filterTabel(this.value)"/>
+            </div>
+            <select id="filter-blockchain" onchange="filterTabel(document.getElementById('search-mon').value)">
+              <option value="">Semua Integritas</option>
+              <option value="valid">✅ Valid</option>
+              <option value="invalid">⚠️ Tidak Valid</option>
+            </select>
+            <select id="filter-status" onchange="filterTabel(document.getElementById('search-mon').value)">
+              <option value="">Semua Status</option>
+              <option value="PROSES_VERIFIKASI">Proses Verifikasi</option>
+              <option value="PROSES_SURVEI">Proses Survei</option>
+              <option value="PROSES_KOORDINASI">Proses Koordinasi</option>
+              <option value="PROSES_ADMINISTRASI">Proses Administrasi</option>
+              <option value="PROSES_KEPUTUSAN">Menunggu Keputusan</option>
+              <option value="APPROVED">SIUP Diterbitkan</option>
+              <option value="REJECTED">Ditolak</option>
+            </select>
+          </div>
+          <div style="overflow-x:auto;padding:0">
+            <table class="mon-table">
+              <thead>
+                <tr>
+                  <th>No. Reg</th>
+                  <th>Nama Usaha</th>
+                  <th>Pemohon</th>
+                  <th>Jenis Usaha</th>
+                  <th>Status</th>
+                  <th>Jml Blok</th>
+                  <th>Integritas</th>
+                  <th>Terdaftar</th>
+                </tr>
+              </thead>
+              <tbody id="tbl-mon">
+                <tr><td colspan="8" style="text-align:center;padding:28px;color:var(--gray-400)">Memuat...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script src="../js/auth.js"></script>
+<script src="../js/admin-app.js"></script>
+<script>
+let semuaData = [];
+
+async function initMonitoring() {
+  const session = requireAuth('admin');
+  if (!session) return;
+  initAdminSidebar('monitoring');
+  renderTopbarUser(session);
+
+  // Load chain dan validasi blockchain paralel
+  const [chainData, validasiData] = await Promise.all([
+    fetch(BASE_API + '/blockchain').then(r => r.json()).catch(() => ({ ok: false, data: [] })),
+    fetch(BASE_API + '/blockchain/validate').then(r => r.json()).catch(() => ({ ok: true, invalid: [] }))
+  ]);
+
+  const chain = chainData.data || [];
+  const invalidMap = {};
+  (validasiData.invalid || []).forEach(item => { invalidMap[item.noReg] = item.reason; });
+
+  // Kumpulkan semua noReg unik
+  const noRegs = [...new Set(chain.filter(b => b.data && b.data.noReg).map(b => b.data.noReg))];
+
+  // Build data per permohonan
+  semuaData = noRegs.map(noReg => {
+    const bloks = chain.filter(b => b.data.noReg === noReg);
+    const blokApp = bloks.find(b => b.data.type === 'PERMIT_APPLICATION');
+    const last = bloks[bloks.length - 1];
+    const status = last ? last.data.status : '—';
+    const isInvalid = !!invalidMap[noReg];
+
+    return {
+      noReg,
+      namaUsaha  : (blokApp && blokApp.data.namaUsaha)  || '—',
+      namaPemohon: (blokApp && blokApp.data.namaPemohon) || '—',
+      jenisUsaha : (blokApp && blokApp.data.jenisUsaha)  || '—',
+      status,
+      jumlahBlok : bloks.length,
+      isInvalid,
+      invalidReason: invalidMap[noReg] || '',
+      terdaftar  : blokApp ? blokApp.mined_at : null,
+    };
+  });
+
+  // Summary
+  const totalBlok = chain.length;
+  const totalInvalid = Object.keys(invalidMap).length;
+  document.getElementById('sum-total').textContent   = noRegs.length;
+  document.getElementById('sum-blok').textContent    = totalBlok;
+  document.getElementById('sum-valid').textContent   = noRegs.length - totalInvalid;
+  document.getElementById('sum-invalid').textContent = totalInvalid;
+
+  renderTabel(semuaData);
+}
+
+const STATUS_LABEL = {
+  PROSES_VERIFIKASI  : ['#f59e0b', '⏳ Proses Verifikasi'],
+  DIKEMBALIKAN       : ['#dc2626', '↩️ Perlu Revisi'],
+  PROSES_SURVEI      : ['#047857', '🔍 Survei Lapangan'],
+  PROSES_KOORDINASI  : ['#6d28d9', '📋 Koordinator'],
+  PROSES_ADMINISTRASI: ['#be185d', '📝 Sekretaris'],
+  PROSES_KEPUTUSAN   : ['#b8860b', '⏳ Menunggu Kadis'],
+  PENDING_KEPUTUSAN  : ['#b8860b', '⏳ Menunggu Kadis'],
+  APPROVED           : ['#16a34a', '✅ SIUP Diterbitkan'],
+  REJECTED           : ['#dc2626', '❌ Ditolak'],
+};
+
+function badgeStatus(status) {
+  const [c, l] = STATUS_LABEL[status] || ['#94a3b8', status];
+  return `<span style="display:inline-block;padding:2px 9px;border-radius:99px;font-size:10.5px;font-weight:700;background:${c}18;color:${c};border:1px solid ${c}30">${l}</span>`;
+}
+
+function formatTglShort(iso) {
+  if (!iso) return '—';
+  return new Date(iso).toLocaleDateString('id-ID', { day:'2-digit', month:'short', year:'numeric' });
+}
+
+function renderTabel(data) {
+  const tbody = document.getElementById('tbl-mon');
+  if (!data.length) {
+    tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:28px;color:var(--gray-400)">Tidak ada data yang cocok.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = data.map(d => `
+    <tr class="${d.isInvalid ? 'row-invalid' : ''}">
+      <td><span class="noreg-mono ${d.isInvalid ? 'invalid' : ''}">${d.noReg}</span></td>
+      <td style="font-weight:600;color:var(--gray-800)">${d.namaUsaha}</td>
+      <td style="color:var(--gray-600)">${d.namaPemohon}</td>
+      <td style="color:var(--gray-500)">${d.jenisUsaha}</td>
+      <td>${badgeStatus(d.status)}</td>
+      <td style="text-align:center"><span class="blok-chip">${d.jumlahBlok}</span></td>
+      <td>${d.isInvalid
+        ? '<span class="badge-invalid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg> Tidak Valid</span>'
+        : '<span class="badge-valid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg> Valid</span>'
+      }</td>
+      <td style="font-size:11.5px;color:var(--gray-400)">${formatTglShort(d.terdaftar)}</td>
+    </tr>
+  `).join('');
+  const countEl = document.getElementById('mon-count');
+  if (countEl) countEl.textContent = data.length + ' data';
+}
+
+function filterTabel(q) {
+  const bcFilter = document.getElementById('filter-blockchain').value;
+  const stFilter = document.getElementById('filter-status').value;
+  const filtered = semuaData.filter(d => {
+    const matchQ = !q ||
+      d.noReg.toLowerCase().includes(q.toLowerCase()) ||
+      d.namaUsaha.toLowerCase().includes(q.toLowerCase()) ||
+      d.namaPemohon.toLowerCase().includes(q.toLowerCase());
+    const matchBc = !bcFilter ||
+      (bcFilter === 'valid' && !d.isInvalid) ||
+      (bcFilter === 'invalid' && d.isInvalid);
+    const matchSt = !stFilter || d.status === stFilter;
+    return matchQ && matchBc && matchSt;
+  });
+  renderTabel(filtered);
+}
+
+initMonitoring();
+</script>
+</body>
+</html>

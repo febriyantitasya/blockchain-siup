@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Revisi Berkas — Pemohon SIUP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/variables.css"/>
+  <link rel="stylesheet" href="../css/global.css"/>
+  <link rel="stylesheet" href="../css/pemohon.css"/>
+  <style>
+    /* ══ SIDEBAR PEMOHON — Biru Langit ══ */
+    #sidebar, .sidebar {
+      background:linear-gradient(180deg, #0369a1 0%, #0284c7 60%, #0ea5e9 100%) !important;
+    }
+    .sb-logo { border-bottom:1px solid rgba(255,255,255,.15) !important; }
+    .sb-logo-icon { background:rgba(255,255,255,.2) !important; border:1px solid rgba(255,255,255,.3) !important; }
+    .sb-logo-text h2 { color:#fff !important; }
+    .sb-logo-text p  { color:rgba(255,255,255,.65) !important; }
+    .sb-section-label { color:rgba(255,255,255,.5) !important; }
+    .sb-item { color:rgba(255,255,255,.75) !important; }
+    .sb-item:hover { background:rgba(255,255,255,.15) !important; color:#fff !important; }
+    .sb-item.active { background:rgba(255,255,255,.2) !important; color:#fff !important; font-weight:700 !important; }
+    .sb-item.active::before { background:#fff !important; opacity:1 !important; }
+    .sb-icon { background:rgba(255,255,255,.12) !important; }
+    .sb-item:hover .sb-icon  { background:rgba(255,255,255,.2) !important; }
+    .sb-item.active .sb-icon { background:rgba(255,255,255,.25) !important; }
+    .sb-footer { border-top:1px solid rgba(255,255,255,.15) !important; }
+    .sb-logout { color:rgba(255,255,255,.6) !important; }
+    .sb-logout:hover { color:#fff !important; background:rgba(255,255,255,.15) !important; }
+    #sidebar::-webkit-scrollbar-thumb,
+    .sidebar::-webkit-scrollbar-thumb { background:rgba(255,255,255,.25) !important; }
+
+    .rev-alert {
+      background:linear-gradient(135deg,#fef2f2,#fee2e2);
+      border:1.5px solid #fecaca; border-radius:14px;
+      padding:20px 24px; margin-bottom:20px;
+      display:flex; align-items:flex-start; gap:16px;
+    }
+    .rev-alert-icon {
+      width:42px; height:42px; border-radius:50%;
+      background:#fecaca; display:flex; align-items:center;
+      justify-content:center; flex-shrink:0;
+    }
+    .rev-alert-icon svg { width:20px; height:20px; color:#dc2626; }
+    .rev-alert-title { font-family:'Plus Jakarta Sans',sans-serif; font-size:15px; font-weight:800; color:#dc2626; margin-bottom:4px; }
+    .rev-alert-noreg { font-family:'JetBrains Mono',monospace; font-size:11px; color:#dc2626; opacity:.7; margin-bottom:8px; }
+    .rev-alert-catatan { font-size:12.5px; color:#7f1d1d; background:rgba(255,255,255,.6); padding:10px 14px; border-radius:8px; border:1px solid #fecaca; line-height:1.6; }
+
+    .rev-card {
+      background:#fff; border:1px solid var(--gray-200); border-radius:14px;
+      box-shadow:0 1px 4px rgba(0,0,0,.05); overflow:hidden; margin-bottom:16px;
+    }
+    .rev-card-head {
+      padding:18px 24px; border-bottom:1px solid var(--gray-100);
+      display:flex; align-items:center; gap:12px;
+      background:linear-gradient(135deg,#fff8f8,#fff);
+    }
+    .rev-card-icon { width:36px; height:36px; border-radius:9px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+    .rev-card-icon svg { width:16px; height:16px; }
+    .rev-card-title { font-family:'Plus Jakarta Sans',sans-serif; font-size:14px; font-weight:800; color:var(--navy); }
+    .rev-card-sub   { font-size:11.5px; color:var(--gray-400); margin-top:1px; }
+    .rev-card-body  { padding:22px 24px; }
+
+    .form-grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+    @media(max-width:700px){ .form-grid-2{ grid-template-columns:1fr; } }
+
+    .field-group { display:flex; flex-direction:column; gap:6px; }
+    .field-label { font-size:12px; font-weight:700; color:var(--gray-600); }
+    .field-label .req { color:var(--danger); margin-left:2px; }
+    .field-input {
+      padding:10px 14px; border:1.5px solid var(--gray-200); border-radius:9px;
+      font-size:13px; font-family:'Inter',sans-serif; color:var(--gray-800);
+      background:#fff; transition:border-color .15s, box-shadow .15s; width:100%;
+    }
+    .field-input:focus { outline:none; border-color:#dc2626; box-shadow:0 0 0 3px rgba(220,38,38,.1); }
+    .field-input:disabled { background:var(--gray-50); color:var(--gray-400); cursor:not-allowed; }
+    textarea.field-input { resize:vertical; min-height:80px; }
+
+    /* Dok revisi */
+    .dok-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:4px; }
+    @media(max-width:700px){ .dok-grid{ grid-template-columns:1fr; } }
+    .dok-item {
+      border:1.5px dashed var(--gray-200); border-radius:12px; padding:14px;
+      transition:all .2s; background:#fafafa;
+    }
+    .dok-item.has-file { border-color:var(--success); background:var(--success-bg); border-style:solid; }
+    .dok-item-head { display:flex; align-items:center; gap:8px; margin-bottom:10px; }
+    .dok-item-name { font-size:12px; font-weight:700; color:var(--gray-700); }
+    .dok-item-req  { font-size:10.5px; color:var(--gray-400); }
+    .dok-upload-btn {
+      width:100%; padding:7px; border:1.5px solid var(--gray-200);
+      border-radius:8px; background:#fff; color:var(--gray-600);
+      font-size:11px; font-weight:600; cursor:pointer;
+      display:flex; align-items:center; justify-content:center; gap:5px;
+      transition:all .15s;
+    }
+    .dok-upload-btn:hover { border-color:#dc2626; color:#dc2626; background:#fef2f2; }
+    .dok-uploaded { display:none; align-items:center; gap:8px; font-size:11px; font-weight:600; color:var(--success); }
+    .dok-item.has-file .dok-upload-btn { display:none; }
+    .dok-item.has-file .dok-uploaded   { display:flex; }
+
+    /* Nav */
+    .rev-nav {
+      display:flex; justify-content:space-between; align-items:center;
+      margin-top:20px; padding-top:16px; border-top:1px solid var(--gray-100);
+    }
+
+    /* Daftar dikembalikan */
+    .dikembalikan-card {
+      background:#fff; border:1.5px solid #fecaca; border-radius:12px;
+      padding:18px 20px; margin-bottom:12px;
+      display:flex; align-items:center; justify-content:space-between;
+      gap:16px; transition:all .15s;
+    }
+    .dikembalikan-card:hover { box-shadow:0 4px 12px rgba(220,38,38,.1); }
+    .dikembalikan-noreg { font-family:'JetBrains Mono',monospace; font-size:12px; font-weight:700; color:#dc2626; margin-bottom:3px; }
+    .dikembalikan-usaha { font-size:13px; font-weight:600; color:var(--gray-800); margin-bottom:3px; }
+    .dikembalikan-catatan { font-size:11.5px; color:var(--gray-500); }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <div id="sidebar"></div>
+  <div class="main-area">
+    <div class="topbar">
+      <div class="topbar-left">
+        <h1 id="topbar-title">Revisi Berkas</h1>
+        <div class="breadcrumb" id="breadcrumb">Pemohon / Revisi Berkas</div>
+      </div>
+      <div class="topbar-right" id="topbar-user"></div>
+    </div>
+    <div class="page-content">
+      <div style="margin-bottom:14px">
+        <a href="daftar.html" class="btn btn-outline btn-sm">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px"><polyline points="15 18 9 12 15 6"/></svg>
+          Kembali ke Daftar
+        </a>
+      </div>
+      <div id="revisi-container">
+        <div style="text-align:center;padding:48px;color:var(--gray-400)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width:36px;height:36px;margin-bottom:10px"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <div>Memuat data...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Mining Overlay -->
+<div class="mining-overlay" id="mining-overlay">
+  <div class="mining-box">
+    <div class="mining-spinner"></div>
+    <div class="mining-title" id="mining-title">Memproses...</div>
+    <div class="mining-sub" id="mining-sub"></div>
+    <div class="mining-progress">
+      <div class="mining-bar" id="mining-bar"></div>
+    </div>
+    <div class="mining-hash" id="mining-hash" style="font-family:'JetBrains Mono',monospace;font-size:10px;color:rgba(255,255,255,.5);margin-top:8px"></div>
+  </div>
+</div>
+
+<script src="../js/auth.js"></script>
+<script src="../js/blockchain.js"></script>
+<script src="../js/pemohon-app.js"></script>
+<script>
+// File upload handler untuk revisi
+var _uploadedFilesRevisi = {};
+
+function handleRevisiUpload(input, jenis) {
+  const file = input.files[0];
+  if (!file) return;
+  if (file.size > 5 * 1024 * 1024) {
+    showToast('File terlalu besar! Maksimal 5MB.', 'danger');
+    input.value = ''; return;
+  }
+  _uploadedFilesRevisi[jenis] = file;
+  const key = jenis === 'foto_usaha' ? 'foto' : jenis;
+  const item = document.getElementById('rv-dok-' + key);
+  if (item) {
+    item.classList.add('has-file');
+    const nm = document.getElementById('rv-dok-' + key + '-name');
+    if (nm) nm.textContent = file.name.length > 22 ? file.name.substring(0,19)+'...' : file.name;
+  }
+  showToast('Dokumen berhasil dipilih!', 'success');
+}
+
+function hapusRevisiDok(jenis) {
+  delete _uploadedFilesRevisi[jenis];
+  const key = jenis === 'foto_usaha' ? 'foto' : jenis;
+  const item = document.getElementById('rv-dok-' + key);
+  if (item) item.classList.remove('has-file');
+  const fi = document.getElementById('rv-file-' + key);
+  if (fi) fi.value = '';
+}
+
+// Override tampilDaftarDikembalikan — UI baru
+const _origTampilDaftar = tampilDaftarDikembalikan;
+tampilDaftarDikembalikan = function(session) {
+  const dikembalikan = chain.filter(b =>
+    b.data.type === BLOCK_TYPE.PERMIT_APPLICATION &&
+    b.data.pemohonId === session.id
+  ).map(b => b.data.noReg)
+    .filter((nr, i, arr) => arr.indexOf(nr) === i)
+    .filter(nr => getStatusTerkini(chain, nr) === 'DIKEMBALIKAN');
+
+  const container = document.getElementById('revisi-container');
+  if (!dikembalikan.length) {
+    container.innerHTML = '<div style="text-align:center;padding:48px;background:#fff;border:1px solid var(--gray-200);border-radius:14px">'
+      + '<svg viewBox="0 0 24 24" fill="none" stroke="var(--success)" stroke-width="1.5" style="width:48px;height:48px;margin-bottom:12px"><polyline points="20 6 9 17 4 12"/></svg>'
+      + '<div style="font-family:\'Plus Jakarta Sans\',sans-serif;font-size:16px;font-weight:800;color:var(--navy);margin-bottom:6px">Tidak Ada Berkas yang Perlu Direvisi</div>'
+      + '<div style="font-size:13px;color:var(--gray-500)">Semua permohonan Anda sedang berjalan normal.</div>'
+      + '<a href="daftar.html" class="btn btn-outline" style="margin-top:16px;display:inline-flex">Lihat Daftar Permohonan</a>'
+      + '</div>';
+    return;
+  }
+  let html = '<div style="font-family:\'Plus Jakarta Sans\',sans-serif;font-size:13px;font-weight:700;color:var(--gray-500);margin-bottom:12px">'
+    + dikembalikan.length + ' permohonan perlu direvisi</div>';
+  dikembalikan.forEach(nr => {
+    const blok    = chain.find(b => b.data.noReg===nr && b.data.type===BLOCK_TYPE.PERMIT_APPLICATION);
+    const catatan = getCatatanVerifikator(chain, nr);
+    html += '<div class="dikembalikan-card">'
+      + '<div>'
+      + '<div class="dikembalikan-noreg">' + nr + '</div>'
+      + '<div class="dikembalikan-usaha">' + (blok?.data?.namaUsaha||'—') + '</div>'
+      + (catatan ? '<div class="dikembalikan-catatan">Catatan: ' + catatan + '</div>' : '')
+      + '</div>'
+      + '<a href="revisi.html?noreg=' + nr + '" class="btn btn-sm" style="background:#dc2626;color:#fff;border-color:#dc2626;white-space:nowrap;flex-shrink:0">'
+      + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:12px;height:12px"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>'
+      + ' Perbaiki</a>'
+      + '</div>';
+  });
+  container.innerHTML = html;
+};
+
+// Override loadRevisiByNoReg — UI baru
+const _origLoadRevisi = loadRevisiByNoReg;
+loadRevisiByNoReg = function(noReg, session) {
+  const blokAwal = chain.find(b => b.data.noReg===noReg && b.data.type===BLOCK_TYPE.PERMIT_APPLICATION);
+  if (!blokAwal) return;
+  const catatan = getCatatanVerifikator(chain, noReg);
+  const d = blokAwal.data;
+
+  const container = document.getElementById('revisi-container');
+  container.innerHTML =
+    // Alert catatan verifikator
+    '<div class="rev-alert">'
+    + '<div class="rev-alert-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>'
+    + '<div style="flex:1">'
+    + '<div class="rev-alert-title">Berkas Dikembalikan oleh Verifikator</div>'
+    + '<div class="rev-alert-noreg">' + noReg + '</div>'
+    + '<div class="rev-alert-catatan">' + (catatan||'Silakan perbaiki dan lengkapi berkas Anda.') + '</div>'
+    + '</div></div>'
+
+    // Card data diri
+    + '<div class="rev-card">'
+    + '<div class="rev-card-head"><div class="rev-card-icon" style="background:#eff6ff"><svg viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div><div><div class="rev-card-title">Data Diri</div><div class="rev-card-sub">Perbaiki jika ada yang salah</div></div></div>'
+    + '<div class="rev-card-body">'
+    + '<div class="info-box info" style="margin-bottom:14px"><span class="ib-icon">ℹ️</span><span>Data diri tidak dapat diubah di sini. Untuk mengubah, silakan ke <a href="profil.html" style="color:var(--blue);font-weight:600">Profil Saya</a> terlebih dahulu.</span></div>'
+    + '<div class="form-grid-2" style="margin-bottom:14px">'
+    + '<div class="field-group"><label class="field-label">Nama Pemohon</label><input class="field-input" value="' + (d.namaPemohon||'—') + '" disabled/></div>'
+    + '<div class="field-group"><label class="field-label">No. HP</label><input class="field-input" value="' + (d.noHp||'—') + '" disabled/></div>'
+    + '<div class="field-group"><label class="field-label">NIK</label><input class="field-input" value="' + (d.nik||'—') + '" disabled style="font-family:\'JetBrains Mono\',monospace"/></div>'
+    + '<div class="field-group"><label class="field-label">Email</label><input class="field-input" value="' + (d.email||'—') + '" disabled/></div>'
+    + '<div class="field-group"><label class="field-label">Kecamatan</label><input class="field-input" value="' + (d.kecamatan||'—') + '" disabled/></div>'
+    + '<div class="field-group"><label class="field-label">Kelurahan</label><input class="field-input" value="' + (d.kelurahan||'—') + '" disabled/></div>'
+    + '</div>'
+    + '<div class="field-group"><label class="field-label">Alamat Lengkap</label><textarea class="field-input" rows="2" disabled>' + (d.alamat||'—') + '</textarea></div>'
+    + '</div></div>'
+
+    // Card data usaha
+    + '<div class="rev-card">'
+    + '<div class="rev-card-head"><div class="rev-card-icon" style="background:#f0fdf4"><svg viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg></div><div><div class="rev-card-title">Data Usaha</div><div class="rev-card-sub">Perbaiki jika ada yang salah</div></div></div>'
+    + '<div class="rev-card-body">'
+    + '<div class="form-grid-2" style="margin-bottom:14px">'
+    + '<div class="field-group"><label class="field-label">Nama Usaha <span class="req">*</span></label><input class="field-input" id="rv-usaha" type="text" value="' + (d.namaUsaha||'') + '"/></div>'
+    + '<div class="field-group"><label class="field-label">Jenis Usaha</label><input class="field-input" id="rv-jenis-usaha" type="text" value="' + (d.jenisUsaha||'') + '"/></div>'
+    + '<div class="field-group"><label class="field-label">Bidang Usaha</label><input class="field-input" id="rv-bidang" type="text" value="' + (d.bidangUsaha||'') + '"/></div>'
+    + '<div class="field-group"><label class="field-label">Modal Usaha (Rp)</label><input class="field-input" id="rv-modal" type="number" value="' + (d.modal||'') + '"/></div>'
+    + '<div class="field-group"><label class="field-label">Jumlah Tenaga Kerja</label><input class="field-input" id="rv-tk" type="number" value="' + (d.jumlahTK||'0') + '"/></div>'
+    + '<div class="field-group"><label class="field-label">Alamat Usaha <span class="req">*</span></label><input class="field-input" id="rv-alamat-usaha" type="text" value="' + (d.alamatUsaha||'') + '"/></div>'
+    + '</div>'
+    + '</div></div>'
+
+    // Card dokumen
+    + '<div class="rev-card">'
+    + '<div class="rev-card-head"><div class="rev-card-icon" style="background:#fefce8"><svg viewBox="0 0 24 24" fill="none" stroke="#b8860b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div><div><div class="rev-card-title">Dokumen</div><div class="rev-card-sub">Dokumen sebelumnya tetap tersimpan. Upload ulang jika ada yang perlu diperbaiki (opsional)</div></div></div>'
+    + '<div class="rev-card-body">'
+    + renderDokumenLama(d.dokumen)
+    + '<div style="font-size:11px;font-weight:700;color:var(--gray-500);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px">Upload Ulang (Opsional)</div>'
+    + '<div class="dok-grid">'
+    + makeDokItem('ktp',   'KTP Pemohon',         '#eff6ff', '#2563eb')
+    + makeDokItem('npwp',  'NPWP',                '#f5f3ff', '#6d28d9')
+    + makeDokItem('domisili','Surat Domisili',     '#f0fdf4', '#16a34a')
+    + makeDokItem('foto',  'Foto Tempat Usaha',   '#fdf2f8', '#be185d')
+    + '</div>'
+    + '</div></div>'
+
+    // Card catatan
+    + '<div class="rev-card">'
+    + '<div class="rev-card-head"><div class="rev-card-icon" style="background:#f0fdfe"><svg viewBox="0 0 24 24" fill="none" stroke="#0e7490" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></div><div><div class="rev-card-title">Catatan Perbaikan</div><div class="rev-card-sub">Jelaskan apa yang Anda perbaiki</div></div></div>'
+    + '<div class="rev-card-body">'
+    + '<div class="field-group"><label class="field-label">Keterangan Perbaikan</label><textarea class="field-input" id="rv-catatan" rows="3" placeholder="Contoh: Sudah memperbaiki alamat usaha dan mengupload KTP yang baru..."></textarea></div>'
+    + '<div class="info-box warning" style="margin-top:14px;margin-bottom:0"><span class="ib-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span><span>Ini adalah kesempatan revisi <strong>terakhir</strong>. Jika masih ditolak, permohonan akan diteruskan ke Kepala Dinas.</span></div>'
+    + '</div></div>'
+
+    // Navigasi
+    + '<div class="rev-nav">'
+    + '<a href="daftar.html" class="btn btn-outline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px"><polyline points="15 18 9 12 15 6"/></svg> Batal</a>'
+    + '<button class="btn btn-primary" style="background:#dc2626;border-color:#dc2626;padding:10px 24px" onclick="submitRevisi(\'' + noReg + '\')">'
+    + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>'
+    + ' Kirim Revisi</button>'
+    + '</div>';
+};
+
+function renderDokumenLama(dokumen) {
+  if (!dokumen || dokumen.length === 0) return '';
+  var html = '<div style="margin-bottom:14px">';
+  html += '<div style="font-size:11px;font-weight:700;color:var(--gray-500);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px">Dokumen Sebelumnya</div>';
+  html += '<div style="display:flex;flex-wrap:wrap;gap:8px">';
+  dokumen.forEach(function(dok) {
+    var jenis = typeof dok === 'object' ? dok.jenis : dok;
+    var url   = typeof dok === 'object' ? dok.url   : null;
+    var label = jenis.charAt(0).toUpperCase() + jenis.slice(1);
+    if (url) {
+      html += '<a href="' + url + '" target="_blank" style="display:inline-flex;align-items:center;gap:5px;background:var(--success-bg);border:1px solid var(--success-bdr);color:var(--success);font-size:11.5px;font-weight:600;padding:5px 12px;border-radius:99px;text-decoration:none">✅ ' + label + '</a>';
+    } else {
+      html += '<span style="background:var(--success-bg);border:1px solid var(--success-bdr);color:var(--success);font-size:11.5px;font-weight:600;padding:5px 12px;border-radius:99px">✅ ' + label + '</span>';
+    }
+  });
+  html += '</div></div>';
+  return html;
+}
+
+function makeDokItem(key, nama, bg, color) {
+  return '<div class="dok-item" id="rv-dok-' + key + '">'
+    + '<div class="dok-item-head">'
+    + '<div style="width:28px;height:28px;border-radius:7px;background:' + bg + ';display:flex;align-items:center;justify-content:center;flex-shrink:0">'
+    + '<svg viewBox="0 0 24 24" fill="none" stroke="' + color + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>'
+    + '</div>'
+    + '<div><div class="dok-item-name">' + nama + '</div><div class="dok-item-req">JPG/PNG/PDF maks 5MB</div></div>'
+    + '</div>'
+    + '<input type="file" id="rv-file-' + key + '" style="display:none" accept="image/*,.pdf" onchange="handleRevisiUpload(this,\'' + (key==='foto'?'foto_usaha':key) + '\')">'
+    + '<button class="dok-upload-btn" onclick="document.getElementById(\'rv-file-' + key + '\').click()">'
+    + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:12px;height:12px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>'
+    + ' Pilih File</button>'
+    + '<div class="dok-uploaded"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px"><polyline points="20 6 9 17 4 12"/></svg><span id="rv-dok-' + key + '-name">Terupload</span>'
+    + '<button onclick="hapusRevisiDok(\'' + (key==='foto'?'foto_usaha':key) + '\')" style="margin-left:auto;background:none;border:none;color:var(--danger);cursor:pointer;font-size:10px">Hapus</button>'
+    + '</div></div>';
+}
+
+initRevisi();
+</script>
+</body>
+</html>

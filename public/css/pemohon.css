@@ -1,0 +1,108 @@
+/* ================================================
+   PEMOHON.CSS — Style Khusus Halaman Pemohon
+   Sistem Perizinan SIUP — DPMPTSP Kota Medan
+   Warna aksen: Biru Navy #2563eb
+   ================================================ */
+
+:root {
+  --c-pemohon:     #2563eb;
+  --c-pemohon-lt:  #1d4ed8;
+  --c-pemohon-bg:  #eff6ff;
+  --c-pemohon-bdr: #bfdbfe;
+}
+
+body { font-family:'Inter', sans-serif; }
+h1,h2,h3,h4,h5,
+.btn,.form-label,.stat-label,.stat-value,
+.card-header h3,.detail-section-title,
+.sb-logo-text h2,.greeting-title,
+.filter-tab,.badge,.dg-key {
+  font-family:'Plus Jakarta Sans', sans-serif;
+}
+
+/* ── Sidebar pemohon (biru navy) ── */
+#sidebar {
+  background:linear-gradient(180deg, #0f172a 0%, #1e3a5f 55%, #2563eb 100%);
+  border-right:1px solid rgba(37,99,235,.2);
+}
+.sb-item.active {
+  background:rgba(37,99,235,.25) !important;
+  color:#93c5fd !important;
+}
+.sb-item.active::before { background:#1d4ed8 !important; }
+.sb-item:hover { color:rgba(255,255,255,.92) !important; }
+.tb-avatar { background:var(--c-pemohon) !important; }
+
+/* Stat card accent */
+.stat-card::before { background:var(--c-pemohon); }
+.stat-card-link:hover { border-color:var(--c-pemohon) !important; }
+.stat-card-link:hover .stat-arrow { color:var(--c-pemohon) !important; }
+
+/* Filter tab active */
+.filter-tab.active { background:var(--c-pemohon) !important; border-color:var(--c-pemohon) !important; }
+.filter-tab:hover { border-color:var(--c-pemohon) !important; color:var(--c-pemohon) !important; background:var(--c-pemohon-bg) !important; }
+
+/* Detail tab active */
+.detail-tab.active { color:var(--c-pemohon) !important; border-bottom-color:var(--c-pemohon) !important; }
+.detail-tab:hover { color:var(--c-pemohon) !important; }
+
+/* td-mono warna role */
+.td-mono { color:var(--c-pemohon) !important; }
+
+/* ── Profil Header ── */
+.profil-header {
+  background:linear-gradient(135deg, #0f172a, #1e3a5f);
+}
+.profil-header::before {
+  content:''; position:absolute; inset:0;
+  background:radial-gradient(ellipse 50% 80% at 90% 50%, rgba(37,99,235,.25), transparent);
+  pointer-events:none;
+}
+.profil-avatar-lg { background:var(--c-pemohon); }
+.profil-role-badge {
+  background:rgba(37,99,235,.2); border:1px solid rgba(37,99,235,.3); color:#93c5fd;
+}
+
+/* ── Detail hero (biru navy) ── */
+.detail-hero {
+  background:linear-gradient(135deg, #0f172a 0%, #1e3a5f 60%, #2563eb 100%);
+}
+.detail-hero::before {
+  content:''; position:absolute; inset:0;
+  background:radial-gradient(ellipse 60% 80% at 80% 50%, rgba(37,99,235,.3), transparent);
+  pointer-events:none;
+}
+
+/* ── Stat mini cards ── */
+.stat-mini.blue.active  { border-color:var(--c-pemohon)!important; background:var(--c-pemohon-bg)!important; }
+.stat-mini:hover { border-color:var(--c-pemohon)!important; }
+
+/* ── Btn primary pemohon ── */
+.btn-primary {
+  background:var(--c-pemohon);
+  border-color:var(--c-pemohon);
+}
+.btn-primary:hover {
+  background:var(--c-pemohon-lt);
+  border-color:var(--c-pemohon-lt);
+}
+
+/* ── Mining Overlay ── */
+.mining-overlay { display:none; }
+.mining-overlay.show { display:flex; }
+
+/* ── Perm card (daftar permohonan pemohon) ── */
+.perm-card {
+  background:#fff; border:1px solid var(--gray-200);
+  border-radius:12px; margin-bottom:14px;
+  box-shadow:0 1px 3px rgba(0,0,0,.04);
+  transition:box-shadow .15s;
+}
+.perm-card:hover { box-shadow:0 4px 12px rgba(37,99,235,.1); border-color:var(--c-pemohon-bdr); }
+.perm-card-head {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:14px 18px 10px; border-bottom:1px solid var(--gray-100);
+}
+.perm-noreg { font-family:'JetBrains Mono',monospace; font-size:12px; font-weight:700; color:var(--c-pemohon); margin-bottom:2px; }
+.perm-jenis { font-size:11.5px; color:var(--gray-500); }
+.perm-card-body { padding:14px 18px; }

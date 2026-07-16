@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Masuk — Sistem Perizinan Berusaha Digital</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/variables.css"/>
+  <link rel="stylesheet" href="css/global.css"/>
+  <link rel="stylesheet" href="css/auth.css"/>
+  <style>
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    html, body { height:100%; font-family:'Plus Jakarta Sans',sans-serif; background:#0284c7; color:#e2e8f0; overflow:hidden; }
+
+    /* BG */
+    .bg {
+      position:fixed; inset:0; z-index:0;
+      background:
+        radial-gradient(ellipse 70% 70% at 25% 50%, rgba(255,255,255,.1) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 50% at 88% 15%, rgba(255,255,255,.08) 0%, transparent 55%),
+        radial-gradient(ellipse 40% 40% at 75% 88%, rgba(14,165,233,.15) 0%, transparent 55%),
+        linear-gradient(155deg,#0ea5e9 0%,#0284c7 40%,#0369a1 100%);
+    }
+    .bg-grid {
+      position:fixed; inset:0; z-index:0; pointer-events:none;
+      background-image: linear-gradient(rgba(255,255,255,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.06) 1px, transparent 1px);
+      background-size:64px 64px;
+    }
+
+    /* WRAPPER utama — 2 panel */
+    .page { position:relative; z-index:1; display:flex; height:100vh; }
+
+    /* ═══ PANEL KIRI ═══ */
+    .panel-left {
+      flex:1; min-width:0;
+      display:flex; flex-direction:column;
+      padding:28px 48px 28px 48px;
+      padding-top:28px;
+      overflow:hidden;
+    }
+
+    /* Row 1: Brand + back btn sejajar */
+    .pl-top {
+      display:flex; flex-direction:column; align-items:flex-start;
+      gap:16px; flex-shrink:0; margin-bottom:20px;
+    }
+    .pl-brand { display:flex; align-items:center; gap:10px; }
+    .pl-brand-icon {
+      width:34px; height:34px; border-radius:9px;
+      background:rgba(255,255,255,.2); border:1px solid rgba(255,255,255,.3);
+      display:flex; align-items:center; justify-content:center; flex-shrink:0;
+    }
+    .pl-brand-name { font-size:13px; font-weight:800; color:#fff; }
+    .pl-brand-sub  { font-size:8.5px; color:rgba(255,255,255,.65); margin-top:1px; }
+    .pl-back {
+      display:inline-flex; align-items:center; gap:6px;
+      background:rgba(255,255,255,.15); border:1px solid rgba(255,255,255,.3);
+      color:rgba(255,255,255,.85); padding:7px 16px; border-radius:9999px;
+      font-size:11px; font-weight:600; text-decoration:none;
+      transition:all .18s ease; white-space:nowrap; flex-shrink:0;
+    }
+    .pl-back:hover { background:rgba(255,255,255,.25); color:#fff; }
+
+    /* Row 2: Konten tengah — headline + ilustrasi + pills */
+    .pl-body {
+      flex:1; display:flex; flex-direction:column; justify-content:center;
+      gap:0; padding-bottom:16px;
+    }
+
+    /* Headline */
+    .pl-headline {
+      font-size:36px; font-weight:800; color:#fff;
+      line-height:1.1; letter-spacing:-.025em; margin-bottom:12px;
+    }
+    .pl-headline span {
+      background:linear-gradient(135deg,#fef3c7,#fbbf24);
+      -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+    }
+    .pl-desc {
+      font-size:12px; color:rgba(255,255,255,.82); line-height:1.75;
+      max-width:360px; margin-bottom:24px;
+    }
+
+    /* Ilustrasi + pills dalam 1 row */
+    .pl-mid {
+      display:flex; align-items:center; gap:20px; flex:1; min-height:0;
+      margin-top:-40px;
+    }
+    .pl-svg-wrap {
+      flex:1; min-width:0; min-height:0;
+      display:flex; align-items:center; justify-content:center;
+      position:relative;
+    }
+    .pl-svg-wrap svg { width:100%; max-height:340px; height:auto; }
+
+    /* Floating badges */
+    .ill-badge {
+      position:absolute;
+      background:rgba(255,255,255,.15); border:1px solid rgba(255,255,255,.25);
+      border-radius:7px; padding:6px 11px;
+      font-family:'JetBrains Mono',monospace;
+      backdrop-filter:blur(10px);
+      animation:flt 3s ease-in-out infinite;
+      pointer-events:none;
+    }
+    .ill-badge-lbl { font-size:6.5px; color:rgba(255,255,255,.65); text-transform:uppercase; letter-spacing:.08em; margin-bottom:2px; }
+    .ill-badge-val { color:#fbbf24; font-weight:700; font-size:9px; }
+    .ill-badge.p1 { top:8%; right:2%; animation-delay:0s; }
+    .ill-badge.p2 { bottom:8%; left:0%; animation-delay:1.8s; }
+    @keyframes flt { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-7px)} }
+
+    /* Pills vertikal di kanan SVG */
+    .pl-pills {
+      display:flex; flex-direction:column; gap:8px;
+      width:190px; flex-shrink:0;
+    }
+    .pl-pill {
+      display:flex; align-items:center; gap:9px;
+      background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.2);
+      border-radius:10px; padding:10px 12px;
+    }
+    .pl-pill-icon {
+      width:28px; height:28px; border-radius:8px; flex-shrink:0;
+      display:flex; align-items:center; justify-content:center;
+    }
+    .pl-pill-title { font-size:10px; font-weight:700; color:#fff; line-height:1.3; }
+    .pl-pill-desc  { font-size:8.5px; color:rgba(255,255,255,.65); margin-top:1px; }
+
+    /* ═══ PANEL KANAN ═══ */
+    .panel-right {
+      width:420px; flex-shrink:0;
+      display:flex; align-items:center; justify-content:flex-start;
+      padding:24px 48px 24px 28px;
+      border-left:1px solid rgba(255,255,255,.18);
+    }
+    .login-card {
+      width:100%;
+      background:rgba(255,255,255,.95);
+      border:1px solid rgba(255,255,255,.8);
+      border-radius:20px; padding:36px 30px;
+      backdrop-filter:blur(24px);
+      -webkit-backdrop-filter:blur(24px);
+      box-shadow:0 24px 60px rgba(0,0,0,.15), 0 0 0 1px rgba(255,255,255,.5);
+    }
+
+    .lc-title { font-size:22px; font-weight:800; color:#0c4a6e; letter-spacing:-.02em; margin-bottom:6px; }
+    .lc-sub   { font-size:12px; color:#64748b; line-height:1.65; margin-bottom:24px; }
+
+    .lc-label {
+      display:block; font-size:10px; font-weight:700;
+      color:#475569; letter-spacing:.07em; text-transform:uppercase; margin-bottom:6px;
+    }
+    .lc-input {
+      width:100%; background:#f8fafc; border:1.5px solid #e2e8f0;
+      border-radius:9px; padding:11px 13px; font-size:13px; color:#0f172a;
+      font-family:inherit; outline:none; box-sizing:border-box; margin-bottom:16px;
+      transition:border-color .2s, background .2s;
+    }
+    .lc-input:focus { border-color:#0284c7; background:#fff; box-shadow:0 0 0 3px rgba(2,132,199,.1); }
+    .lc-input::placeholder { color:#94a3b8; }
+
+    .lc-pass-wrap { position:relative; margin-bottom:4px; }
+    .lc-pass-wrap .lc-input { margin-bottom:0; padding-right:42px; }
+    .lc-eye {
+      position:absolute; right:12px; top:50%; transform:translateY(-50%);
+      background:none; border:none; color:#94a3b8; cursor:pointer;
+      display:flex; align-items:center; padding:3px; transition:color .2s;
+    }
+    .lc-eye:hover { color:#0284c7; }
+
+    .lc-btn {
+      width:100%; padding:12px; border-radius:9px; border:none;
+      background:linear-gradient(135deg,#0284c7,#0ea5e9); color:#fff;
+      font-size:13px; font-weight:700; font-family:inherit;
+      cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;
+      box-shadow:0 4px 18px rgba(2,132,199,.35); margin-top:20px; margin-bottom:22px;
+      transition:all .2s ease;
+    }
+    .lc-btn:hover { transform:translateY(-2px); box-shadow:0 8px 24px rgba(2,132,199,.5); }
+    .lc-btn:disabled { opacity:.5; cursor:not-allowed; transform:none; }
+
+    .lc-error {
+      background:rgba(220,38,38,.1); border:1px solid rgba(220,38,38,.3);
+      border-radius:7px; padding:9px 13px; margin-bottom:14px;
+      font-size:12px; color:#ff8090; display:none; line-height:1.5;
+    }
+    .lc-error.show { display:block; }
+
+    .lc-footer { text-align:center; font-size:11px; color:#64748b; line-height:1.7; }
+    .lc-footer a { color:#0284c7; text-decoration:none; }
+    .lc-footer a:hover { text-decoration:underline; }
+
+    @keyframes spin { to { transform:rotate(360deg); } }
+
+    @media(max-width:860px) {
+      .panel-left { display:none; }
+      .panel-right { width:100%; border-left:none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg"></div>
+  <div class="bg-grid"></div>
+
+  <div class="page">
+
+    <!-- ═══ KIRI ═══ -->
+    <div class="panel-left">
+
+      <!-- Brand + Kembali -->
+      <!-- Konten atas — urut: back, brand, headline, desc -->
+      <div class="pl-top">
+        <a href="home.html" class="pl-back">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          Kembali ke Beranda
+        </a>
+        <div class="pl-brand">
+          <div class="pl-brand-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          </div>
+          <div>
+            <div class="pl-brand-name">DPMPTSP</div>
+            <div class="pl-brand-sub">Dinas Penanaman Modal &amp; Pelayanan Terpadu Satu Pintu</div>
+          </div>
+        </div>
+        <h1 class="pl-headline">Perizinan Berusaha<br><span>Digital</span></h1>
+        <p class="pl-desc">Urus izin usaha dari mana saja. Setiap tahap perizinan dicatat permanen menggunakan blockchain SHA-256 yang transparan dan tidak dapat dimanipulasi.</p>
+      </div>
+
+      <!-- Konten tengah -->
+      <div class="pl-body">
+
+        <!-- SVG + Pills dalam 1 baris -->
+        <div class="pl-mid">
+
+          <!-- Pills vertikal DULU -->
+          <div class="pl-pills">
+            <div class="pl-pill">
+              <div class="pl-pill-icon" style="background:rgba(255,255,255,.18)">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="9" height="9" rx="1"/><rect x="13" y="2" width="9" height="9" rx="1"/><rect x="2" y="13" width="9" height="9" rx="1"/><rect x="13" y="13" width="9" height="9" rx="1"/></svg>
+              </div>
+              <div><div class="pl-pill-title">Proof-of-Work Mining</div><div class="pl-pill-desc">SHA-256 tiap blok</div></div>
+            </div>
+            <div class="pl-pill">
+              <div class="pl-pill-icon" style="background:rgba(255,255,255,.18)">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+              </div>
+              <div><div class="pl-pill-title">Immutable Blockchain</div><div class="pl-pill-desc">Data permanen</div></div>
+            </div>
+            <div class="pl-pill">
+              <div class="pl-pill-icon" style="background:rgba(255,255,255,.18)">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              </div>
+              <div><div class="pl-pill-title">Verifikasi Berjenjang</div><div class="pl-pill-desc">6 tahap resmi</div></div>
+            </div>
+          </div>
+
+          <!-- Ilustrasi SVG SETELAH pills -->
+          <div class="pl-svg-wrap" style="margin-top:-50px;">
+            <svg viewBox="0 0 340 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="170" cy="125" r="105" fill="rgba(255,255,255,.12)" stroke="rgba(255,255,255,.35)" stroke-width="1"/>
+              <circle cx="170" cy="125" r="76" fill="rgba(255,255,255,.08)" stroke="rgba(255,255,255,.25)" stroke-width="1"/>
+              <rect x="98" y="38" width="100" height="126" rx="9" fill="rgba(255,255,255,.18)" stroke="rgba(255,255,255,.55)" stroke-width="1.5"/>
+              <path d="M174 38 L198 62" stroke="rgba(255,255,255,.07)" stroke-width="1"/>
+              <path d="M174 38 L174 62 L198 62" fill="rgba(255,255,255,.03)" stroke="rgba(255,255,255,.07)" stroke-width="1"/>
+              <rect x="113" y="78" width="60" height="3.5" rx="1.8" fill="rgba(255,255,255,.85)"/>
+              <rect x="113" y="90" width="74" height="3.5" rx="1.8" fill="rgba(255,255,255,.11)"/>
+              <rect x="113" y="102" width="50" height="3.5" rx="1.8" fill="rgba(255,255,255,.11)"/>
+              <rect x="113" y="114" width="66" height="3.5" rx="1.8" fill="rgba(255,255,255,.11)"/>
+              <rect x="113" y="130" width="44" height="16" rx="4" fill="rgba(255,255,255,.3)" stroke="rgba(255,255,255,.7)" stroke-width="1"/>
+              <text x="135" y="142" text-anchor="middle" font-family="monospace" font-size="8" font-weight="700" fill="#fff" font-weight="800">SIUP</text>
+              <rect x="178" y="76" width="38" height="32" rx="7" fill="rgba(255,255,255,.25)" stroke="rgba(255,255,255,.7)" stroke-width="1.5"/>
+              <path d="M185 76 C185 68 208 68 208 76" stroke="rgba(255,255,255,.85)" stroke-width="2" fill="none" stroke-linecap="round"/>
+              <circle cx="197" cy="91" r="4.5" fill="#fff"/>
+              <rect x="195.5" y="94" width="3" height="7" rx="1.5" fill="#fff"/>
+              <circle cx="155" cy="225" r="17" fill="rgba(251,191,36,.25)" stroke="rgba(251,191,36,.7)" stroke-width="1.5" stroke-dasharray="3 2"/>
+              <text x="155" y="229" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-size="8.5" font-weight="800" fill="#fbbf24" font-weight="800">SAH</text>
+              <rect x="36" y="250" width="36" height="24" rx="5" fill="rgba(255,255,255,.18)" stroke="rgba(255,255,255,.4)" stroke-width="1"/>
+              <text x="54" y="260" text-anchor="middle" font-family="monospace" font-size="6.5" fill="#fbbf24" font-weight="700">#0</text>
+              <text x="54" y="268" text-anchor="middle" font-family="monospace" font-size="5.5" fill="rgba(255,255,255,.8)">GENESIS</text>
+              <line x1="73" y1="262" x2="82" y2="262" stroke="rgba(255,255,255,.6)" stroke-width="1.3"/>
+              <path d="M81 259.5 L85 262 L81 264.5" stroke="rgba(255,255,255,.6)" stroke-width="1.3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+              <rect x="85" y="250" width="36" height="24" rx="5" fill="rgba(255,255,255,.18)" stroke="rgba(255,255,255,.4)" stroke-width="1"/>
+              <text x="103" y="260" text-anchor="middle" font-family="monospace" font-size="6.5" fill="#fff" font-weight="700">#1</text>
+              <text x="103" y="268" text-anchor="middle" font-family="monospace" font-size="5.5" fill="rgba(255,255,255,.8)">PERMIT</text>
+              <line x1="122" y1="262" x2="131" y2="262" stroke="rgba(255,255,255,.6)" stroke-width="1.3"/>
+              <path d="M130 259.5 L134 262 L130 264.5" stroke="rgba(255,255,255,.6)" stroke-width="1.3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+              <rect x="134" y="250" width="36" height="24" rx="5" fill="rgba(255,255,255,.18)" stroke="rgba(255,255,255,.4)" stroke-width="1"/>
+              <text x="152" y="260" text-anchor="middle" font-family="monospace" font-size="6.5" fill="#fff" font-weight="700">#3</text>
+              <text x="152" y="268" text-anchor="middle" font-family="monospace" font-size="5.5" fill="rgba(255,255,255,.8)">VERIFY</text>
+              <circle cx="62" cy="48" r="2.2" fill="rgba(96,165,250,.45)"><animate attributeName="opacity" values=".45;1;.45" dur="2s" repeatCount="indefinite"/></circle>
+              <circle cx="278" cy="66" r="1.8" fill="rgba(184,134,11,.55)"><animate attributeName="opacity" values=".55;1;.55" dur="2.5s" repeatCount="indefinite" begin=".5s"/></circle>
+              <circle cx="272" cy="182" r="2" fill="rgba(52,211,153,.45)"><animate attributeName="opacity" values=".45;1;.45" dur="3s" repeatCount="indefinite" begin="1s"/></circle>
+              <circle cx="34" cy="140" r="1.6" fill="rgba(167,139,250,.5)"><animate attributeName="opacity" values=".5;1;.5" dur="2.2s" repeatCount="indefinite" begin=".8s"/></circle>
+            </svg>
+            <div class="ill-badge p1"><div class="ill-badge-lbl">SHA-256</div><div class="ill-badge-val">00a3f7bc...</div></div>
+            <div class="ill-badge p2"><div class="ill-badge-lbl">Chain Valid</div><div class="ill-badge-val">✓ 6 Blocks</div></div>
+          </div>
+
+        </div><!-- /pl-mid -->
+      </div><!-- /pl-body -->
+
+    </div><!-- /panel-left -->
+
+    <!-- ═══ KANAN ═══ -->
+    <div class="panel-right">
+      <div style="width:100%;">
+      <div class="login-card">
+        <div class="lc-title">Masuk ke Sistem</div>
+        <p class="lc-sub">Gunakan akun yang telah terdaftar untuk mengakses sistem perizinan DPMPTSP.</p>
+
+        <form id="login-form" autocomplete="on" onsubmit="doLogin();return false;">
+        <div class="lc-error" id="login-error"></div>
+
+        <label class="lc-label" for="inp-username">Username</label>
+        <input class="lc-input" id="inp-username" type="text" name="username" placeholder="Masukkan username Anda" autocomplete="username"/>
+
+        <label class="lc-label" for="inp-password">Password</label>
+        <div class="lc-pass-wrap">
+          <input class="lc-input" id="inp-password" type="password" name="password" placeholder="Masukkan password Anda" autocomplete="current-password" onkeydown="if(event.key==='Enter') doLogin()"/>
+          <button type="button" class="lc-eye" onclick="togglePass()">
+            <svg id="eye-login" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+
+        </form>
+        <button class="lc-btn" id="login-btn" onclick="doLogin()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          Masuk ke Sistem
+        </button>
+
+        </form>
+        <div class="lc-footer">
+          Belum punya akun? <a href="register.html">Daftar di sini</a><br/><br/>
+          &copy; 2026 DPMPTSP &middot; Sistem Perizinan Berusaha Digital
+        </div>
+      </div>
+      </div><!-- /wrapper -->
+    </div>
+
+  </div><!-- /page -->
+
+  <script src="js/auth.js"></script>
+  <script>
+    redirectIfLoggedIn();
+    function doLogin() {
+      const username = document.getElementById('inp-username').value.trim();
+      const password = document.getElementById('inp-password').value;
+      const errEl = document.getElementById('login-error');
+      const btn = document.getElementById('login-btn');
+      errEl.classList.remove('show');
+      if (!username || !password) { errEl.textContent='Username dan password wajib diisi.'; errEl.classList.add('show'); return; }
+      btn.disabled = true;
+      btn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="animation:spin .8s linear infinite"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg> Memeriksa...`;
+      setTimeout(async () => {
+        const result = await login(username, password);
+        btn.disabled = false;
+        btn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Masuk ke Sistem`;
+        if (!result.ok) { errEl.textContent=result.msg; errEl.classList.add('show'); document.getElementById('inp-password').value=''; return; }
+        const dest = ROLE_REDIRECT_ROOT[result.session.role];
+        if (dest) window.location.href = dest;
+        else { errEl.textContent='Role tidak dikenali.'; errEl.classList.add('show'); }
+      }, 400);
+    }
+    function togglePass() {
+      const input = document.getElementById('inp-password');
+      const eye = document.getElementById('eye-login');
+      if (input.type==='password') { input.type='text'; eye.innerHTML='<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>'; }
+      else { input.type='password'; eye.innerHTML='<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>'; }
+    }
+  </script>
+</body>
+</html>

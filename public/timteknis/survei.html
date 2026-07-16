@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Form Survei — Tim Teknis SIUP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/variables.css"/>
+  <link rel="stylesheet" href="../css/global.css"/>
+  <link rel="stylesheet" href="../css/timteknis.css"/>
+  <style>
+    /* Override style lama agar selaras dengan sistem baru */
+    .section-header { margin-bottom:20px; }
+    .section-header h2 {
+      font-family:var(--font-display); font-size:18px; font-weight:800;
+      color:var(--navy); letter-spacing:-.01em;
+    }
+    .section-divider {
+      width:28px; height:3px;
+      background:linear-gradient(90deg, var(--c-timteknis), #34d399);
+      border-radius:2px; margin:8px 0 10px;
+    }
+    .section-header p { font-size:12.5px; color:var(--gray-500); line-height:1.65; }
+
+    /* Survei section */
+    .survei-section {
+      background:#fff; border:2px solid var(--c-timteknis);
+      border-radius:14px; overflow:hidden; margin-bottom:16px;
+      box-shadow:0 1px 3px rgba(0,0,0,.04);
+    }
+    .survei-section-header {
+      background:rgba(4,120,87,.07); padding:14px 20px;
+      border-bottom:1px solid rgba(4,120,87,.15);
+      display:flex; align-items:center; gap:10px;
+    }
+    .survei-section-header svg { width:16px; height:16px; color:var(--c-timteknis); flex-shrink:0; }
+    .survei-section-header h4 {
+      font-family:var(--font-display); font-size:13px; font-weight:700;
+      color:var(--c-timteknis); margin:0;
+    }
+    .survei-section-body { padding:20px; }
+
+    /* Radio kesimpulan */
+    .radio-group { display:flex; gap:12px; flex-wrap:wrap; margin-top:8px; }
+    .radio-item {
+      flex:1; min-width:160px; border:2px solid var(--gray-200);
+      border-radius:10px; padding:14px 16px; cursor:pointer;
+      transition:all var(--tr); display:flex; align-items:flex-start; gap:10px;
+    }
+    .radio-item:hover { border-color:var(--gray-300); background:var(--gray-50); }
+    .radio-item.layak { border-color:var(--success) !important; background:var(--success-bg); }
+    .radio-item.tidak { border-color:var(--danger)  !important; background:var(--danger-bg); }
+    .radio-item input { accent-color:var(--c-timteknis); flex-shrink:0; margin-top:3px; }
+    .radio-label { font-size:13px; font-weight:700; margin-bottom:3px; }
+    .radio-sub   { font-size:11.5px; color:var(--gray-400); line-height:1.5; }
+
+    /* Upload foto */
+    #sv-foto-trigger {
+      border:2px dashed var(--gray-300); border-radius:10px;
+      padding:24px; text-align:center; cursor:pointer;
+      transition:all var(--tr); background:var(--gray-50);
+    }
+    #sv-foto-trigger:hover { border-color:var(--c-timteknis); background:#f0fdf4; }
+    #sv-foto-preview { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+    #sv-foto-preview img { width:80px; height:80px; object-fit:cover; border-radius:8px; border:1px solid var(--gray-200); }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <div id="sidebar"></div>
+  <div class="main-area">
+    <div class="topbar">
+      <div class="topbar-left">
+        <h1 id="topbar-title">Form Survei Lapangan</h1>
+        <div class="breadcrumb" id="breadcrumb">Tim Teknis / Daftar / Survei</div>
+      </div>
+      <div class="topbar-right" id="topbar-user"></div>
+    </div>
+    <div class="page-content">
+      <div class="section-header">
+        <h2>Survei Lapangan</h2>
+        <div class="section-divider"></div>
+        <p>Isi hasil kunjungan lapangan dengan lengkap dan jujur. Data survei akan dicatat permanen di blockchain.</p>
+      </div>
+      <!-- Konten diisi oleh initSurvei() dari timteknis-app.js -->
+      <div id="detail-container" style="display:none"></div>
+      <div id="panel-info" style="display:none"></div>
+      <div id="panel-chain" style="display:none"></div>
+      <div id="chain-container" style="display:none"></div>
+      <div id="survei-container">
+        <div style="text-align:center;padding:60px;color:var(--gray-400)">
+          <div style="display:flex;flex-direction:column;align-items:center;gap:12px">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width:40px;height:40px;color:var(--gray-300)"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            <div>Memuat data permohonan...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Mining Overlay -->
+<div class="mining-overlay" id="mining-overlay">
+  <div class="mining-box">
+    <div class="mining-spinner">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+    </div>
+    <div class="mining-title">Mining Blok Hasil Survei...</div>
+    <div class="mining-sub">Hasil survei lapangan diproses ke blockchain dengan SHA-256 + PoW</div>
+    <div class="mining-bar-wrap"><div class="mining-bar" id="mining-bar"></div></div>
+    <div class="mining-nonce" id="mining-nonce">Nonce: 0</div>
+    <div class="mining-hash"  id="mining-hash">Menghitung...</div>
+  </div>
+</div>
+
+<script src="../js/auth.js"></script>
+<script src="../js/blockchain.js"></script>
+<script src="../js/timteknis-app.js"></script>
+<script>
+// survei.html redirect ke detail.html karena form survei sudah ada di sana
+const _params = new URLSearchParams(window.location.search);
+const _noreg = _params.get('noreg');
+if (_noreg) {
+  window.location.replace('detail.html?noreg=' + encodeURIComponent(_noreg));
+} else {
+  window.location.replace('daftar.html');
+}
+</script>
+</body>
+</html>

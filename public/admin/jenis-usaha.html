@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Kelola Jenis Usaha — Admin SIUP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/variables.css"/>
+  <link rel="stylesheet" href="../css/global.css"/>
+  <style>
+    :root { --c-admin:#374151; }
+    #sidebar, .sidebar { background:#1e293b !important; }
+    .sb-logo-text h2 { color:#fff !important; }
+    .sb-logo-text p  { color:rgba(255,255,255,.5) !important; }
+    .sb-item { color:rgba(255,255,255,.65) !important; }
+    .sb-item:hover { color:#fff !important; }
+    .sb-item.active { color:#fff !important; }
+    .sb-icon { color:inherit !important; }
+    .sb-logout { color:rgba(255,255,255,.5) !important; }
+
+    /* Card */
+    .page-content .card { border-radius:14px; overflow:hidden; box-shadow:0 1px 4px rgba(0,0,0,.05); border:1px solid #e2e8f0; }
+    .card-head { padding:13px 18px; border-bottom:1.5px solid #f1f5f9; display:flex; align-items:center; justify-content:space-between; background:#fafbfc; flex-wrap:wrap; gap:8px; }
+    .card-title { font-family:'Plus Jakarta Sans',sans-serif; font-size:13px; font-weight:700; color:#0f2d4a; display:flex; align-items:center; gap:7px; }
+
+    /* Info banner */
+    .info-banner { background:#eff6ff; border:1.5px solid #bfdbfe; border-radius:10px; padding:12px 16px; margin-bottom:16px; font-size:12.5px; color:#1e40af; display:flex; gap:10px; align-items:flex-start; }
+
+    /* Table */
+    .tbl-wrap { overflow-x:auto; }
+    .page-content table { width:100%; border-collapse:collapse; }
+    .page-content table th { text-align:left; font-size:10px; font-weight:700; letter-spacing:.5px; text-transform:uppercase; padding:10px 16px; border-bottom:2px solid #f1f5f9; color:#64748b; background:#fafbfc; white-space:nowrap; }
+    .page-content table td { padding:12px 16px; border-bottom:1px solid #f8fafc; font-size:12.5px; color:#475569; vertical-align:middle; }
+    .page-content table tr:last-child td { border-bottom:none; }
+    .page-content table tbody tr:hover td { background:#f8faff; }
+
+    /* Badge */
+    .badge { display:inline-flex; align-items:center; gap:4px; padding:3px 9px; border-radius:99px; font-size:10.5px; font-weight:700; font-family:'Plus Jakarta Sans',sans-serif; white-space:nowrap; }
+    .b-green { background:#f0fdf4; color:#16a34a; border:1.5px solid #bbf7d0; }
+    .b-red   { background:#fef2f2; color:#dc2626; border:1.5px solid #fecaca; }
+
+    /* Btn */
+    .btn { display:inline-flex !important; align-items:center !important; justify-content:center !important; gap:5px !important; border-radius:8px !important; font-family:'Plus Jakarta Sans',sans-serif !important; font-weight:700 !important; cursor:pointer !important; transition:all .15s !important; white-space:nowrap !important; line-height:1 !important; }
+    .btn-admin  { background:#374151 !important; color:#fff !important; border:none !important; padding:8px 14px !important; font-size:12.5px !important; }
+    .btn-admin:hover { background:#1f2937 !important; }
+    .btn-outline { background:#fff !important; border:1.5px solid #e2e8f0 !important; color:#475569 !important; }
+    .btn-primary { background:#374151 !important; color:#fff !important; border:none !important; }
+    .btn-sm { padding:5px 11px !important; font-size:11px !important; border-radius:7px !important; }
+
+    /* Toggle switch */
+    .sw-toggle { width:38px; height:22px; background:#e2e8f0; border-radius:11px; position:relative; cursor:pointer; border:none; transition:background .2s; flex-shrink:0; display:inline-flex; align-items:center; padding:0; }
+    .sw-toggle::after { content:''; position:absolute; width:16px; height:16px; background:#fff; border-radius:50%; left:3px; transition:left .2s; box-shadow:0 1px 3px rgba(0,0,0,.25); }
+    .sw-toggle.on { background:#16a34a; }
+    .sw-toggle.on::after { left:19px; }
+
+    /* Action set */
+    .action-set { display:flex; gap:8px; align-items:center; }
+
+    /* Modal */
+    .modal-overlay { position:fixed; inset:0; background:rgba(10,22,40,.6); z-index:1000; display:flex; align-items:center; justify-content:center; padding:20px; opacity:0; pointer-events:none; transition:opacity .2s; backdrop-filter:blur(4px); }
+    .modal-overlay.show { opacity:1; pointer-events:all; }
+    .modal-box { background:#fff; border-radius:16px; padding:28px; max-width:380px; width:100%; box-shadow:0 20px 60px rgba(0,0,0,.18); transform:translateY(12px); transition:transform .2s; max-height:90vh; overflow-y:auto; }
+    .modal-overlay.show .modal-box { transform:translateY(0); }
+    .modal-title { font-family:'Plus Jakarta Sans',sans-serif; font-size:16px; font-weight:800; color:#0f2d4a; margin-bottom:16px; }
+    .form-group { display:flex; flex-direction:column; gap:5px; margin-bottom:14px; }
+    .form-group label { font-size:11.5px; font-weight:700; color:#334155; font-family:'Plus Jakarta Sans',sans-serif; }
+    .form-group input { padding:9px 12px; border:1.5px solid #e2e8f0; border-radius:9px; font-size:13px; font-family:inherit; outline:none; width:100%; }
+    .form-group input:focus { border-color:#374151; box-shadow:0 0 0 3px rgba(55,65,81,.1); }
+    .modal-footer { display:flex; gap:10px; margin-top:18px; justify-content:flex-end; padding-top:14px; border-top:1px solid #f1f5f9; }
+  </style>
+</head>
+<body class="admin-page">
+<div class="app-shell">
+  <div id="sidebar"></div>
+  <div class="main-area">
+    <div class="topbar">
+      <div class="topbar-left">
+        <h1 id="topbar-title">Kelola Jenis Usaha</h1>
+        <div class="breadcrumb">Admin / Kelola Jenis Usaha</div>
+      </div>
+      <div class="topbar-right" id="topbar-user"></div>
+    </div>
+    <div class="page-content">
+      <div class="info-banner">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:1px"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+        <span>Daftar ini menjadi pilihan dropdown "Jenis Usaha" pada formulir pengajuan SIUP oleh pemohon. Jenis usaha yang dinonaktifkan tidak akan muncul di formulir, namun data permohonan yang sudah ada tidak terpengaruh.</span>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+            Daftar Jenis Usaha
+          </div>
+          <button class="btn btn-admin" onclick="bukaModalTambah()">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Tambah Jenis Usaha
+          </button>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Nama Jenis Usaha</th>
+                <th>Status</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tbl-jenis-usaha">
+              <tr><td colspan="4" style="text-align:center;padding:28px;color:#94a3b8">Memuat...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Tambah/Edit -->
+<div class="modal-overlay" id="modal-ju">
+  <div class="modal-box">
+    <div class="modal-title" id="modal-ju-title">Tambah Jenis Usaha</div>
+    <input type="hidden" id="ju-id"/>
+    <div class="form-group">
+      <label>Nama Jenis Usaha *</label>
+      <input type="text" id="ju-nama" placeholder="Contoh: Perdagangan"/>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="tutupModal('modal-ju')">Batal</button>
+      <button class="btn btn-admin" onclick="simpanJenisUsaha()" id="btn-simpan-ju">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<script src="../js/auth.js"></script>
+<script src="../js/admin-app.js"></script>
+<script>
+let semuaJenisUsaha = [];
+let session;
+
+async function initJenisUsaha() {
+  session = requireAuth('admin');
+  if (!session) return;
+  initAdminSidebar('jenis-usaha');
+  renderTopbarUser(session);
+  await muatJenisUsaha();
+}
+
+async function muatJenisUsaha() {
+  const res = await adminFetch('/admin/jenis-usaha');
+  if (!res.ok) { showToast('Gagal memuat data.', 'danger'); return; }
+  semuaJenisUsaha = res.data || [];
+  renderTabelJU(semuaJenisUsaha);
+}
+
+function renderTabelJU(data) {
+  const tbody = document.getElementById('tbl-jenis-usaha');
+  if (!data.length) {
+    tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;padding:28px;color:var(--gray-400)">Belum ada jenis usaha.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = data.map((j, i) => `
+    <tr>
+      <td style="color:#94a3b8;font-size:12px">${i+1}</td>
+      <td style="font-weight:600;color:#0f2d4a${j.is_active ? '' : ';opacity:.5'}">${j.nama}</td>
+      <td>${j.is_active
+        ? '<span class="badge b-green">● Aktif</span>'
+        : '<span class="badge b-red">● Nonaktif</span>'
+      }</td>
+      <td>
+        <div class="action-set">
+          <button class="btn btn-outline btn-sm" onclick="bukaModalEdit(${j.id})" style="padding:5px 11px;font-size:11px;border-radius:7px;border:1.5px solid #e2e8f0;color:#475569;background:#fff;font-family:'Plus Jakarta Sans',sans-serif;font-weight:700">✏️ Edit</button>
+          <button class="sw-toggle ${j.is_active ? 'on' : ''}" title="${j.is_active ? 'Nonaktifkan' : 'Aktifkan'}" onclick="toggleJU(${j.id})"></button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function bukaModalTambah() {
+  document.getElementById('modal-ju-title').textContent = 'Tambah Jenis Usaha';
+  document.getElementById('ju-id').value = '';
+  document.getElementById('ju-nama').value = '';
+  bukaModal('modal-ju');
+}
+
+function bukaModalEdit(id) {
+  const j = semuaJenisUsaha.find(x => x.id === id);
+  if (!j) return;
+  document.getElementById('modal-ju-title').textContent = 'Edit Jenis Usaha';
+  document.getElementById('ju-id').value = j.id;
+  document.getElementById('ju-nama').value = j.nama;
+  bukaModal('modal-ju');
+}
+
+async function simpanJenisUsaha() {
+  const id = document.getElementById('ju-id').value;
+  const nama = document.getElementById('ju-nama').value.trim();
+
+  if (!nama) { showToast('Nama jenis usaha tidak boleh kosong.', 'danger'); return; }
+
+  const btn = document.getElementById('btn-simpan-ju');
+  btn.disabled = true; btn.textContent = 'Menyimpan...';
+
+  try {
+    const url = id ? '/admin/jenis-usaha/' + id : '/admin/jenis-usaha';
+    const method = id ? 'PUT' : 'POST';
+    const res = await adminFetch(url, {
+      method,
+      body: JSON.stringify({ nama, adminId: session?.id })
+    });
+    if (!res.ok) { showToast(res.message || 'Gagal menyimpan. Nama mungkin sudah ada.', 'danger'); return; }
+    showToast(id ? 'Jenis usaha berhasil diperbarui.' : 'Jenis usaha baru berhasil ditambahkan.', 'success');
+    tutupModal('modal-ju');
+    await muatJenisUsaha();
+  } catch (e) {
+    showToast('Terjadi kesalahan. Silakan coba lagi.', 'danger');
+  } finally {
+    btn.disabled = false; btn.textContent = 'Simpan';
+  }
+}
+
+async function toggleJU(id) {
+  const res = await adminFetch('/admin/jenis-usaha/' + id + '/toggle', {
+    method: 'POST',
+    body: JSON.stringify({ adminId: session?.id })
+  });
+  if (!res.ok) { showToast('Gagal memperbarui status.', 'danger'); return; }
+  showToast('Status jenis usaha berhasil diperbarui.', 'success');
+  await muatJenisUsaha();
+}
+
+initJenisUsaha();
+</script>
+</body>
+</html>

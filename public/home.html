@@ -1,0 +1,1239 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Sistem Perizinan SIUP Digital — Beranda</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/variables.css"/>
+  <style>
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body {
+      font-family:'Plus Jakarta Sans', sans-serif;
+      background:#0284c7;
+      color:#e2e8f0;
+      overflow-x:hidden;
+      -webkit-font-smoothing:antialiased;
+    }
+    body::before {
+      content:''; position:fixed; inset:0; pointer-events:none; z-index:0;
+      background:
+        radial-gradient(ellipse 80% 50% at 8% 15%, rgba(255,255,255,.08) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 40% at 92% 8%, rgba(255,255,255,.12) 0%, transparent 55%),
+        radial-gradient(ellipse 70% 60% at 85% 85%, rgba(14,165,233,.15) 0%, transparent 55%),
+        radial-gradient(ellipse 50% 40% at 15% 85%, rgba(251,191,36,.07) 0%, transparent 50%),
+        radial-gradient(ellipse 40% 30% at 50% 50%, rgba(255,255,255,.04) 0%, transparent 50%);
+    }
+    body > * { position:relative; z-index:1; }
+    a { text-decoration:none; color:inherit; }
+    button { cursor:pointer; font-family:inherit; border:none; outline:none; }
+
+    /* ══ NAVBAR ══ */
+    .navbar {
+      position:fixed; top:0; left:0; right:0; z-index:999;
+      height:60px;
+      display:flex; align-items:center; justify-content:space-between;
+      padding:0 56px;
+      background:rgba(2,132,199,0.35);
+      border-bottom:1px solid rgba(255,255,255,.18);
+      backdrop-filter:blur(20px);
+      -webkit-backdrop-filter:blur(20px);
+    }
+    .nav-brand { display:flex; align-items:center; gap:10px; }
+    .nav-brand-icon {
+      width:34px; height:34px; border-radius:8px;
+      background:rgba(255,255,255,.2); border:1px solid rgba(255,255,255,.3);
+      display:flex; align-items:center; justify-content:center;
+      flex-shrink:0;
+    }
+    .nav-brand-icon svg { display:block; }
+    .nav-brand-text h2 {
+      font-size:13.5px; font-weight:800;
+      color:#fff; line-height:1.2; letter-spacing:.01em;
+    }
+    .nav-brand-text p { font-size:9.5px; color:rgba(255,255,255,.65); margin-top:1px; }
+    .nav-links { display:flex; align-items:center; gap:4px; }
+    .nav-link {
+      padding:7px 14px; border-radius:6px;
+      font-size:12px; font-weight:600;
+      color:rgba(255,255,255,.8);
+      transition:all .15s ease;
+    }
+    .nav-link:hover { color:#fff; background:rgba(255,255,255,.15); }
+    .nav-btn {
+      padding:8px 18px; border-radius:6px;
+      font-size:12px; font-weight:700;
+      background:rgba(255,255,255,.2);
+      border:1.5px solid rgba(255,255,255,.35);
+      color:#fff;
+      display:inline-flex; align-items:center; gap:6px;
+      transition:all .15s ease;
+      margin-left:8px;
+    }
+    .nav-btn:hover { background:rgba(255,255,255,.3); transform:translateY(-1px); }
+
+    /* ══ HERO ══ */
+    .hero {
+      min-height:100vh;
+      background:linear-gradient(155deg, #0ea5e9 0%, #0284c7 40%, #0369a1 100%);
+      display:flex; flex-direction:column;
+      position:relative; overflow:hidden;
+      padding-top:60px;
+    }
+    .hero-noise {
+      position:absolute; inset:0; pointer-events:none; opacity:.015;
+      background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+    }
+    .hero-grid {
+      position:absolute; inset:0; pointer-events:none;
+      background-image:
+        linear-gradient(rgba(255,255,255,.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.06) 1px, transparent 1px);
+      background-size:72px 72px;
+    }
+    .hero-glow-blue {
+      position:absolute; pointer-events:none;
+      width:700px; height:700px; border-radius:50%;
+      background:radial-gradient(circle, rgba(255,255,255,.12) 0%, transparent 65%);
+      top:-200px; right:-150px;
+    }
+    .hero-glow-gold {
+      position:absolute; pointer-events:none;
+      width:500px; height:500px; border-radius:50%;
+      background:radial-gradient(circle, rgba(251,191,36,.08) 0%, transparent 65%);
+      bottom:0; left:-100px;
+    }
+    .hero-content {
+      flex:1; display:flex; align-items:center;
+      padding:80px 56px;
+      position:relative; z-index:1;
+      max-width:1280px; margin:0 auto; width:100%;
+      gap:80px;
+    }
+    .hero-left { flex:1; }
+    .hero-pill {
+      display:inline-flex; align-items:center; gap:8px;
+      background:rgba(255,255,255,.15); border:1px solid rgba(255,255,255,.3);
+      color:rgba(255,255,255,.95); padding:5px 14px 5px 8px; border-radius:9999px;
+      font-size:10.5px; font-weight:700; letter-spacing:.1em; text-transform:uppercase;
+      margin-bottom:28px;
+    }
+    .hero-pill-dot {
+      width:20px; height:20px; border-radius:50%;
+      background:rgba(255,255,255,.2); border:1px solid rgba(255,255,255,.3);
+      display:flex; align-items:center; justify-content:center;
+    }
+    .hero-pill-dot svg { animation:spin 4s linear infinite; }
+    @keyframes spin { to { transform:rotate(360deg); } }
+    .hero-title {
+      font-size:52px; font-weight:800;
+      color:#fff; line-height:1.08; letter-spacing:-.025em;
+      margin-bottom:22px;
+    }
+    .hero-title-grad {
+      background:linear-gradient(135deg, #fef3c7, #fbbf24);
+      -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+      background-clip:text;
+    }
+    .hero-desc {
+      font-size:14.5px; color:rgba(255,255,255,.82);
+      line-height:1.8; margin-bottom:40px; max-width:500px;
+      text-align:justify;
+    }
+    .hero-btns { display:flex; gap:12px; flex-wrap:wrap; }
+    .btn-primary {
+      padding:13px 28px; border-radius:8px;
+      font-size:13px; font-weight:700;
+      background:rgba(255,255,255,.95);
+      color:#0284c7;
+      display:inline-flex; align-items:center; gap:8px;
+      transition:all .18s ease;
+      box-shadow:0 4px 16px rgba(0,0,0,.15);
+    }
+    .btn-primary:hover { transform:translateY(-2px); box-shadow:0 8px 24px rgba(0,0,0,.2); background:#fff; }
+    .btn-outline {
+      padding:13px 28px; border-radius:8px;
+      font-size:13px; font-weight:700;
+      background:rgba(255,255,255,.1); color:#fff;
+      border:1.5px solid rgba(255,255,255,.3);
+      display:inline-flex; align-items:center; gap:8px;
+      transition:all .18s ease;
+    }
+    .btn-outline:hover { border-color:rgba(255,255,255,.5); background:rgba(255,255,255,.18); }
+
+    /* Hero Right — Blockchain Cube Illustration */
+    .hero-right {
+      flex-shrink:0; width:420px;
+      display:flex; align-items:center; justify-content:center;
+    }
+    .cube-scene {
+      width:320px; height:320px;
+      position:relative;
+      perspective:800px;
+    }
+    .cube-wrap {
+      width:180px; height:180px;
+      position:absolute; top:50%; left:50%;
+      transform:translate(-50%,-50%);
+      transform-style:preserve-3d;
+      animation:rotateCube 12s linear infinite;
+    }
+    @keyframes rotateCube {
+      0%   { transform:translate(-50%,-50%) rotateX(20deg) rotateY(0deg); }
+      100% { transform:translate(-50%,-50%) rotateX(20deg) rotateY(360deg); }
+    }
+    .cube-face {
+      position:absolute; width:180px; height:180px;
+      border:1px solid rgba(255,255,255,.25);
+      display:flex; align-items:center; justify-content:center;
+      font-family:'JetBrains Mono',monospace;
+      font-size:9px; color:rgba(37,99,235,.7);
+      backface-visibility:visible;
+    }
+    .face-front  { transform:translateZ(90px);  background:rgba(255,255,255,.08); }
+    .face-back   { transform:rotateY(180deg) translateZ(90px); background:rgba(255,255,255,.06); }
+    .face-left   { transform:rotateY(-90deg) translateZ(90px); background:rgba(255,255,255,.05); }
+    .face-right  { transform:rotateY(90deg) translateZ(90px);  background:rgba(255,255,255,.05); }
+    .face-top    { transform:rotateX(90deg) translateZ(90px);  background:rgba(251,191,36,.08); }
+    .face-bottom { transform:rotateX(-90deg) translateZ(90px); background:rgba(251,191,36,.05); }
+    .face-content {
+      display:flex; flex-direction:column; align-items:center; gap:6px;
+      padding:16px;
+    }
+    .face-hash { font-size:7.5px; color:rgba(255,255,255,.8); letter-spacing:.02em; }
+    .face-type { font-size:9px; font-weight:700; color:#fbbf24; }
+
+    /* Floating particles around cube */
+    .cube-particle {
+      position:absolute; border-radius:50%;
+      animation:floatParticle linear infinite;
+    }
+    @keyframes floatParticle {
+      0%   { transform:translate(0,0) scale(1); opacity:.6; }
+      50%  { transform:translate(var(--tx), var(--ty)) scale(1.2); opacity:1; }
+      100% { transform:translate(0,0) scale(1); opacity:.6; }
+    }
+    .cube-ring {
+      position:absolute; top:50%; left:50%;
+      border-radius:50%; border:1px solid rgba(255,255,255,.15);
+      animation:ringPulse 3s ease-in-out infinite;
+    }
+    @keyframes ringPulse {
+      0%,100% { transform:translate(-50%,-50%) scale(1); opacity:.4; }
+      50%      { transform:translate(-50%,-50%) scale(1.05); opacity:.7; }
+    }
+
+    /* Floating cards around cube */
+    .float-card {
+      position:absolute;
+      background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.2);
+      border-radius:10px; padding:10px 14px;
+      font-family:'JetBrains Mono',monospace; font-size:8.5px;
+      color:rgba(255,255,255,.85); backdrop-filter:blur(8px);
+      animation:floatCard 4s ease-in-out infinite;
+    }
+    @keyframes floatCard {
+      0%,100% { transform:translateY(0); }
+      50%      { transform:translateY(-8px); }
+    }
+    .float-card-label { font-size:7px; color:rgba(255,255,255,.6); margin-bottom:3px; text-transform:uppercase; letter-spacing:.08em; }
+    .float-card-val { font-size:9px; color:#fbbf24; font-weight:700; }
+
+    /* Hero Bottom */
+    .hero-bottom {
+      border-top:1px solid rgba(255,255,255,.18);
+      padding:18px 56px;
+      background:rgba(255,255,255,.05);
+      display:flex; align-items:center; gap:36px;
+      position:relative; z-index:1;
+    }
+    .hero-bottom-item {
+      display:flex; align-items:center; gap:8px;
+      font-size:11.5px; color:rgba(255,255,255,.7);
+    }
+    .hero-bottom-dot {
+      width:6px; height:6px; border-radius:50%;
+      background:linear-gradient(135deg, #34d399, #10b981);
+      flex-shrink:0;
+    }
+
+    /* ══ STATISTIK ══ */
+    .statistik-wrap {
+      background:rgba(255,255,255,.1);
+      border-top:1px solid rgba(255,255,255,.18);
+      border-bottom:1px solid rgba(255,255,255,.18);
+      padding:56px 0;
+    }
+    .statistik-inner { max-width:1280px; margin:0 auto; padding:0 56px; }
+    .statistik-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:0; }
+    .stat-item {
+      padding:32px 40px; text-align:center;
+      border-right:1px solid rgba(255,255,255,.18);
+      position:relative;
+    }
+    .stat-item:last-child { border-right:none; }
+    .stat-icon-wrap {
+      width:48px; height:48px; border-radius:12px;
+      margin:0 auto 16px;
+      display:flex; align-items:center; justify-content:center;
+    }
+    .stat-num {
+      font-size:52px; font-weight:800;
+      color:#fff; line-height:1; margin-bottom:8px;
+      letter-spacing:-.03em;
+    }
+    .stat-num span { color:#fbbf24; }
+    .stat-lbl { font-size:12.5px; color:rgba(255,255,255,.75); font-weight:500; letter-spacing:.04em; text-transform:uppercase; }
+
+    /* ══ LAYANAN ══ */
+    .layanan-wrap { background:#f0f9ff; padding:100px 0; }
+    .section { max-width:1280px; margin:0 auto; padding:0 56px; }
+    .section-pill {
+      display:inline-flex; align-items:center; gap:6px;
+      font-size:10px; font-weight:700; letter-spacing:.12em; text-transform:uppercase;
+      color:#0284c7; background:#e0f2fe;
+      border:1px solid #7dd3fc; padding:4px 12px; border-radius:9999px;
+      margin-bottom:18px;
+    }
+    .section-title {
+      font-size:36px; font-weight:800;
+      color:#0c4a6e; letter-spacing:-.02em; line-height:1.15;
+      margin-bottom:14px;
+    }
+    .section-title span {
+      background:linear-gradient(135deg, #0284c7, #0ea5e9);
+      -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+      background-clip:text;
+    }
+    .section-desc { font-size:14px; color:#64748b; line-height:1.75; max-width:540px; margin-bottom:52px; }
+
+    .layanan-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:16px; margin-top:0; }
+    .layanan-card {
+      background:#fff; border:1px solid #e0f2fe;
+      border-radius:16px; padding:28px 20px;
+      text-align:center; transition:all .25s ease;
+      position:relative; overflow:hidden;
+    }
+    .layanan-card.active {
+      border-color:#7dd3fc; cursor:pointer;
+      background:#fff; border-top:3px solid #0284c7;
+    }
+    .layanan-card.active::before { display:none; }
+    .layanan-card.active:hover { transform:translateY(-6px); box-shadow:0 20px 40px rgba(2,132,199,.12); border-top-color:#0ea5e9; }
+    .layanan-card.soon { opacity:.5; cursor:default; }
+    .layanan-icon-wrap {
+      width:56px; height:56px; border-radius:14px;
+      display:flex; align-items:center; justify-content:center;
+      margin:0 auto 16px; background:rgba(37,99,235,.1);
+    }
+    .layanan-card.soon .layanan-icon-wrap { background:rgba(255,255,255,.05); }
+    .layanan-badge {
+      display:inline-block; background:rgba(37,99,235,.9); color:#fff;
+      font-size:9px; font-weight:700; padding:3px 10px;
+      border-radius:99px; margin-bottom:10px; letter-spacing:.06em; text-transform:uppercase;
+    }
+    .soon-badge { background:rgba(100,116,139,.6) !important; }
+    .layanan-title { font-size:20px; font-weight:800; color:#0c4a6e; margin-bottom:8px; }
+    .layanan-desc { font-size:12px; color:#64748b; line-height:1.65; margin-bottom:16px; }
+    .layanan-btn {
+      display:inline-block; font-size:12px; font-weight:700; color:#60a5fa;
+      background:rgba(37,99,235,.12); padding:7px 16px; border-radius:99px;
+      transition:all .2s; border:1px solid rgba(37,99,235,.2);
+    }
+    .layanan-card.active:hover .layanan-btn { background:#2563eb; color:#fff; border-color:#2563eb; }
+
+    /* ══ FITUR — CAROUSEL ══ */
+    .fitur-wrap { background:#e0f2fe; padding:100px 0; }
+    .fitur-wrap .section-title { color:#0c4a6e; }
+    .fitur-wrap .section-desc { color:#64748b; }
+    /* ══ FITUR — SPOTLIGHT CAROUSEL ══ */
+    .fitur-carousel-outer {
+      position:relative;
+      padding:16px 0 48px;
+    }
+    .fitur-spotlight-wrap {
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      min-height:380px;
+      position:relative;
+      overflow:hidden;
+    }
+    /* Panah sisi */
+    .carousel-btn-side {
+      position:absolute;
+      top:50%; transform:translateY(-50%);
+      width:44px; height:44px; border-radius:50%;
+      background:rgba(2,132,199,.1); border:1px solid #bae6fd;
+      display:flex; align-items:center; justify-content:center;
+      cursor:pointer; transition:all .2s ease; color:#0284c7;
+      z-index:20; flex-shrink:0;
+    }
+    .carousel-btn-side:hover { background:#e0f2fe; transform:translateY(-50%) scale(1.08); }
+    .carousel-btn-side.side-left  { left:0; }
+    .carousel-btn-side.side-right { right:0; }
+    .fitur-card {
+      background:#fff; border:1px solid #bae6fd;
+      border-radius:20px; padding:32px 28px;
+      position:absolute;
+      transition:all .55s cubic-bezier(.22,1,.36,1);
+      overflow:hidden;
+      cursor:pointer;
+      user-select:none;
+      will-change:transform,opacity;
+    }
+    /* Active card — center */
+    .fitur-card.sp-active {
+      width:360px; opacity:1;
+      transform:translateX(0) scale(1);
+      border-color:rgba(255,255,255,.15);
+      box-shadow:0 0 0 1px rgba(255,255,255,.05), 0 28px 56px rgba(0,0,0,.45);
+      z-index:10; cursor:default;
+    }
+    /* Side cards — kiri 1 dan kanan 1 */
+    .fitur-card.sp-left1 {
+      width:300px; opacity:.4;
+      transform:translateX(-345px) scale(.87);
+      z-index:5;
+    }
+    .fitur-card.sp-right1 {
+      width:300px; opacity:.4;
+      transform:translateX(345px) scale(.87);
+      z-index:5;
+    }
+    /* Hidden — keluar layar */
+    .fitur-card.sp-hidden-left {
+      opacity:0; pointer-events:none;
+      transform:translateX(-650px) scale(.75);
+      z-index:0;
+    }
+    .fitur-card.sp-hidden-right {
+      opacity:0; pointer-events:none;
+      transform:translateX(650px) scale(.75);
+      z-index:0;
+    }
+    .fitur-card::before {
+      content:''; position:absolute; top:0; left:0; right:0; height:2px; border-radius:20px 20px 0 0;
+    }
+    .fitur-card:nth-child(1)::before { background:linear-gradient(90deg,#2563eb,#60a5fa); }
+    .fitur-card:nth-child(2)::before { background:linear-gradient(90deg,#059669,#34d399); }
+    .fitur-card:nth-child(3)::before { background:linear-gradient(90deg,#b8860b,#d4a017); }
+    .fitur-card:nth-child(4)::before { background:linear-gradient(90deg,#7c3aed,#a78bfa); }
+    .fitur-card:nth-child(5)::before { background:linear-gradient(90deg,#dc2626,#f87171); }
+    .fitur-card:nth-child(6)::before { background:linear-gradient(90deg,#0ea5e9,#38bdf8); }
+    .fitur-card:nth-child(7)::before { background:linear-gradient(90deg,#2563eb,#60a5fa); }
+    .fitur-icon-wrap {
+      width:52px; height:52px; border-radius:14px;
+      display:flex; align-items:center; justify-content:center; margin-bottom:20px;
+    }
+    .fitur-card:nth-child(1) .fitur-icon-wrap { background:rgba(37,99,235,.12); }
+    .fitur-card:nth-child(2) .fitur-icon-wrap { background:rgba(5,150,105,.12); }
+    .fitur-card:nth-child(3) .fitur-icon-wrap { background:rgba(184,134,11,.12); }
+    .fitur-card:nth-child(4) .fitur-icon-wrap { background:rgba(124,58,237,.12); }
+    .fitur-card:nth-child(5) .fitur-icon-wrap { background:rgba(220,38,38,.12); }
+    .fitur-card:nth-child(6) .fitur-icon-wrap { background:rgba(14,165,233,.12); }
+    .fitur-card:nth-child(7) .fitur-icon-wrap { background:rgba(37,99,235,.12); }
+    .fitur-title { font-size:15px; font-weight:700; color:#0c4a6e; margin-bottom:10px; }
+    .fitur-desc { font-size:13px; color:#475569; line-height:1.7; }
+
+    .carousel-nav {
+      display:flex; align-items:center; justify-content:center; gap:16px; margin-top:24px;
+    }
+    .carousel-btn {
+      width:44px; height:44px; border-radius:50%;
+      background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.12);
+      display:flex; align-items:center; justify-content:center;
+      cursor:pointer; transition:all .2s ease; color:#fff;
+    }
+    .carousel-btn:hover { background:rgba(255,255,255,.14); border-color:rgba(255,255,255,.25); transform:scale(1.05); }
+    .carousel-dots { display:flex; gap:8px; }
+    .carousel-dot {
+      width:6px; height:6px; border-radius:50%;
+      background:rgba(255,255,255,.2); transition:all .35s ease; cursor:pointer;
+    }
+    .carousel-dot.active { background:#b8860b; width:24px; border-radius:3px; }
+
+    /* ══ ALUR ══ */
+    .alur-wrap { background:#f0f9ff; padding:100px 0; }
+    .alur-timeline {
+      position:relative; margin-top:0;
+      display:grid; grid-template-columns:repeat(6,1fr); gap:0;
+    }
+    /* Sembunyikan .alur-line — ganti dengan connector antar item */
+    .alur-line { display:none; }
+    /* Garis penghubung dari kanan tiap item ke kiri item berikutnya */
+    .alur-item:not(:last-child)::after {
+      content:'';
+      position:absolute;
+      top:36px;
+      left:calc(50% + 36px);
+      right:calc(-50% + 36px);
+      height:2px;
+      background:rgba(255,255,255,.12);
+      z-index:0;
+    }
+    .alur-item:nth-child(1)::after { background:linear-gradient(90deg,rgba(37,99,235,.6),rgba(14,165,233,.5)); }
+    .alur-item:nth-child(2)::after { background:linear-gradient(90deg,rgba(14,165,233,.5),rgba(5,150,105,.5)); }
+    .alur-item:nth-child(3)::after { background:linear-gradient(90deg,rgba(5,150,105,.5),rgba(124,58,237,.5)); }
+    .alur-item:nth-child(4)::after { background:linear-gradient(90deg,rgba(124,58,237,.5),rgba(220,38,38,.5)); }
+    .alur-item:nth-child(5)::after { background:linear-gradient(90deg,rgba(220,38,38,.5),rgba(184,134,11,.7)); }
+    .alur-item {
+      display:flex; flex-direction:column; align-items:center;
+      text-align:center; padding:0 10px;
+      position:relative; z-index:1;
+      opacity:0; transform:translateY(16px);
+      transition:all .5s ease;
+    }
+    .alur-item.visible { opacity:1; transform:translateY(0); }
+    .alur-dot {
+      width:72px; height:72px; border-radius:50%;
+      display:flex; align-items:center; justify-content:center;
+      margin-bottom:20px;
+      border:2px solid rgba(255,255,255,.08);
+      position:relative; z-index:1;
+      transition:all .3s ease;
+    }
+    .alur-item:hover .alur-dot { transform:scale(1.08); }
+    .alur-num {
+      font-size:9px; font-weight:700; letter-spacing:.12em; text-transform:uppercase;
+      color:rgba(255,255,255,.3); margin-bottom:6px;
+    }
+    .alur-label { font-size:12.5px; font-weight:700; color:#0c4a6e; line-height:1.4; margin-bottom:6px; }
+    .alur-sub { font-size:11px; color:rgba(255,255,255,.35); line-height:1.5; }
+
+    /* ══ FAQ ══ */
+    .faq-wrap { background:#e0f2fe; padding:100px 0; }
+    .faq-wrap .section-title { color:#0c4a6e; }
+    .faq-wrap .section-desc { color:#64748b; }
+    .faq-wrap .section-pill { color:#0284c7; background:#e0f2fe; border:1px solid #7dd3fc; }
+    .alur-wrap .section-title { color:#0c4a6e; }
+    .alur-wrap .section-desc { color:#64748b; }
+    .alur-wrap .section-pill { color:#0284c7; background:#e0f2fe; border:1px solid #7dd3fc; }
+    .fitur-wrap .section-title { color:#0c4a6e; }
+    .fitur-wrap .section-desc { color:#64748b; }
+    .fitur-wrap .section-pill { color:#0284c7; background:#e0f2fe; border:1px solid #7dd3fc; }
+    .layanan-wrap .section-title { color:#0c4a6e; }
+    .layanan-wrap .section-desc { color:#64748b; }
+    .faq-list { margin-top:0; display:flex; flex-direction:column; gap:10px; }
+    .faq-item {
+      border:1px solid #bae6fd; border-radius:12px;
+      overflow:hidden; transition:border-color .2s;
+      background:#fff;
+    }
+    .faq-item.open { border-color:#0284c7; background:#f0f9ff; }
+    .faq-q {
+      padding:18px 24px; font-size:13.5px; font-weight:600; color:#0c4a6e;
+      cursor:pointer; display:flex; justify-content:space-between; align-items:center;
+      user-select:none; gap:16px;
+    }
+    .faq-q:hover { color:#0284c7; }
+    .faq-arrow {
+      width:28px; height:28px; border-radius:50%;
+      background:#e0f2fe; border:1px solid #bae6fd;
+      display:flex; align-items:center; justify-content:center;
+      flex-shrink:0; transition:all .25s ease;
+      color:#0284c7;
+    }
+    .faq-item.open .faq-arrow { transform:rotate(180deg); background:#0284c7; border-color:#0284c7; color:#fff; }
+    .faq-a {
+      padding:0 24px; font-size:13px; color:#475569; line-height:1.75;
+      max-height:0; overflow:hidden; transition:all .3s ease;
+    }
+    .faq-item.open .faq-a { max-height:600px; padding:0 24px 20px; }
+
+    /* ══ CTA ══ */
+    .cta-wrap {
+      position:relative; overflow:hidden;
+      background:linear-gradient(135deg, #0369a1 0%, #0284c7 50%, #0ea5e9 100%);
+      padding:100px 0;
+    }
+    .cta-glow {
+      position:absolute; pointer-events:none;
+      width:600px; height:600px; border-radius:50%;
+      background:radial-gradient(circle, rgba(255,255,255,.12) 0%, transparent 60%);
+      top:50%; left:50%; transform:translate(-50%,-50%);
+    }
+    .cta-grid {
+      position:absolute; inset:0; pointer-events:none;
+      background-image:
+        linear-gradient(rgba(255,255,255,.07) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.07) 1px, transparent 1px);
+      background-size:56px 56px;
+    }
+    .cta-inner {
+      position:relative; z-index:1;
+      text-align:center; padding:0 48px;
+      max-width:680px; margin:0 auto;
+    }
+    .cta-badge {
+      display:inline-flex; align-items:center; gap:6px;
+      background:rgba(255,255,255,.15); border:1px solid rgba(255,255,255,.3);
+      color:rgba(255,255,255,.9); padding:4px 14px; border-radius:9999px;
+      font-size:10px; font-weight:700; letter-spacing:.1em; text-transform:uppercase;
+      margin-bottom:24px;
+    }
+    .cta-inner h2 {
+      font-size:40px; font-weight:800;
+      color:#fff; line-height:1.15; margin-bottom:16px; letter-spacing:-.02em;
+    }
+    .cta-inner h2 span {
+      background:linear-gradient(135deg, #fef3c7, #fbbf24);
+      -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+      background-clip:text;
+    }
+    .cta-inner p { font-size:14px; color:rgba(255,255,255,.8); line-height:1.75; margin-bottom:40px; }
+
+    /* ══ FOOTER ══ */
+    .footer {
+      background:#0369a1;
+      border-top:1px solid rgba(255,255,255,.05);
+      padding:28px 56px;
+      display:flex; align-items:center; justify-content:space-between;
+      flex-wrap:wrap; gap:16px;
+    }
+    .footer-brand { display:flex; align-items:center; gap:10px; }
+    .footer-brand-icon {
+      width:30px; height:30px; border-radius:7px;
+      background:rgba(255,255,255,.2); border:1px solid rgba(255,255,255,.3);
+      display:flex; align-items:center; justify-content:center;
+    }
+    .footer-brand-text { font-size:12.5px; font-weight:700; color:#fff; }
+    .footer-brand-sub { font-size:10px; color:rgba(255,255,255,.25); margin-top:1px; }
+    .footer-copy { font-size:11px; color:rgba(255,255,255,.2); }
+    .footer-tech {
+      display:flex; align-items:center; gap:6px;
+      font-family:'JetBrains Mono', monospace;
+      font-size:10px; color:rgba(255,255,255,.2);
+    }
+    .footer-tech-dot { width:5px; height:5px; border-radius:50%; background:#b8860b; opacity:.5; }
+
+    /* ══ RESPONSIVE ══ */
+    @media(max-width:1200px) {
+      .layanan-grid { grid-template-columns:repeat(3,1fr); }
+      .fitur-card { flex:0 0 calc(50% - 12px); }
+      .alur-timeline { grid-template-columns:repeat(3,1fr); gap:32px; }
+      .alur-line { display:none; }
+    }
+    @media(max-width:1024px) {
+      .hero-content { flex-direction:column; padding:60px 32px; gap:48px; }
+      .hero-right { width:100%; }
+      .cube-scene { margin:0 auto; }
+    }
+    @media(max-width:768px) {
+      .navbar { padding:0 20px; }
+      .nav-links .nav-link { display:none; }
+      .hero-content { padding:40px 20px; }
+      .hero-title { font-size:34px; }
+      .hero-bottom { padding:16px 20px; flex-wrap:wrap; gap:16px; }
+      .section { padding:0 20px; }
+      .layanan-grid { grid-template-columns:1fr; }
+      .statistik-grid { grid-template-columns:1fr; }
+      .alur-timeline { grid-template-columns:repeat(2,1fr); }
+      .fitur-card { flex:0 0 calc(100% - 0px); }
+      .footer { flex-direction:column; text-align:center; padding:24px 20px; }
+    }
+
+    /* ══ SCROLL ANIMATIONS ══ */
+    .reveal { opacity:0; transform:translateY(24px); transition:all .6s cubic-bezier(.4,0,.2,1); }
+    .reveal.visible { opacity:1; transform:translateY(0); }
+  </style>
+</head>
+<body>
+
+  <!-- ══ NAVBAR ══ -->
+  <nav class="navbar">
+    <div class="nav-brand">
+      <div class="nav-brand-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      </div>
+      <div class="nav-brand-text">
+        <h2>DPMPTSP</h2>
+        <p>Sistem Perizinan Berusaha Digital</p>
+      </div>
+    </div>
+    <div class="nav-links">
+      <a href="#fitur" class="nav-link">Fitur</a>
+      <a href="#layanan" class="nav-link">Layanan</a>
+      <a href="#alur" class="nav-link">Alur Proses</a>
+      <a href="#faq" class="nav-link">FAQ</a>
+      <a href="verifikasi.html" class="nav-link" style="display:inline-flex;align-items:center;gap:5px">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg>
+        Verifikasi
+      </a>
+      <a href="index.html" class="nav-btn">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        Masuk ke Sistem
+      </a>
+    </div>
+  </nav>
+
+  <!-- ══ HERO ══ -->
+  <section class="hero">
+    <div class="hero-noise"></div>
+    <div class="hero-grid"></div>
+    <div class="hero-glow-blue"></div>
+    <div class="hero-glow-gold"></div>
+
+    <div class="hero-content">
+      <!-- Kiri -->
+      <div class="hero-left">
+        <div class="hero-pill">
+          <div class="hero-pill-dot">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#b8860b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+          </div>
+          Sistem Berbasis Blockchain
+        </div>
+        <h1 class="hero-title">
+          Perizinan Berusaha<br>
+          <span class="hero-title-grad">Transparan &amp; Aman</span>
+        </h1>
+        <p class="hero-desc">
+          Mengurus izin usaha kini tidak perlu lagi datang ke kantor atau menunggu berhari-hari tanpa kejelasan. DPMPTSP hadir secara digital dengan dukungan teknologi blockchain SHA-256, setiap tahap proses perizinan Anda dicatat secara permanen, terbuka, dan tidak dapat diubah oleh siapapun, termasuk petugas sekalipun.
+        </p>
+        <div class="hero-btns">
+          <a href="register.html" class="btn-primary">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            Mulai Pengajuan
+          </a>
+          <a href="#layanan" class="btn-outline">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            Lihat Layanan
+          </a>
+        </div>
+      </div>
+
+      <!-- Kanan — 3D Blockchain Cube -->
+      <div class="hero-right">
+        <div class="cube-scene">
+          <!-- Rings -->
+          <div class="cube-ring" style="width:280px;height:280px;animation-delay:0s;"></div>
+          <div class="cube-ring" style="width:340px;height:340px;animation-delay:1s;opacity:.2;"></div>
+
+          <!-- Rotating Cube -->
+          <div class="cube-wrap">
+            <div class="cube-face face-front">
+              <div class="face-content">
+                <div class="face-type">GENESIS</div>
+                <div class="face-hash">00a3f7bc...</div>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="rgba(96,165,250,.6)" stroke-width="1.5"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+              </div>
+            </div>
+            <div class="cube-face face-back">
+              <div class="face-content">
+                <div class="face-type">PERMIT</div>
+                <div class="face-hash">00d9e1...</div>
+              </div>
+            </div>
+            <div class="cube-face face-left">
+              <div class="face-content">
+                <div class="face-type">VERIFY</div>
+                <div class="face-hash">00f2a3...</div>
+              </div>
+            </div>
+            <div class="cube-face face-right">
+              <div class="face-content">
+                <div class="face-type">SURVEY</div>
+                <div class="face-hash">00b4c7...</div>
+              </div>
+            </div>
+            <div class="cube-face face-top">
+              <div class="face-content">
+                <div class="face-type" style="color:rgba(212,160,23,.9)">HEAD</div>
+                <div class="face-hash">00e8d2...</div>
+              </div>
+            </div>
+            <div class="cube-face face-bottom">
+              <div class="face-content">
+                <div class="face-type" style="color:rgba(212,160,23,.9)">ISSUED</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Particles -->
+          <div class="cube-particle" style="width:4px;height:4px;background:#60a5fa;top:20%;left:15%;--tx:-8px;--ty:-12px;animation-duration:3s;"></div>
+          <div class="cube-particle" style="width:3px;height:3px;background:#34d399;top:70%;left:80%;--tx:10px;--ty:-8px;animation-duration:4s;animation-delay:.5s;"></div>
+          <div class="cube-particle" style="width:5px;height:5px;background:#b8860b;top:15%;left:75%;--tx:6px;--ty:10px;animation-duration:3.5s;animation-delay:1s;"></div>
+          <div class="cube-particle" style="width:3px;height:3px;background:#a78bfa;top:80%;left:20%;--tx:-10px;--ty:8px;animation-duration:5s;animation-delay:.3s;"></div>
+
+          <!-- Floating data cards -->
+          <div class="float-card" style="top:8%;left:-10%;animation-delay:0s;">
+            <div class="float-card-label">SHA-256</div>
+            <div class="float-card-val">00a3f7bc9e...</div>
+          </div>
+          <div class="float-card" style="bottom:12%;right:-8%;animation-delay:2s;">
+            <div class="float-card-label">Block</div>
+            <div class="float-card-val">#6 · Valid</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Bar -->
+    <div class="hero-bottom">
+      <div class="hero-bottom-item">
+        <div class="hero-bottom-dot"></div>
+        Proof-of-Work Mining
+      </div>
+      <div class="hero-bottom-item">
+        <div class="hero-bottom-dot"></div>
+        Immutable Blockchain
+      </div>
+      <div class="hero-bottom-item">
+        <div class="hero-bottom-dot"></div>
+        Verifikasi Berjenjang
+      </div>
+      <div class="hero-bottom-item">
+        <div class="hero-bottom-dot"></div>
+        Surat Digital Resmi
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ STATISTIK ══ -->
+  <div class="statistik-wrap">
+    <div class="statistik-inner">
+      <div class="statistik-grid">
+        <div class="stat-item reveal">
+          <div class="stat-icon-wrap" style="background:rgba(37,99,235,.1)">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </div>
+          <div class="stat-num"><span id="home-stat-pemohon">0</span></div>
+          <div class="stat-lbl">Pemohon Terdaftar</div>
+        </div>
+        <div class="stat-item reveal" style="transition-delay:.1s">
+          <div class="stat-icon-wrap" style="background:rgba(184,134,11,.1)">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#d4a017" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          </div>
+          <div class="stat-num"><span id="home-stat-permohonan">0</span></div>
+          <div class="stat-lbl">Permohonan Masuk</div>
+        </div>
+        <div class="stat-item reveal" style="transition-delay:.2s">
+          <div class="stat-icon-wrap" style="background:rgba(5,150,105,.1)">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          </div>
+          <div class="stat-num"><span id="home-stat-terbit">0</span></div>
+          <div class="stat-lbl">Izin Diterbitkan</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ LAYANAN ══ -->
+  <div class="layanan-wrap" id="layanan">
+    <div class="section">
+      <div class="section-pill reveal">
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        Layanan Kami
+      </div>
+      <h2 class="section-title reveal">Jenis Perizinan<br><span>Berusaha</span></h2>
+      <p class="section-desc reveal">DPMPTSP menyediakan layanan perizinan berusaha secara digital berbasis blockchain. Pilih jenis izin yang Anda butuhkan.</p>
+      <div class="layanan-grid">
+        <div class="layanan-card active reveal" onclick="location.href='register.html'" style="transition-delay:.05s">
+          <div class="layanan-icon-wrap">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+          </div>
+          <div class="layanan-badge">Tersedia Digital</div>
+          <div class="layanan-title">SIUP</div>
+          <div class="layanan-desc">Surat Izin Usaha Perdagangan untuk kegiatan usaha perdagangan barang dan/atau jasa. Proses berbasis blockchain SHA-256.</div>
+          <div class="layanan-btn">Ajukan Sekarang →</div>
+        </div>
+        <div class="layanan-card soon reveal" style="transition-delay:.1s">
+          <div class="layanan-icon-wrap">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          </div>
+          <div class="layanan-title">SITU</div>
+          <div class="layanan-desc">Surat Izin Tempat Usaha untuk memperoleh izin lokasi pendirian dan operasional tempat usaha.</div>
+        </div>
+        <div class="layanan-card soon reveal" style="transition-delay:.15s">
+          <div class="layanan-icon-wrap">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          </div>
+          <div class="layanan-title">TDP</div>
+          <div class="layanan-desc">Tanda Daftar Perusahaan sebagai bukti bahwa perusahaan telah terdaftar secara resmi.</div>
+        </div>
+        <div class="layanan-card soon reveal" style="transition-delay:.2s">
+          <div class="layanan-icon-wrap">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          </div>
+          <div class="layanan-title">IMB</div>
+          <div class="layanan-desc">Izin Mendirikan Bangunan untuk kegiatan pembangunan, renovasi, atau perubahan fungsi bangunan.</div>
+        </div>
+        <div class="layanan-card soon reveal" style="transition-delay:.25s">
+          <div class="layanan-icon-wrap">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </div>
+          <div class="layanan-title">HO</div>
+          <div class="layanan-desc">Izin Gangguan (Hinder Ordonantie) untuk usaha yang berpotensi menimbulkan gangguan lingkungan sekitar.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ FITUR — CAROUSEL ══ -->
+  <div class="fitur-wrap" id="fitur">
+    <div class="section">
+      <div class="section-pill reveal">
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        Keunggulan Sistem
+      </div>
+      <h2 class="section-title reveal">Mengapa Menggunakan<br><span>Sistem Ini?</span></h2>
+      <p class="section-desc reveal">Sistem perizinan berusaha digital berbasis blockchain yang dirancang untuk mencegah kecurangan dan meningkatkan transparansi dalam proses perizinan di DPMPTSP.</p>
+
+      <div class="fitur-carousel-outer reveal">
+        <div style="position:relative;">
+        <button class="carousel-btn-side side-left" onclick="carouselMove(-1)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <button class="carousel-btn-side side-right" onclick="carouselMove(1)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+        <div class="fitur-spotlight-wrap" id="fiturTrack">
+          <div class="fitur-card">
+            <div class="fitur-icon-wrap">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="9" height="9" rx="1"/><rect x="13" y="2" width="9" height="9" rx="1"/><rect x="2" y="13" width="9" height="9" rx="1"/><rect x="13" y="13" width="9" height="9" rx="1"/></svg>
+            </div>
+            <div class="fitur-title">Teknologi Blockchain</div>
+            <p class="fitur-desc">Setiap permohonan dicatat dalam blok yang terhubung secara kriptografis menggunakan SHA-256 + Proof-of-Work. Data bersifat permanen dan tidak dapat dihapus atau diubah oleh siapapun.</p>
+          </div>
+          <div class="fitur-card">
+            <div class="fitur-icon-wrap">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            <div class="fitur-title">Pencegahan Fraud</div>
+            <p class="fitur-desc">Sistem dirancang khusus untuk mencegah pemalsuan dokumen dan manipulasi data. Setiap keputusan pejabat tercatat permanen sehingga akuntabilitas terjaga sepenuhnya.</p>
+          </div>
+          <div class="fitur-card">
+            <div class="fitur-icon-wrap">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#d4a017" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            </div>
+            <div class="fitur-title">Transparansi Penuh</div>
+            <p class="fitur-desc">Pemohon dapat memantau status permohonan secara real-time di setiap tahap. Seluruh riwayat keputusan tersimpan transparan dan dapat diverifikasi kapanpun.</p>
+          </div>
+          <div class="fitur-card">
+            <div class="fitur-icon-wrap">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+            </div>
+            <div class="fitur-title">Akses dari Mana Saja</div>
+            <p class="fitur-desc">Ajukan permohonan izin usaha kapanpun dan dari mana saja — melalui komputer maupun smartphone. Tidak perlu datang ke kantor, semua proses dilakukan secara digital.</p>
+          </div>
+          <div class="fitur-card">
+            <div class="fitur-icon-wrap">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#f87171" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </div>
+            <div class="fitur-title">Keamanan Data</div>
+            <p class="fitur-desc">Setiap dokumen yang diunggah tersimpan aman di server. Data permohonan dilindungi oleh kriptografi SHA-256 sehingga tidak dapat diakses atau diubah oleh pihak yang tidak berwenang.</p>
+          </div>
+          <div class="fitur-card">
+            <div class="fitur-icon-wrap">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            </div>
+            <div class="fitur-title">Verifikasi Berjenjang</div>
+            <p class="fitur-desc">Setiap permohonan melewati 6 tahap verifikasi oleh pejabat berwenang — dari Verifikator, Tim Teknis, Koordinator, Sekretaris, hingga Kepala Dinas. Tidak ada tahap yang bisa dilewati.</p>
+          </div>
+          <div class="fitur-card">
+            <div class="fitur-icon-wrap">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </div>
+            <div class="fitur-title">Pantau Status Real-time</div>
+            <p class="fitur-desc">Pemohon dapat memantau perkembangan permohonan secara langsung di setiap tahap proses. Tidak perlu menelepon atau datang ke kantor hanya untuk mengetahui status perizinan.</p>
+          </div>
+        </div>
+        </div>
+      </div>
+      <div class="carousel-nav">
+        <div class="carousel-dots" id="carouselDots"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ ALUR PROSES ══ -->
+  <div class="alur-wrap" id="alur">
+    <div class="section">
+      <div class="section-pill reveal">
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        Alur Perizinan
+      </div>
+      <h2 class="section-title reveal">Proses Perizinan<br><span>6 Tahap Berjenjang</span></h2>
+      <p class="section-desc reveal">Berikut alur pengajuan <strong style="color:rgba(255,255,255,.7)">SIUP</strong> secara digital. Setiap tahap diverifikasi oleh pejabat berwenang dan dicatat permanen di blockchain.</p>
+
+      <div style="position:relative;margin-top:48px;">
+        <div class="alur-line"></div>
+        <div class="alur-timeline">
+          <div class="alur-item">
+            <div class="alur-dot" style="background:linear-gradient(135deg,rgba(37,99,235,.2),rgba(37,99,235,.08));border-color:rgba(37,99,235,.3);">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+            </div>
+            <div class="alur-num">Tahap 1</div>
+            <div class="alur-label">Pengajuan</div>
+            <div class="alur-sub">Pemohon mengisi &amp; submit formulir permohonan izin usaha</div>
+          </div>
+          <div class="alur-item" style="transition-delay:.1s">
+            <div class="alur-dot" style="background:linear-gradient(135deg,rgba(14,165,233,.2),rgba(14,165,233,.08));border-color:rgba(14,165,233,.3);">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            </div>
+            <div class="alur-num">Tahap 2</div>
+            <div class="alur-label">Verifikasi Berkas</div>
+            <div class="alur-sub">Verifikator memeriksa kelengkapan dokumen</div>
+          </div>
+          <div class="alur-item" style="transition-delay:.2s">
+            <div class="alur-dot" style="background:linear-gradient(135deg,rgba(5,150,105,.2),rgba(5,150,105,.08));border-color:rgba(5,150,105,.3);">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            </div>
+            <div class="alur-num">Tahap 3</div>
+            <div class="alur-label">Survei Lapangan</div>
+            <div class="alur-sub">Tim Teknis melakukan survei ke lokasi usaha</div>
+          </div>
+          <div class="alur-item" style="transition-delay:.3s">
+            <div class="alur-dot" style="background:linear-gradient(135deg,rgba(124,58,237,.2),rgba(124,58,237,.08));border-color:rgba(124,58,237,.3);">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            </div>
+            <div class="alur-num">Tahap 4</div>
+            <div class="alur-label">Koordinator</div>
+            <div class="alur-sub">Koordinator meninjau hasil verifikasi &amp; survei</div>
+          </div>
+          <div class="alur-item" style="transition-delay:.4s">
+            <div class="alur-dot" style="background:linear-gradient(135deg,rgba(220,38,38,.2),rgba(220,38,38,.08));border-color:rgba(220,38,38,.3);">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#f87171" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="2"/></svg>
+            </div>
+            <div class="alur-num">Tahap 5</div>
+            <div class="alur-label">Sekretaris</div>
+            <div class="alur-sub">Sekretaris memproses administrasi akhir</div>
+          </div>
+          <div class="alur-item" style="transition-delay:.5s">
+            <div class="alur-dot" style="background:linear-gradient(135deg,rgba(184,134,11,.25),rgba(184,134,11,.08));border-color:rgba(184,134,11,.4);">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#d4a017" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+            </div>
+            <div class="alur-num">Tahap 6</div>
+            <div class="alur-label">Kepala Dinas</div>
+            <div class="alur-sub">Kepala Dinas mengeluarkan keputusan akhir &amp; surat resmi</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ FAQ ══ -->
+  <div class="faq-wrap" id="faq">
+    <div class="section">
+      <div class="section-pill reveal">
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        FAQ
+      </div>
+      <h2 class="section-title reveal">Pertanyaan yang<br><span>Sering Ditanyakan</span></h2>
+      <p class="section-desc reveal">Temukan jawaban atas pertanyaan umum seputar perizinan berusaha di DPMPTSP.</p>
+      <div class="faq-list reveal">
+        <div class="faq-item" onclick="toggleFaq(this)">
+          <div class="faq-q">Dokumen apa saja yang dibutuhkan untuk mengajukan SIUP?
+            <div class="faq-arrow"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></div>
+          </div>
+          <div class="faq-a">Dokumen yang dibutuhkan untuk pengajuan SIUP meliputi: <br><br>
+            <strong style="color:rgba(255,255,255,.7)">Wajib:</strong><br> (1) KTP Pemohon yang masih berlaku,<br> (2) NPWP (Nomor Pokok Wajib Pajak). <br><br>
+            <strong style="color:rgba(255,255,255,.7)">Pendukung:</strong><br> (3) Surat Keterangan Domisili Usaha dari Lurah/Camat setempat,<br> (4) Akta Pendirian Perusahaan beserta SK Pengesahan dari Kemenkumham untuk badan hukum PT/CV/UD, <br> (5) Foto Lokasi Usaha tampak depan dan dalam,<br> (6) Surat Pernyataan Bermaterai Rp10.000 tentang keabsahan data. <br><br>
+            Minimal <strong style="color:rgba(255,255,255,.7)">2 dokumen</strong> harus dilampirkan saat pengajuan. Semakin lengkap dokumen, semakin cepat proses verifikasi.
+          </div>
+        </div>
+        <div class="faq-item" onclick="toggleFaq(this)">
+          <div class="faq-q">Berapa lama proses penerbitan SIUP?
+            <div class="faq-arrow"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></div>
+          </div>
+          <div class="faq-a">Proses penerbitan SIUP terdiri dari 6 tahap berjenjang dengan estimasi waktu sebagai berikut: <br><br>
+            (1) <strong style="color:rgba(255,255,255,.7)">Verifikasi Berkas</strong> : 1-2 hari kerja oleh Verifikator,<br> (2) <strong style="color:rgba(255,255,255,.7)">Survei Lapangan</strong> : 2-3 hari kerja oleh Tim Teknis,<br> (3) <strong style="color:rgba(255,255,255,.7)">Review Koordinator</strong> : 1 hari kerja,<br> (4) <strong style="color:rgba(255,255,255,.7)">Proses Sekretaris</strong> : 1 hari kerja,<br> (5) <strong style="color:rgba(255,255,255,.7)">Keputusan Kepala Dinas</strong> : 1-2 hari kerja. <br><br>
+            Total estimasi: <strong style="color:rgba(255,255,255,.7)">7-14 hari kerja</strong> tergantung kelengkapan dokumen.
+          </div>
+        </div>
+        <div class="faq-item" onclick="toggleFaq(this)">
+          <div class="faq-q">Bagaimana cara memantau status permohonan saya?
+            <div class="faq-arrow"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></div>
+          </div>
+          <div class="faq-a">Anda dapat memantau status permohonan secara real-time melalui langkah berikut: <br><br>
+            (1) Login ke sistem menggunakan username dan password yang didaftarkan,<br> (2) Buka menu <strong style="color:rgba(255,255,255,.7)">"Daftar Permohonan"</strong> di sidebar kiri,<br> (3) Pilih atau cari nomor registrasi permohonan yang ingin dipantau. <br><br>
+            Setiap tahap permohonan ditampilkan dalam bentuk timeline beserta <strong style="color:rgba(255,255,255,.7)">hash SHA-256</strong> sebagai bukti kriptografis yang tidak dapat dimanipulasi.
+          </div>
+        </div>
+        <div class="faq-item" onclick="toggleFaq(this)">
+          <div class="faq-q">Apa itu blockchain dan mengapa digunakan dalam sistem ini?
+            <div class="faq-arrow"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></div>
+          </div>
+          <div class="faq-a">Blockchain adalah teknologi penyimpanan data berupa rantai blok yang bersifat permanen, transparan, dan tidak dapat diubah. Setiap blok menyimpan data beserta hash (sidik jari digital) dari blok sebelumnya, sehingga jika ada satu blok yang diubah, seluruh rantai akan rusak dan langsung terdeteksi. <br><br>
+            Dalam sistem perizinan ini, setiap keputusan pejabat dicatat dalam blok yang dihitung menggunakan algoritma <strong style="color:rgba(255,255,255,.7)">SHA-256 + Proof-of-Work</strong>. <br> <br>
+            Hal ini menjamin: <br>(1) Data tidak dapat diubah,<br> (2) Setiap keputusan dapat diaudit,<br> (3) Tidak ada manipulasi dalam proses perizinan,<br> (4) Transparansi penuh kepada pemohon.<br>
+          </div>
+        </div>
+        <div class="faq-item" onclick="toggleFaq(this)">
+          <div class="faq-q">Apakah permohonan saya bisa dikembalikan untuk diperbaiki?
+            <div class="faq-arrow"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></div>
+          </div>
+          <div class="faq-a">Ya, permohonan dapat dikembalikan oleh Verifikator apabila dokumen yang dilampirkan kurang lengkap, tidak sesuai ketentuan, atau data yang diisi tidak valid. <br><br>
+            Pemohon diberikan kesempatan <strong style="color:rgba(255,255,255,.7)">1 kali</strong> untuk memperbaiki dan mengirim ulang berkas melalui menu "Revisi Berkas" di dashboard. Setiap revisi juga dicatat secara permanen di blockchain.
+          </div>
+        </div>
+        <div class="faq-item" onclick="toggleFaq(this)">
+          <div class="faq-q">Apakah SIUP yang diterbitkan bisa diverifikasi keasliannya?
+            <div class="faq-arrow"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></div>
+          </div>
+          <div class="faq-a">Ya! Setiap SIUP yang diterbitkan melalui sistem ini dilengkapi dengan <strong style="color:rgba(255,255,255,.7)">hash blockchain SHA-256</strong> yang unik. Hash ini berfungsi sebagai sidik jari digital yang membuktikan keaslian surat izin. <br><br>
+            Untuk memverifikasi: <br>(1) Catat hash yang tertera di surat SIUP,<br> (2) Login ke sistem dan buka <strong style="color:rgba(255,255,255,.7)">Blockchain Explorer</strong>,<br> (3) Masukkan hash tersebut untuk melihat riwayat lengkap penerbitan izin.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ CTA ══ -->
+  <div class="cta-wrap">
+    <div class="cta-glow"></div>
+    <div class="cta-grid"></div>
+    <div class="cta-inner">
+      <div class="cta-badge reveal">
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        Mulai Sekarang
+      </div>
+      <h2 class="reveal">Siap Mengajukan<br><span>Perizinan Usaha?</span></h2>
+      <p class="reveal">Daftarkan diri Anda dan ajukan permohonan izin usaha secara digital melalui DPMPTSP. Proses lebih cepat, transparan, dan terjamin keamanannya.</p>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;" class="reveal">
+        <a href="index.html" class="btn-primary">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          Masuk ke Sistem
+        </a>
+        <a href="register.html" class="btn-outline">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          Daftar Sekarang
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ FOOTER ══ -->
+  <footer class="footer">
+    <div class="footer-brand">
+      <div class="footer-brand-icon">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      </div>
+      <div>
+        <div class="footer-brand-text">DPMPTSP</div>
+        <div class="footer-brand-sub">Sistem Perizinan SIUP Digital</div>
+      </div>
+    </div>
+    <div class="footer-copy"> 2026 DPMPTSP — Hak Cipta Dilindungi</div>
+    <div class="footer-tech">
+      <div class="footer-tech-dot"></div>
+      Blockchain SHA-256
+    </div>
+  </footer>
+
+  <script>
+    // ── Spotlight Carousel (3 card: kiri, tengah, kanan) ──
+    let spIdx = 0;
+    const spWrap = document.getElementById('fiturTrack');
+    const spCards = spWrap ? Array.from(spWrap.querySelectorAll('.fitur-card')) : [];
+    const spTotal = spCards.length;
+
+    function updateSpotlight() {
+      spCards.forEach((card, i) => {
+        card.className = card.className.split(' ').filter(c => !c.startsWith('sp-')).join(' ').trim();
+        const diff = ((i - spIdx) % spTotal + spTotal) % spTotal;
+        const diffSym = diff > spTotal / 2 ? diff - spTotal : diff;
+        if      (diffSym === 0)  card.classList.add('sp-active');
+        else if (diffSym === 1)  card.classList.add('sp-right1');
+        else if (diffSym === -1) card.classList.add('sp-left1');
+        else if (diffSym > 0)    card.classList.add('sp-hidden-right');
+        else                     card.classList.add('sp-hidden-left');
+      });
+
+      // Dots
+      const dots = document.getElementById('carouselDots');
+      if (dots) {
+        dots.innerHTML = '';
+        spCards.forEach((_, i) => {
+          const d = document.createElement('div');
+          d.className = 'carousel-dot' + (i === spIdx ? ' active' : '');
+          d.onclick = () => { spIdx = i; updateSpotlight(); };
+          dots.appendChild(d);
+        });
+      }
+    }
+
+    function carouselMove(dir) {
+      spIdx = (spIdx + dir + spTotal) % spTotal;
+      updateSpotlight();
+    }
+
+    // Klik card sisi untuk navigasi
+    spCards.forEach((card, i) => {
+      card.addEventListener('click', () => {
+        if (!card.classList.contains('sp-active')) { spIdx = i; updateSpotlight(); }
+      });
+    });
+
+    // Auto rotate
+    let autoRotate = setInterval(() => carouselMove(1), 3800);
+    const spOuter = spWrap?.closest('.fitur-carousel-outer');
+    spOuter?.addEventListener('mouseenter', () => clearInterval(autoRotate));
+    spOuter?.addEventListener('mouseleave', () => {
+      autoRotate = setInterval(() => carouselMove(1), 3800);
+    });
+
+    setTimeout(updateSpotlight, 120);
+
+    // ── Scroll Reveal ──
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('visible');
+          if (e.target.classList.contains('alur-item')) {
+            const siblings = e.target.parentElement.querySelectorAll('.alur-item');
+            siblings.forEach((c, i) => {
+              setTimeout(() => c.classList.add('visible'), i * 100);
+            });
+          }
+        }
+      });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll('.reveal, .alur-item').forEach(el => observer.observe(el));
+
+    // ── FAQ ──
+    function toggleFaq(item) {
+      const isOpen = item.classList.contains('open');
+      document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+      if (!isOpen) item.classList.add('open');
+    }
+
+    // ── Statistik ──
+    async function loadStatistik() {
+      try {
+        const BASE = 'http://103.247.8.28/api';
+        const [resPerm] = await Promise.all([fetch(BASE + '/permohonan')]);
+        const dataPerm = await resPerm.json();
+        const permohonan = dataPerm.ok ? dataPerm.data : [];
+        const terbit = permohonan.filter(p => p.status === 'APPROVED').length;
+        const uniquePemohon = new Set(permohonan.map(p => p.user_id)).size;
+        animateNumber('home-stat-pemohon', uniquePemohon);
+        animateNumber('home-stat-permohonan', permohonan.length);
+        animateNumber('home-stat-terbit', terbit);
+      } catch(e) {
+        ['home-stat-pemohon','home-stat-permohonan','home-stat-terbit'].forEach(id => {
+          const el = document.getElementById(id); if (el) el.textContent = '0';
+        });
+      }
+    }
+
+    function animateNumber(id, target) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      let current = 0;
+      const step = Math.ceil(target / 30);
+      const timer = setInterval(() => {
+        current += step;
+        if (current >= target) { el.textContent = target; clearInterval(timer); }
+        else el.textContent = current;
+      }, 30);
+    }
+
+    loadStatistik();
+  </script>
+</body>
+</html>

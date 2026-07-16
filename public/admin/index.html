@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard Admin — SIUP DPMPTSP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/variables.css"/>
+  <link rel="stylesheet" href="../css/global.css"/>
+  <style>
+    /* ── Greeting Band & Stat Cards ── */
+    .dash-greeting {
+      background:linear-gradient(135deg,#111827 0%,#1f2937 60%,#374151 100%) !important;
+      padding:18px 22px !important;
+    }
+    .dash-greeting-sup  { color:#9ca3af !important; }
+    .dash-greeting-name { color:#fff !important; font-size:18px !important; }
+    .dash-greeting-date { color:#9ca3af !important; }
+    .dash-badge-warn { background:rgba(255,255,255,.1) !important; color:rgba(255,255,255,.9) !important; border-color:rgba(255,255,255,.2) !important; }
+    .dash-badge-succ { background:rgba(255,255,255,.1) !important; color:rgba(255,255,255,.9) !important; border-color:rgba(255,255,255,.2) !important; }
+    .dash-badge-info { background:rgba(255,255,255,.08) !important; color:rgba(255,255,255,.7) !important; border-color:rgba(255,255,255,.15) !important; }
+    .bento-stat { padding:14px 16px !important; }
+    .bento-stat-val { font-size:28px !important; }
+
+
+    
+
+    :root { --c-admin: #374151; }
+    #sidebar, .sidebar { background:#1e293b !important; }
+    .sb-logo-text h2 { color:#fff !important; }
+    .sb-logo-text p  { color:rgba(255,255,255,.5) !important; }
+    .sb-item { color:rgba(255,255,255,.65) !important; }
+    .sb-item:hover, .sb-item.active { color:#fff !important; }
+    .sb-icon { color:inherit !important; }
+    .sb-logout { color:rgba(255,255,255,.5) !important; }
+
+    /* ── Bento Grid ── */
+    .bento-grid { display:grid; grid-template-columns:repeat(12,1fr); gap:14px; }
+    .b-c3{grid-column:span 3} .b-c4{grid-column:span 4}
+    .b-c5{grid-column:span 5} .b-c7{grid-column:span 7}
+    .b-c8{grid-column:span 8} .b-c12{grid-column:span 12}
+    @media(max-width:1100px){
+      .b-c3{grid-column:span 6} .b-c4,.b-c5,.b-c7,.b-c8{grid-column:span 12}
+    }
+    @media(max-width:640px){ .b-c3,.b-c4,.b-c5,.b-c7,.b-c8,.b-c12{grid-column:span 12} }
+
+    /* ── Greeting ── */
+    .dash-greeting{background:var(--navy);border-radius:14px;padding:22px 26px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+    .dash-greeting-sup{font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:#94a3b8;margin-bottom:5px}
+    .dash-greeting-name{font-family:var(--font-display);font-size:20px;font-weight:800;color:#fff;margin-bottom:3px}
+    .dash-greeting-date{font-size:12px;color:#94a3b8}
+    .dash-badge-info{display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:999px;font-size:11px;font-weight:700;font-family:var(--font-display);background:rgba(148,163,184,.15);color:#cbd5e1;border:1.5px solid rgba(148,163,184,.3)}
+
+    /* ── Stat Card (clickable, outlined) ── */
+    .bento-stat{background:#fff;border:1px solid var(--gray-200);border-radius:14px;padding:18px 20px;border-left:4px solid #374151;box-shadow:0 1px 4px rgba(0,0,0,.05);display:flex;flex-direction:column;gap:4px;text-decoration:none;color:inherit;transition:transform .15s,box-shadow .15s,border-color .15s}
+    .bento-stat:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(0,0,0,.08);border-left-color:var(--navy)}
+    .bento-stat-label{font-size:10px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--gray-400);font-family:var(--font-display)}
+    .bento-stat-val{font-family:var(--font-display);font-size:36px;font-weight:800;line-height:1;margin:2px 0;color:var(--navy)}
+    .bento-stat-sub{font-size:11px;color:var(--gray-400)}
+    .bento-stat-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:4px;flex-shrink:0}
+    .bento-stat-icon svg{width:17px;height:17px}
+
+    /* ── Bar Chart ── */
+    .bar-wrap{display:flex;align-items:flex-end;gap:6px;height:110px;padding:0 4px}
+    .bar-col{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;flex:1;height:100%}
+    .bar-fill{width:100%;max-width:28px;border-radius:4px 4px 0 0;background:#374151;transition:height .4s;min-height:2px}
+    .bar-lbl{font-size:9.5px;color:var(--gray-400);white-space:nowrap}
+    .bar-val{font-size:9px;font-weight:700;color:var(--gray-600)}
+
+    /* ── Role Distribution ── */
+    .role-item{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--gray-100)}
+    .role-item:last-child{border-bottom:none}
+    .role-bar-bg{flex:1;height:5px;background:var(--gray-100);border-radius:3px;overflow:hidden}
+    .role-bar-fill{height:100%;border-radius:3px;transition:width .5s}
+    .role-count{font-size:12px;font-weight:700;color:var(--gray-700);min-width:20px;text-align:right}
+    .role-name{font-size:11.5px;color:var(--gray-600);width:90px;flex-shrink:0}
+
+    /* ── System Health ── */
+    .health-item{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--gray-100)}
+    .health-item:last-child{border-bottom:none}
+    .health-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .health-icon svg{width:15px;height:15px}
+    .health-label{font-size:11px;color:var(--gray-400);margin-bottom:2px}
+    .health-val{font-size:13px;font-weight:700;color:var(--gray-800)}
+
+    /* ── Log ── */
+    .log-item{display:flex;align-items:flex-start;gap:12px;padding:11px 18px;border-bottom:1px solid var(--gray-100)}
+    .log-item:last-child{border-bottom:none}
+    .log-icon{width:30px;height:30px;background:#f1f5f9;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .log-icon svg{width:13px;height:13px;stroke:#374151}
+    .log-user{font-size:12.5px;font-weight:600;color:var(--gray-700)}
+    .log-aksi{font-size:11.5px;color:var(--gray-500);margin-top:1px}
+    .log-time{font-size:11px;color:var(--gray-400);white-space:nowrap;flex-shrink:0}
+
+    /* ── Labels ── */
+    .bento-card-label{font-size:10px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--gray-400);font-family:var(--font-display);margin-bottom:12px}
+    .card-header-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+    .card-header-title{font-family:var(--font-display);font-size:13px;font-weight:700;color:var(--navy)}
+    .card-header-link{font-size:11px;font-weight:700;color:#374151;border:1.5px solid var(--gray-200);padding:4px 10px;border-radius:7px;text-decoration:none;transition:all var(--tr)}
+    .card-header-link:hover{background:var(--gray-50);border-color:#374151}
+
+    /* ── BC Strip ── */
+    .bc-strip{background:var(--blue-pale);border:1.5px solid var(--blue-bdr);border-radius:12px;padding:13px 18px;display:flex;align-items:center;gap:12px}
+    .bc-strip-icon{width:36px;height:36px;border-radius:9px;background:var(--navy);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .bc-strip-icon svg{width:17px;height:17px;color:#7eb3d8}
+    .bc-strip-title{font-size:12px;font-weight:700;color:var(--navy);font-family:var(--font-display)}
+    .bc-strip-sub{font-size:11px;color:var(--blue);margin-top:2px;line-height:1.5}
+    .bc-strip-badge{flex-shrink:0;background:var(--navy);color:#bae6fd;font-size:10px;font-weight:700;font-family:var(--font-display);padding:4px 10px;border-radius:999px}
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <div id="sidebar"></div>
+  <div class="main-area">
+    <div class="topbar">
+      <div class="topbar-left">
+        <h1 id="topbar-title">Dashboard</h1>
+        <div class="breadcrumb" id="breadcrumb">Admin / Dashboard</div>
+      </div>
+      <div class="topbar-right" id="topbar-user"></div>
+    </div>
+    <div class="page-content">
+
+      <div class="bento-grid">
+
+        <!-- GREETING -->
+        <div class="b-c12 dash-greeting">
+          <div>
+            <div class="dash-greeting-sup">Panel Administrasi Sistem</div>
+            <div class="dash-greeting-name" id="sapa-nama">—</div>
+            <div class="dash-greeting-date" id="greeting-date"></div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center" id="greeting-badges"></div>
+        </div>
+
+        <!-- STAT: Total Staf -->
+        <a href="staf.html" class="bento-stat b-c3" style="border-left-color:#374151">
+          <div class="bento-stat-icon" style="background:#f1f5f9">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#374151" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </div>
+          <div class="bento-stat-label">Total Staf</div>
+          <div class="bento-stat-val" id="sc-staf">—</div>
+          <div class="bento-stat-sub">Akun staf terdaftar →</div>
+        </a>
+
+        <!-- STAT: Total Pemohon -->
+        <a href="pemohon.html" class="bento-stat b-c3" style="border-left-color:#1d4ed8">
+          <div class="bento-stat-icon" style="background:#eff6ff">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          </div>
+          <div class="bento-stat-label">Total Pemohon</div>
+          <div class="bento-stat-val" id="sc-pemohon" style="color:#1d4ed8">—</div>
+          <div class="bento-stat-sub">Akun pemohon terdaftar →</div>
+        </a>
+
+        <!-- STAT: Total Permohonan -->
+        <a href="monitoring.html" class="bento-stat b-c3" style="border-left-color:#16a34a">
+          <div class="bento-stat-icon" style="background:#f0fdf4">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          </div>
+          <div class="bento-stat-label">Total Permohonan</div>
+          <div class="bento-stat-val" id="sc-permohonan" style="color:#16a34a">—</div>
+          <div class="bento-stat-sub">Seluruh permohonan masuk →</div>
+        </a>
+
+        <!-- STAT: Total Blok -->
+        <a href="monitoring.html" class="bento-stat b-c3" style="border-left-color:#a16207">
+          <div class="bento-stat-icon" style="background:#fefce8">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#a16207" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="9" height="9" rx="1"/><rect x="13" y="2" width="9" height="9" rx="1"/><rect x="2" y="13" width="9" height="9" rx="1"/><rect x="13" y="13" width="9" height="9" rx="1"/></svg>
+          </div>
+          <div class="bento-stat-label">Total Blok</div>
+          <div class="bento-stat-val" id="sc-blok" style="color:#a16207">—</div>
+          <div class="bento-stat-sub">Blok blockchain di sistem →</div>
+        </a>
+
+        <!-- BAR CHART: User Baru per Bulan -->
+        <div class="card b-c7" style="padding:18px 20px">
+          <div class="card-header-row">
+            <div class="card-header-title">Pertumbuhan User Baru</div>
+          </div>
+          <div class="bar-wrap" id="bar-user">
+            <div style="color:var(--gray-400);font-size:12px;padding:20px">Memuat...</div>
+          </div>
+        </div>
+
+        <!-- DISTRIBUSI ROLE -->
+        <div class="card b-c5" style="padding:18px 20px">
+          <div class="bento-card-label">Distribusi Role</div>
+          <div id="role-dist">
+            <div style="text-align:center;padding:20px;color:var(--gray-400);font-size:12px">Memuat...</div>
+          </div>
+        </div>
+
+        <!-- LOG AKTIVITAS -->
+        <div class="card b-c8" style="padding:0">
+          <div class="card-header-row" style="padding:16px 18px 0">
+            <div class="card-header-title">Aktivitas Terbaru</div>
+            <a href="log.html" class="card-header-link">Lihat semua →</a>
+          </div>
+          <div id="log-recent" style="margin-top:8px">
+            <div style="text-align:center;padding:24px;color:var(--gray-400);font-size:12px">Memuat...</div>
+          </div>
+        </div>
+
+        <!-- SYSTEM HEALTH -->
+        <div class="card b-c4" style="padding:18px 20px">
+          <div class="bento-card-label">Kesehatan Sistem</div>
+          <div id="system-health">
+            <div style="text-align:center;padding:20px;color:var(--gray-400);font-size:12px">Memuat...</div>
+          </div>
+        </div>
+
+        <!-- BLOCKCHAIN STRIP -->
+        <div class="b-c12 bc-strip">
+          <div class="bc-strip-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="9" height="9" rx="1"/><rect x="13" y="2" width="9" height="9" rx="1"/><rect x="2" y="13" width="9" height="9" rx="1"/><rect x="13" y="13" width="9" height="9" rx="1"/></svg>
+          </div>
+          <div style="flex:1">
+            <div class="bc-strip-title">Integritas Blockchain Aktif</div>
+            <div class="bc-strip-sub">Sistem memvalidasi rantai blok SHA-256 secara real-time. Setiap anomali tercatat dan dapat diinvestigasi melalui halaman Monitoring.</div>
+          </div>
+          <div class="bc-strip-badge">● AKTIF</div>
+        </div>
+
+      </div><!-- /bento-grid -->
+    </div>
+  </div>
+</div>
+
+<script src="../js/auth.js"></script>
+<script src="../js/admin-app.js"></script>
+<script>
+async function initDashboardAdmin() {
+  const session = requireAuth('admin');
+  if (!session) return;
+  initAdminSidebar('dashboard');
+  renderTopbarUser(session);
+
+  // Greeting
+  const namaDepan = session.namaLengkap?.split(' ')[0] || session.username;
+  document.getElementById('sapa-nama').textContent = namaDepan;
+  const el = document.getElementById('greeting-date');
+  if (el) {
+    const now = new Date();
+    el.textContent = now.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'})
+      + ' · ' + now.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}) + ' WIB';
+  }
+
+  // Ambil data dashboard
+  const res = await adminFetch('/admin/dashboard');
+  if (!res.ok) return;
+  const d = res.data;
+
+  // Stat cards
+  document.getElementById('sc-staf').textContent = d.totalStaf;
+  document.getElementById('sc-pemohon').textContent = d.totalPemohon;
+  document.getElementById('sc-permohonan').textContent = d.totalPermohonan;
+  document.getElementById('sc-blok').textContent = d.totalBlok;
+
+  // Greeting badges
+  const wrap = document.getElementById('greeting-badges');
+  if (wrap) {
+    wrap.innerHTML =
+      `<span class="dash-badge-info">👤 ${d.totalStaf} staf</span>`+
+      `<span class="dash-badge-info">📋 ${d.totalPermohonan} permohonan</span>`+
+      `<span class="dash-badge-info">⛓ ${d.totalBlok} blok</span>`;
+  }
+
+  renderBarUser(d.userPerBulan || []);
+  renderRoleDist(d.userPerRole || {}, d.totalUser || 0);
+  renderHealth();
+  renderLogRecent();
+}
+
+function renderBarUser(data) {
+  const container = document.getElementById('bar-user');
+  if (!data.length) {
+    container.innerHTML = '<div style="color:var(--gray-400);font-size:12px;padding:20px">Belum ada data.</div>';
+    return;
+  }
+  const max = Math.max(...data.map(d => d.total), 1);
+  const bulanNama = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+  container.innerHTML = data.map(d => {
+    const pct = d.total > 0 ? Math.max(Math.round((d.total / max) * 100), 6) : 0;
+    return `<div class="bar-col">
+      <div class="bar-val">${d.total}</div>
+      ${d.total > 0
+        ? `<div class="bar-fill" style="height:${pct}%"></div>`
+        : `<div class="bar-fill" style="height:2px;background:var(--gray-200)"></div>`
+      }
+      <div class="bar-lbl">${bulanNama[(d.bulan-1)]}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderRoleDist(perRole, total) {
+  const container = document.getElementById('role-dist');
+  const roles   = ['verifikator','timteknis','koordinator','sekretaris','kepala_dinas','pemohon'];
+  const colors  = { verifikator:'#0e7490', timteknis:'#047857', koordinator:'#6d28d9', sekretaris:'#be185d', kepala_dinas:'#b8860b', pemohon:'#1d4ed8' };
+  const labels  = { verifikator:'Verifikator', timteknis:'Tim Teknis', koordinator:'Koordinator', sekretaris:'Sekretaris', kepala_dinas:'Kepala Dinas', pemohon:'Pemohon' };
+
+  container.innerHTML = roles.map(role => {
+    const n   = perRole[role] || 0;
+    const pct = total > 0 ? Math.round((n / total) * 100) : 0;
+    return `<div class="role-item">
+      <div class="role-name">${labels[role]}</div>
+      <div class="role-bar-bg"><div class="role-bar-fill" style="width:${pct}%;background:${colors[role]}"></div></div>
+      <div class="role-count">${n}</div>
+    </div>`;
+  }).join('');
+}
+
+async function renderHealth() {
+  const container = document.getElementById('system-health');
+  let invalidList = [], totalPermohonan = 0;
+  try {
+    const res = await adminFetch('/blockchain/validate');
+    invalidList      = res.invalid || [];
+    totalPermohonan  = res.total   || 0;
+  } catch(e) {
+    container.innerHTML = '<div style="color:#dc2626;font-size:12px;padding:8px 0">Gagal memuat data blockchain.</div>';
+    return;
+  }
+  const totalInvalid = invalidList.length;
+  const totalValid   = Math.max(0, totalPermohonan - totalInvalid);
+  container.innerHTML =
+    `<div class="health-item">
+      <div class="health-icon" style="background:#f0fdf4">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg>
+      </div>
+      <div><div class="health-label">Permohonan Valid</div><div class="health-val" style="color:#16a34a">${totalValid} permohonan</div></div>
+    </div>
+    <div class="health-item">
+      <div class="health-icon" style="background:${totalInvalid>0?'#fef2f2':'#f0fdf4'}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="${totalInvalid>0?'#dc2626':'#16a34a'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      </div>
+      <div><div class="health-label">Terdeteksi Tidak Valid</div>
+        <div class="health-val" style="color:${totalInvalid>0?'#dc2626':'#16a34a'}">${totalInvalid} permohonan ${totalInvalid>0?'⚠️':'✅'}</div>
+      </div>
+    </div>
+    <div class="health-item">
+      <div class="health-icon" style="background:#fefce8">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#a16207" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="9" height="9" rx="1"/><rect x="13" y="2" width="9" height="9" rx="1"/><rect x="2" y="13" width="9" height="9" rx="1"/><rect x="13" y="13" width="9" height="9" rx="1"/></svg>
+      </div>
+      <div><div class="health-label">Total Blok Chain</div><div class="health-val" style="color:#a16207" id="health-blok">—</div></div>
+    </div>`;
+  const sb = document.getElementById('sc-blok');
+  const hb = document.getElementById('health-blok');
+  if (sb && hb) hb.textContent = sb.textContent + ' blok';
+}
+
+async function renderLogRecent() {
+  const container = document.getElementById('log-recent');
+  const res = await adminFetch('/admin/log');
+  if (!res.ok) return;
+  const logs = (res.data || []).slice(0, 5);
+  if (!logs.length) {
+    container.innerHTML = '<div style="text-align:center;padding:24px;color:var(--gray-400);font-size:12px">Belum ada aktivitas.</div>';
+    return;
+  }
+  container.innerHTML = logs.map(l =>
+    `<div class="log-item">
+      <div class="log-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      </div>
+      <div style="flex:1">
+        <div class="log-user">${l.user ? l.user.name : '—'}</div>
+        <div class="log-aksi">${l.aksi}</div>
+      </div>
+      <div class="log-time">${formatTglAdmin(l.created_at)}</div>
+    </div>`
+  ).join('');
+}
+
+initDashboardAdmin();
+</script>
+</body>
+</html>

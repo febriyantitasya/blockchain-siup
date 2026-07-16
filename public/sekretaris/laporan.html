@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Laporan Rekap — Sekretaris SIUP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/variables.css"/>
+  <link rel="stylesheet" href="../css/global.css"/>
+  <link rel="stylesheet" href="../css/sekretaris.css"/>
+  <style>
+    /* Layout 2 kolom */
+    .lap-layout {
+      display:grid;
+      grid-template-columns:1fr 260px;
+      gap:14px;
+      align-items:start;
+    }
+    @media(max-width:1100px){.lap-layout{grid-template-columns:1fr;}}
+    .lap-sidebar { position:sticky; top:calc(var(--topbar-h)+16px); display:flex; flex-direction:column; gap:14px; }
+
+    /* Stat cards */
+    .stat-row { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:18px; }
+    @media(max-width:900px){.stat-row{grid-template-columns:repeat(2,1fr);}}
+    .slap-card {
+      background:#fff; border:1px solid var(--gray-200); border-radius:14px;
+      padding:16px 18px; box-shadow:0 1px 4px rgba(0,0,0,.04);
+      cursor:pointer; transition:all .15s; position:relative; overflow:hidden;
+      border-left:4px solid var(--gray-200);
+    }
+    .slap-card.pink   { border-left-color:var(--c-sekretaris); }
+    .slap-card.green  { border-left-color:#16a34a; }
+    .slap-card.red    { border-left-color:#dc2626; }
+    .slap-card.orange { border-left-color:#d97706; }
+    .slap-card:hover { transform:translateY(-2px); box-shadow:0 6px 16px rgba(0,0,0,.08); }
+    .slap-card.active { box-shadow:0 0 0 2px var(--c-sekretaris); }
+    .slap-num { font-family:var(--font-display); font-size:30px; font-weight:800; color:var(--navy); line-height:1; margin-bottom:4px; margin-top:10px; }
+    .slap-lbl { font-size:11px; color:var(--gray-500); font-weight:500; }
+    .slap-icon { width:34px; height:34px; border-radius:9px; display:flex; align-items:center; justify-content:center; }
+    .slap-icon svg { width:16px; height:16px; }
+
+    /* Chart */
+    .lap-card { background:#fff; border:1px solid var(--gray-200); border-radius:14px; overflow:hidden; margin-bottom:14px; box-shadow:0 1px 4px rgba(0,0,0,.04); }
+    .lap-card:last-child { margin-bottom:0; }
+    .lap-card-title { font-family:var(--font-display); font-size:13px; font-weight:700; color:var(--navy); display:flex; align-items:center; gap:7px; }
+    .lap-card-title svg { width:13px; height:13px; }
+    .lap-card-header { display:flex; align-items:center; justify-content:space-between; padding:13px 18px; border-bottom:1.5px solid var(--gray-100); background:#fafbfc; flex-wrap:wrap; gap:8px; }
+    .lap-card-body { padding:16px 18px; }
+    .chart-legend { display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+    .chart-legend-item { display:flex; align-items:center; gap:5px; font-size:11px; color:var(--gray-600); }
+    .chart-legend-dot { width:8px; height:8px; border-radius:2px; flex-shrink:0; }
+
+    /* Bar chart */
+    .bar-chart { display:flex; align-items:flex-end; gap:6px; height:120px; padding-bottom:22px; position:relative; }
+    .bar-chart::after { content:''; position:absolute; bottom:22px; left:0; right:0; height:1px; background:var(--gray-100); }
+    .bar-group { display:flex; flex-direction:column; align-items:center; gap:4px; flex:1; }
+    .bar-wrap { display:flex; gap:2px; align-items:flex-end; height:90px; }
+    .bar { flex:1; border-radius:4px 4px 0 0; min-width:10px; position:relative; cursor:pointer; transition:opacity .15s; }
+    .bar:hover { opacity:.75; }
+    .bar-label { font-size:9.5px; color:var(--gray-400); text-align:center; white-space:nowrap; }
+
+    /* Activity */
+    .act-item { display:flex; align-items:flex-start; gap:10px; padding:10px 0; border-bottom:1px solid #f8fafc; position:relative; }
+    .act-item:last-child { border-bottom:none; }
+    .act-item::before { content:''; position:absolute; left:0; top:0; bottom:0; width:3px; border-radius:0; }
+    .act-item[data-type="HEAD_DECISION"]::before         { background:var(--gold); }
+    .act-item[data-type="SECRETARY_DECISION"]::before   { background:var(--c-sekretaris); }
+    .act-item[data-type="COORDINATOR_DECISION"]::before { background:#6d28d9; }
+    .act-item[data-type="VERIFICATION_DECISION"]::before{ background:#0e7490; }
+    .act-item[data-type="FIELD_SURVEY"]::before         { background:#047857; }
+    .act-icon { width:30px; height:30px; border-radius:8px; flex-shrink:0; display:flex; align-items:center; justify-content:center; margin-left:10px; }
+    .act-icon svg { width:13px; height:13px; }
+    .act-title { font-size:12.5px; font-weight:700; color:var(--gray-800); font-family:var(--font-display); }
+    .act-meta  { font-size:11px; color:var(--gray-500); margin-top:2px; }
+    .act-badge { font-size:10px; font-weight:700; padding:2px 8px; border-radius:99px; white-space:nowrap; flex-shrink:0; font-family:var(--font-display); margin-right:0; }
+
+    /* Donut */
+    .donut-wrap-sm { position:relative; width:72px; height:72px; }
+    .donut-wrap-sm svg { width:72px; height:72px; }
+    .donut-center-sm { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+    .donut-val-sm { font-family:var(--font-display); font-size:13px; font-weight:800; color:var(--navy); }
+    .donut-lbl-sm { font-size:8px; color:var(--gray-400); }
+
+    /* Summary */
+    .sum-item { display:flex; align-items:center; justify-content:space-between; padding:10px 12px; background:var(--gray-50); border-radius:10px; border:1px solid var(--gray-100); cursor:pointer; transition:all .15s; }
+    .sum-item:hover { background:#fdf2f8; border-color:#fbcfe8; }
+    .sum-item + .sum-item { margin-top:8px; }
+    .sum-left { display:flex; align-items:center; gap:8px; }
+    .sum-icon { width:26px; height:26px; border-radius:7px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+    .sum-icon svg { width:12px; height:12px; }
+    .sum-lbl { font-size:11.5px; color:var(--gray-700); font-weight:500; }
+    .sum-bar-wrap { height:3px; background:var(--gray-200); border-radius:2px; margin-top:3px; width:80px; }
+    .sum-bar { height:100%; border-radius:2px; transition:width .6s; }
+    .sum-val { font-family:var(--font-display); font-size:15px; font-weight:800; color:var(--navy); }
+
+    /* Filter badge */
+    .filter-badge { display:none; padding:2px 9px; border-radius:99px; font-size:11px; font-weight:700; background:var(--c-sekretaris); color:#fff; }
+    .filter-badge.show { display:inline-block; }
+  
+    /* Modal detail alur */
+    .alur-overlay {
+      position:fixed; inset:0; background:rgba(10,22,40,.55);
+      z-index:1000; display:flex; align-items:center; justify-content:center;
+      padding:20px; opacity:0; pointer-events:none;
+      transition:opacity .2s ease; backdrop-filter:blur(4px);
+    }
+    .alur-overlay.show { opacity:1; pointer-events:all; }
+    .alur-box {
+      background:#fff; border-radius:16px; width:100%; max-width:560px;
+      max-height:88vh; overflow-y:auto;
+      box-shadow:0 24px 60px rgba(0,0,0,.18);
+      transform:translateY(16px); transition:transform .22s ease;
+    }
+    .alur-overlay.show .alur-box { transform:translateY(0); }
+    .alur-head {
+      padding:18px 22px 14px; border-bottom:1px solid var(--gray-100);
+      display:flex; align-items:flex-start; justify-content:space-between;
+      gap:12px; position:sticky; top:0; background:#fff;
+      border-radius:16px 16px 0 0; z-index:1;
+    }
+    .alur-close {
+      width:28px; height:28px; border-radius:7px; background:var(--gray-100);
+      border:none; color:var(--gray-500); cursor:pointer;
+      display:flex; align-items:center; justify-content:center; flex-shrink:0;
+    }
+    .alur-close svg { width:13px; height:13px; }
+    .alur-body { padding:20px 22px; }
+    .alur-step {
+      display:flex; gap:12px; padding-bottom:16px;
+      position:relative;
+    }
+    .alur-step:not(:last-child)::before {
+      content:''; position:absolute;
+      left:14px; top:28px; bottom:0; width:1.5px;
+      background:var(--gray-200);
+    }
+    .alur-dot {
+      width:28px; height:28px; border-radius:50%; flex-shrink:0;
+      display:flex; align-items:center; justify-content:center;
+      border:2px solid var(--gray-200); background:#fff; z-index:1;
+    }
+    .alur-dot svg { width:12px; height:12px; }
+    .alur-dot.done    { background:var(--success-bg); border-color:var(--success-bdr); }
+    .alur-dot.done svg { color:var(--success); }
+    .alur-dot.tolak   { background:var(--danger-bg);  border-color:var(--danger-bdr); }
+    .alur-dot.tolak svg { color:var(--danger); }
+    .alur-dot.pending { background:#fffbeb; border-color:#fde68a; }
+    .alur-dot.pending svg { color:#d97706; }
+    .alur-content { flex:1; padding-top:2px; }
+    .alur-step-title { font-size:12.5px; font-weight:700; color:var(--gray-800); margin-bottom:2px; }
+    .alur-step-meta  { font-size:11px; color:var(--gray-400); margin-bottom:6px; }
+    .alur-catatan {
+      font-size:12px; color:var(--gray-700); background:var(--gray-50);
+      border:1px solid var(--gray-200); border-radius:8px;
+      padding:8px 12px; line-height:1.6;
+    }
+    .alur-badge {
+      display:inline-flex; align-items:center; gap:4px;
+      padding:2px 8px; border-radius:99px;
+      font-size:10px; font-weight:700; margin-bottom:6px;
+    }
+    .tr-alur { cursor:pointer; }
+    .tr-alur:hover td { background:#fdf2f8!important; }
+
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <div id="sidebar"></div>
+  <div class="main-area">
+    <div class="topbar">
+      <div class="topbar-left">
+        <h1 id="topbar-title">Laporan Rekap</h1>
+        <div class="breadcrumb" id="breadcrumb">Sekretaris / Laporan Rekap</div>
+      </div>
+      <div class="topbar-right" id="topbar-user"></div>
+    </div>
+    <div class="page-content">
+
+      <!-- Header -->
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:20px;flex-wrap:wrap">
+        <div>
+          <h2 style="font-family:var(--font-display);font-size:18px;font-weight:800;color:var(--navy);margin-bottom:3px">Laporan Rekap Permohonan</h2>
+          <p style="font-size:12.5px;color:var(--gray-500)">Ringkasan dan statistik seluruh permohonan SIUP yang telah diproses.</p>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px;flex-shrink:0">
+          <div id="greeting-date" class="greeting-date" style="text-align:right;font-size:12px;color:var(--gray-500)"></div>
+          <div style="display:flex;gap:8px">
+            <button onclick="exportExcel()" class="btn btn-outline btn-sm">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+              Excel
+            </button>
+            <button onclick="exportPDF()" class="btn btn-primary btn-sm" style="background:var(--c-sekretaris);border-color:var(--c-sekretaris)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+              PDF
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 Stat      <!-- 4 Stat Cards -->
+      <div class="stat-row">
+        <div class="slap-card pink" onclick="filterTabel('semua')">
+          <div class="slap-icon" style="background:#fdf2f8"><svg viewBox="0 0 24 24" fill="none" stroke="var(--c-sekretaris)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+          <div class="slap-num" id="lap-total" style="color:var(--c-sekretaris)">0</div>
+          <div class="slap-lbl">Total Permohonan</div>
+        </div>
+        <div class="slap-card green" onclick="filterTabel('setuju')">
+          <div class="slap-icon" style="background:#f0fdf4"><svg viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+          <div class="slap-num" id="lap-setuju" style="color:#16a34a">0</div>
+          <div class="slap-lbl">Disetujui ke Kadis</div>
+        </div>
+        <div class="slap-card red" onclick="filterTabel('tolak')">
+          <div class="slap-icon" style="background:#fef2f2"><svg viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg></div>
+          <div class="slap-num" id="lap-tolak" style="color:#dc2626">0</div>
+          <div class="slap-lbl">Ditolak</div>
+        </div>
+        <div class="slap-card orange" onclick="filterTabel('proses')">
+          <div class="slap-icon" style="background:#fffbeb"><svg viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+          <div class="slap-num" id="lap-proses" style="color:#d97706">0</div>
+          <div class="slap-lbl">Sedang Diproses</div>
+        </div>
+      </div>
+
+      <!-- 2 Kolom Layout -->
+      <div class="lap-layout">
+
+        <!-- KIRI: Chart + Aktivitas Terbaru + Data Permohonan -->
+        <div>
+
+          <!-- Aktivitas Permohonan (Bar Chart) -->
+          <div class="lap-card">
+            <div class="lap-card-header">
+              <div class="lap-card-title">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                Aktivitas Permohonan
+              </div>
+              <div class="chart-legend">
+                <div class="chart-legend-item"><div class="chart-legend-dot" style="background:var(--c-sekretaris);opacity:.4"></div>Masuk</div>
+                <div class="chart-legend-item"><div class="chart-legend-dot" style="background:#16a34a"></div>Disetujui</div>
+                <div class="chart-legend-item"><div class="chart-legend-dot" style="background:#dc2626"></div>Ditolak</div>
+              </div>
+            </div>
+            <div class="lap-card-body"><div class="bar-chart" id="bar-chart"></div></div>
+          </div>
+
+          <!-- Aktivitas Terbaru -->
+          <div class="lap-card">
+            <div class="lap-card-header">
+              <div class="lap-card-title">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/><path d="M12 7v5l4 2"/></svg>
+                Aktivitas Terbaru
+              </div>
+              <a href="daftar.html" class="btn btn-outline btn-sm" style="font-size:11px;color:var(--c-sekretaris);border-color:#fbcfe8">Lihat Semua →</a>
+            </div>
+            <div id="activity-list" style="padding:4px 0">
+              <div style="text-align:center;padding:20px;color:var(--gray-400);font-size:12px">Belum ada aktivitas</div>
+            </div>
+          </div>
+
+          <!-- Data Permohonan Lengkap -->
+          <div class="lap-card">
+            <div class="lap-card-header">
+              <div style="display:flex;align-items:center;gap:8px">
+                <div class="lap-card-title">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                  Data Permohonan Lengkap
+                </div>
+                <span class="filter-badge" id="filter-badge"></span>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px">
+                <span id="tbl-info" style="font-size:11px;color:var(--gray-400)"></span>
+                <button onclick="filterTabel('semua')" id="btn-reset-filter" class="btn btn-ghost btn-sm" style="display:none">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:12px;height:12px"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                  Reset
+                </button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table id="tbl-laporan">
+                <thead>
+                  <tr>
+                    <th>No. Registrasi</th>
+                    <th>Pemohon</th>
+                    <th>Nama Usaha</th>
+                    <th>Jenis Usaha</th>
+                    <th>Tgl. Masuk</th>
+                    <th>Keputusan</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="tbl-laporan-body">
+                  <tr><td colspan="7" style="text-align:center;padding:24px;color:var(--gray-400)">Memuat data...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        </div><!-- /kiri -->
+
+        <!-- KANAN: Distribusi Status + Ringkasan Proses -->
+        <div class="lap-sidebar">
+
+          <!-- Distribusi Status -->
+          <div class="lap-card">
+            <div class="lap-card-header">
+              <div class="lap-card-title">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a10 10 0 0 1 10 10"/></svg>
+                Distribusi Status
+              </div>
+            </div>
+            <div class="lap-card-body">
+            <div style="display:flex;align-items:center;gap:16px;margin-bottom:4px">
+              <div class="donut-wrap-sm">
+                <svg viewBox="0 0 72 72">
+                  <circle cx="36" cy="36" r="27" fill="none" stroke="#f1f5f9" stroke-width="9"/>
+                  <circle cx="36" cy="36" r="27" fill="none" stroke="#d97706" stroke-width="9"
+                    stroke-dasharray="0 169.6" stroke-linecap="round"
+                    transform="rotate(-90 36 36)" id="donut-proses" style="transition:stroke-dasharray .6s"/>
+                  <circle cx="36" cy="36" r="27" fill="none" stroke="var(--c-sekretaris)" stroke-width="9"
+                    stroke-dasharray="0 169.6" stroke-linecap="round"
+                    transform="rotate(-90 36 36)" id="donut-setuju" style="transition:stroke-dasharray .6s"/>
+                  <circle cx="36" cy="36" r="27" fill="none" stroke="#dc2626" stroke-width="9"
+                    stroke-dasharray="0 169.6" stroke-linecap="round"
+                    transform="rotate(-90 36 36)" id="donut-tolak" style="transition:stroke-dasharray .6s"/>
+                </svg>
+                <div class="donut-center-sm">
+                  <div class="donut-val-sm" id="donut-total">0</div>
+                  <div class="donut-lbl-sm">Total</div>
+                </div>
+              </div>
+              <div style="flex:1;display:flex;flex-direction:column;gap:7px">
+                <div style="display:flex;align-items:center;gap:6px">
+                  <div style="width:8px;height:8px;border-radius:2px;background:var(--c-sekretaris)"></div>
+                  <span style="font-size:11.5px;color:var(--gray-600);flex:1">Disetujui</span>
+                  <span style="font-size:12px;font-weight:700;color:var(--navy)" id="dval-setuju">0</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:6px">
+                  <div style="width:8px;height:8px;border-radius:2px;background:#dc2626"></div>
+                  <span style="font-size:11.5px;color:var(--gray-600);flex:1">Ditolak</span>
+                  <span style="font-size:12px;font-weight:700;color:var(--navy)" id="dval-tolak">0</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:6px">
+                  <div style="width:8px;height:8px;border-radius:2px;background:#d97706"></div>
+                  <span style="font-size:11.5px;color:var(--gray-600);flex:1">Sedang Proses</span>
+                  <span style="font-size:12px;font-weight:700;color:#d97706" id="dval-proses">0</span>
+                </div>
+              </div>
+            </div>
+          </div></div>
+
+          <!-- Ringkasan Proses -->
+          <div class="lap-card">
+            <div class="lap-card-header">
+              <div class="lap-card-title">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                Ringkasan Proses
+              </div>
+            </div>
+            <div class="lap-card-body">
+            <div class="sum-item" onclick="filterTabel('semua')">
+              <div class="sum-left">
+                <div class="sum-icon" style="background:#fdf2f8"><svg viewBox="0 0 24 24" fill="none" stroke="var(--c-sekretaris)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/></svg></div>
+                <div>
+                  <div class="sum-lbl">Total Masuk</div>
+                  <div class="sum-bar-wrap"><div class="sum-bar" id="sbar-total" style="background:var(--c-sekretaris);width:100%"></div></div>
+                </div>
+              </div>
+              <div class="sum-val" id="sval-total">0</div>
+            </div>
+            <div class="sum-item" onclick="filterTabel('setuju')" style="margin-top:8px">
+              <div class="sum-left">
+                <div class="sum-icon" style="background:#f0fdf4"><svg viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+                <div>
+                  <div class="sum-lbl">Disetujui</div>
+                  <div class="sum-bar-wrap"><div class="sum-bar" id="sbar-setuju" style="background:#16a34a;width:0%"></div></div>
+                </div>
+              </div>
+              <div class="sum-val" id="sval-setuju" style="color:#16a34a">0</div>
+            </div>
+            <div class="sum-item" onclick="filterTabel('tolak')" style="margin-top:8px">
+              <div class="sum-left">
+                <div class="sum-icon" style="background:#fef2f2"><svg viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg></div>
+                <div>
+                  <div class="sum-lbl">Ditolak</div>
+                  <div class="sum-bar-wrap"><div class="sum-bar" id="sbar-tolak" style="background:#dc2626;width:0%"></div></div>
+                </div>
+              </div>
+              <div class="sum-val" id="sval-tolak" style="color:#dc2626">0</div>
+            </div>
+            <div class="sum-item" onclick="filterTabel('proses')" style="margin-top:8px">
+              <div class="sum-left">
+                <div class="sum-icon" style="background:#fffbeb"><svg viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+                <div>
+                  <div class="sum-lbl">Sedang Diproses</div>
+                  <div class="sum-bar-wrap"><div class="sum-bar" id="sbar-proses" style="background:#d97706;width:0%"></div></div>
+                </div>
+              </div>
+              <div class="sum-val" id="sval-proses" style="color:#d97706">0</div>
+            </div>
+            <div class="info-box info" style="margin-top:12px;margin-bottom:0">
+              <span class="ib-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="9" height="9" rx="1"/><rect x="13" y="2" width="9" height="9" rx="1"/><rect x="2" y="13" width="9" height="9" rx="1"/><rect x="13" y="13" width="9" height="9" rx="1"/></svg></span>
+              <span style="font-size:11px">Data dari <strong>blockchain</strong> — tidak dapat dimanipulasi.</span>
+            </div>
+          </div></div>
+
+        </div><!-- /kanan -->
+
+      </div><!-- /layout -->
+
+    </div>
+  </div>
+</div>
+
+<!-- Modal Detail Alur -->
+<div class="alur-overlay" id="alur-overlay" onclick="tutupAlur(event)">
+  <div class="alur-box">
+    <div class="alur-head">
+      <div>
+        <div style="font-family:var(--font-mono);font-size:11px;font-weight:700;color:var(--c-sekretaris);margin-bottom:3px" id="alur-noreg">—</div>
+        <div style="font-family:var(--font-display);font-size:15px;font-weight:800;color:var(--navy)" id="alur-usaha">—</div>
+      </div>
+      <button class="alur-close" onclick="document.getElementById('alur-overlay').classList.remove('show');document.body.style.overflow=''">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="alur-body">
+      <div id="alur-status-wrap" style="margin-bottom:16px"></div>
+      <div id="alur-steps"></div>
+    </div>
+  </div>
+</div>
+
+<script src="../js/auth.js"></script>
+<script src="../js/blockchain.js"></script>
+<script src="../js/sekretaris-app.js"></script>
+<script>
+// ── Render Laporan ──
+function renderLaporanSekretaris(chain, session) {
+  // Semua permohonan di sistem
+  const noRegs = getSemuaNoReg(chain).filter(nr =>
+    chain.some(b => b.data.noReg===nr && b.data.type===BLOCK_TYPE.PERMIT_APPLICATION)
+  );
+
+  let total=0, approved=0, rejected=0, proses=0;
+  noRegs.forEach(nr => {
+    const s = getStatusTerkini(chain, nr); total++;
+    if(s==='APPROVED') approved++;
+    else if(['REJECTED','PENDING_KEPUTUSAN'].includes(s)) rejected++;
+    else proses++;
+  });
+
+  // Greeting date
+  const el=document.getElementById('greeting-date');
+  if(el){ const now=new Date(); el.innerHTML=now.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'<br>'+now.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})+' WIB'; }
+
+  // Stat cards
+  setEl('lap-total',   total);
+  setEl('lap-setuju',  approved);
+  setEl('lap-tolak',   rejected);
+  setEl('lap-proses',  proses);
+  setEl('sval-total',  total);
+  setEl('sval-setuju', approved);
+  setEl('sval-tolak',  rejected);
+  setEl('sval-proses', proses);
+  setEl('donut-total', total);
+  setEl('dval-setuju', approved);
+  setEl('dval-tolak',  rejected);
+  setEl('dval-proses', proses);
+
+  const pct = n => total>0 ? Math.round(n/total*100) : 0;
+  setTimeout(()=>{
+    const bs=document.getElementById('sbar-setuju'); if(bs) bs.style.width=pct(approved)+'%';
+    const bt=document.getElementById('sbar-tolak');  if(bt) bt.style.width=pct(rejected)+'%';
+    const bp=document.getElementById('sbar-proses'); if(bp) bp.style.width=pct(proses)+'%';
+    const circ=169.6;
+    const pP=(proses/Math.max(total,1))*circ;
+    const pS=(approved/Math.max(total,1))*circ;
+    const pT=(rejected/Math.max(total,1))*circ;
+    const dp=document.getElementById('donut-proses');
+    const ds=document.getElementById('donut-setuju');
+    const dt=document.getElementById('donut-tolak');
+    if(dp){ dp.setAttribute('stroke-dasharray',pP+' '+(circ-pP)); }
+    if(ds){ ds.setAttribute('stroke-dasharray',pS+' '+(circ-pS)); ds.setAttribute('transform',`rotate(${-90+(pP/circ)*360} 36 36)`); }
+    if(dt){ dt.setAttribute('stroke-dasharray',pT+' '+(circ-pT)); dt.setAttribute('transform',`rotate(${-90+((pP+pS)/circ)*360} 36 36)`); }
+  },200);
+
+  // Bar chart 6 bulan rolling
+  const bln=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+  const now=new Date(); const chartData=[];
+  for(let i=5;i>=0;i--){
+    const d=new Date(now.getFullYear(),now.getMonth()-i,1);
+    const b=d.getMonth(),t=d.getFullYear(); let m=0,s=0,tl=0;
+    noRegs.forEach(nr=>{
+      const blok=getBlokPertama(chain,nr); if(!blok) return;
+      const bd=new Date(blok.timestamp);
+      if(bd.getMonth()===b&&bd.getFullYear()===t){
+        m++;
+        const st=getStatusTerkini(chain,nr);
+        if(st==='APPROVED') s++;
+        else if(['REJECTED','PENDING_KEPUTUSAN'].includes(st)) tl++;
+      }
+    });
+    chartData.push({label:bln[b],masuk:m,setuju:s,tolak:tl});
+  }
+  const maxV=Math.max(...chartData.map(d=>Math.max(d.masuk,d.setuju,d.tolak)),1);
+  const bc=document.getElementById('bar-chart');
+  if(bc) bc.innerHTML=chartData.map(d=>{
+    const hM=Math.round((d.masuk/maxV)*85),hS=Math.round((d.setuju/maxV)*85),hT=Math.round((d.tolak/maxV)*85);
+    return `<div class="bar-group">
+      <div class="bar-wrap">
+        <div class="bar" style="background:var(--c-sekretaris);opacity:.25;height:${hM}px" title="Masuk:${d.masuk}"></div>
+        <div class="bar" style="background:#16a34a;height:${hS}px" title="APPROVED:${d.setuju}"></div>
+        <div class="bar" style="background:#dc2626;height:${hT}px" title="Ditolak:${d.tolak}"></div>
+      </div>
+      <div class="bar-label">${d.label}</div>
+    </div>`;
+  }).join('');
+
+  // Aktivitas terbaru - semua keputusan semua aktor
+  const aktorInfo = {
+    VERIFICATION_DECISION: { label:'Verifikator', color:'#0e7490',  bg:'#f0fdfe',
+      getKep: b => { const k=b.data.keputusan; return k==='LOLOS'?'Lolos':k==='TOLAK'?'Tolak':k==='DIKEMBALIKAN'?'Dikembalikan':'—'; } },
+    FIELD_SURVEY:          { label:'Tim Teknis',  color:'#047857',  bg:'#f0fdf4',
+      getKep: b => b.data.kondisiLokasi ? 'Survei Selesai' : 'Disurvei' },
+    COORDINATOR_DECISION:  { label:'Koordinator', color:'#6d28d9',  bg:'#f5f3ff',
+      getKep: b => b.data.keputusan==='SETUJU'?'Disetujui':'Ditolak' },
+    SECRETARY_DECISION:    { label:'Sekretaris',  color:'#be185d',  bg:'#fdf2f8',
+      getKep: b => b.data.keputusan==='SETUJU'?'Diteruskan ke Kadis':'Ditolak' },
+    HEAD_DECISION:         { label:'Kepala Dinas',color:'#b8860b',  bg:'#fefce8',
+      getKep: b => b.data.keputusan==='APPROVED'?'SIUP Diterbitkan':'Ditolak' },
+  };
+
+  const positif = ['Lolos','Layak','Disetujui','Diteruskan ke Kadis','SIUP Diterbitkan'];
+  const negatif = ['Tolak','Ditolak','Tidak Layak'];
+
+  const acts = chain
+    .filter(b => aktorInfo[b.data.type])
+    .sort((a,b)=>new Date(b.timestamp)-new Date(a.timestamp))
+    .slice(0,8);
+
+  const al=document.getElementById('activity-list');
+  if(al){
+    if(!acts.length){
+      al.innerHTML='<div style="text-align:center;padding:20px;color:var(--gray-400);font-size:12px">Belum ada aktivitas</div>';
+    } else {
+      al.innerHTML=acts.map(b=>{
+        const info  = aktorInfo[b.data.type];
+        const kep   = info.getKep(b);
+        const isOk  = positif.includes(kep);
+        const isTl  = negatif.includes(kep);
+        const dotC  = isOk?'#16a34a':isTl?'#dc2626':'#d97706';
+        const dotBg = isOk?'#f0fdf4':isTl?'#fef2f2':'#fffbeb';
+        const blok  = getBlokPertama(chain, b.data.noReg);
+        return `<div class="act-item" data-type="${b.data.type}">
+          <div class="act-icon" style="background:${info.bg};margin-left:10px">
+            <svg viewBox="0 0 24 24" fill="none" stroke="${info.color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+            </svg>
+          </div>
+          <div style="flex:1;min-width:0">
+            <div class="act-title" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:var(--font-display)">${blok?.data?.namaUsaha||'—'}</div>
+            <div class="act-meta">
+              <span style="font-weight:600;color:${info.color}">${info.label}</span>
+              · ${b.data.noReg} · ${formatDateTime(b.timestamp)}
+            </div>
+          </div>
+          <span class="act-badge" style="background:${dotBg};color:${dotC};border:1px solid ${dotC}30;flex-shrink:0">
+            ${kep}
+          </span>
+        </div>`;
+      }).join('');
+    }
+  }
+
+  // Render tabel semua permohonan
+  renderTabelLaporan(getRawData(noRegs));
+}
+
+// ── Data helper ──
+function getRawData(noRegs) {
+  if(!noRegs) noRegs = getSemuaNoReg(chain).filter(nr =>
+    chain.some(b => b.data.noReg===nr && b.data.type===BLOCK_TYPE.PERMIT_APPLICATION)
+  );
+  return noRegs.map(nr => {
+    const blok   = getBlokPertama(chain, nr);
+    const d      = blok?.data||{};
+    const status = getStatusTerkini(chain, nr);
+    // Cari keputusan sekretaris
+    const kepSekre = chain.find(b=>b.data.noReg===nr&&b.data.type==='SECRETARY_DECISION');
+    return {
+      noreg: nr, nama:d.namaPemohon||'—', usaha:d.namaUsaha||'—',
+      jenis:d.jenisUsaha||'—', tgl:formatTgl(blok?.timestamp),
+      keputusan: kepSekre?.data?.keputusan||'—',
+      status: status,
+    };
+  });
+}
+
+// ── Render tabel ──
+function renderTabelLaporan(rows) {
+  const tbody=document.getElementById('tbl-laporan-body');
+  const info =document.getElementById('tbl-info');
+  if(!tbody) return;
+  if(info) info.textContent=rows.length+' data';
+  if(!rows.length){
+    tbody.innerHTML='<tr><td colspan="7" style="text-align:center;padding:20px;color:var(--gray-400);font-size:12px">Tidak ada data</td></tr>';
+    return;
+  }
+  const statusColor = s => {
+    if(s==='APPROVED') return ['#16a34a','var(--success-bg)'];
+    if(['REJECTED','PENDING_KEPUTUSAN'].includes(s)) return ['#dc2626','var(--danger-bg)'];
+    if(s==='PROSES_ADMINISTRASI') return ['var(--c-sekretaris)','#fdf2f8'];
+    return ['#d97706','#fffbeb'];
+  };
+  tbody.innerHTML = rows.map(r => {
+    const [c,bg] = statusColor(r.status);
+    return `<tr class="tr-alur" onclick="bukaAlur('${r.noreg}')">
+      <td class="td-mono">${r.noreg}</td>
+      <td style="font-size:12.5px;font-weight:500">${r.nama}</td>
+      <td style="font-size:12.5px">${r.usaha}</td>
+      <td style="font-size:12px;color:var(--gray-600)">${r.jenis}</td>
+      <td style="font-size:12px;color:var(--gray-500);white-space:nowrap">${r.tgl}</td>
+      <td><span style="padding:2px 8px;border-radius:99px;font-size:10px;font-weight:700;background:${bg};color:${c};border:1px solid ${c}30">${r.status.replace(/_/g,' ')}</span></td>
+      <td style="text-align:center">
+        <svg viewBox="0 0 24 24" fill="none" stroke="var(--gray-400)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+// ── Modal Alur Permohonan ──
+function bukaAlur(noreg) {
+  const blok   = getBlokPertama(chain, noreg);
+  if(!blok) return;
+  const status = getStatusTerkini(chain, noreg);
+  const bloksAll = chain.filter(b=>b.data.noReg===noreg&&b.data.type!=='GENESIS')
+    .sort((a,b)=>new Date(a.timestamp)-new Date(b.timestamp));
+
+  document.getElementById('alur-noreg').textContent = noreg;
+  document.getElementById('alur-usaha').textContent  = blok.data.namaUsaha||'—';
+
+  // Status badge
+  const sw = document.getElementById('alur-status-wrap');
+  if(sw) sw.innerHTML = statusBadge(status);
+
+  // Build timeline steps
+  const stepConfig = {
+    PERMIT_APPLICATION: {
+      label: 'Permohonan Diajukan',
+      icon: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
+      color: '#2563eb', bg: '#eff6ff',
+      getKet: b => `Oleh: ${b.data.namaPemohon||'—'}`,
+      getCat: b => null,
+      dotClass: 'done',
+    },
+    PERMIT_REVISION: {
+      label: 'Revisi Diajukan',
+      icon: '<path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>',
+      color: '#d97706', bg: '#fffbeb',
+      getKet: b => `Oleh: ${b.data.namaPemohon||'—'}`,
+      getCat: b => b.data.catatan||null,
+      dotClass: 'pending',
+    },
+    VERIFICATION_DECISION: {
+      label: 'Verifikasi Berkas',
+      icon: '<polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
+      color: '#0e7490', bg: '#f0fdfe',
+      getKet: b => `Oleh: ${b.data.verifikatorNama||b.data.nama||'—'} — Keputusan: ${b.data.keputusan||'—'}`,
+      getCat: b => b.data.catatan||b.data.alasan||null,
+      dotClass: b => ['LOLOS'].includes(b.data.keputusan) ? 'done' : 'tolak',
+    },
+    FIELD_SURVEY: {
+      label: 'Survei Lapangan',
+      icon: '<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>',
+      color: '#047857', bg: '#f0fdf4',
+      getKet: b => `Oleh: ${b.data.timTeknisNama||b.data.nama||'—'} — Hasil: ${b.data.kesimpulan||'—'}`,
+      getCat: b => b.data.temuanLapangan||b.data.catatan||null,
+      dotClass: b => b.data.kesimpulan==='layak' ? 'done' : 'pending',
+    },
+    COORDINATOR_DECISION: {
+      label: 'Keputusan Koordinator',
+      icon: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/>',
+      color: '#6d28d9', bg: '#f5f3ff',
+      getKet: b => `Oleh: ${b.data.koordinatorNama||b.data.nama||'—'} — Keputusan: ${b.data.keputusan||'—'}`,
+      getCat: b => b.data.catatan||b.data.alasan||null,
+      dotClass: b => b.data.keputusan==='SETUJU' ? 'done' : 'tolak',
+    },
+    SECRETARY_DECISION: {
+      label: 'Keputusan Sekretaris',
+      icon: '<path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>',
+      color: '#be185d', bg: '#fdf2f8',
+      getKet: b => `Oleh: ${b.data.sekretarisNama||b.data.nama||'—'} — Keputusan: ${b.data.keputusan||'—'}`,
+      getCat: b => b.data.catatan||b.data.alasan||null,
+      dotClass: b => b.data.keputusan==='SETUJU' ? 'done' : 'tolak',
+    },
+    HEAD_DECISION: {
+      label: 'Keputusan Kepala Dinas',
+      icon: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+      color: '#b8860b', bg: '#fefce8',
+      getKet: b => `Oleh: ${b.data.ketuaNama||b.data.nama||'—'} — Keputusan: ${b.data.keputusan||'—'}`,
+      getCat: b => b.data.catatan||b.data.alasan||null,
+      dotClass: b => b.data.keputusan==='APPROVED' ? 'done' : 'tolak',
+    },
+  };
+
+  const stepsEl = document.getElementById('alur-steps');
+  if(!stepsEl) return;
+
+  if(!bloksAll.length){
+    stepsEl.innerHTML='<div style="text-align:center;padding:20px;color:var(--gray-400)">Belum ada riwayat</div>';
+  } else {
+    stepsEl.innerHTML = bloksAll.map(b => {
+      const cfg = stepConfig[b.data.type];
+      if(!cfg) return '';
+      const dotCls = typeof cfg.dotClass==='function' ? cfg.dotClass(b) : cfg.dotClass;
+      const ket    = cfg.getKet(b);
+      const cat    = cfg.getCat(b);
+      return `<div class="alur-step">
+        <div class="alur-dot ${dotCls}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="${dotCls==='done'?'var(--success)':dotCls==='tolak'?'var(--danger)':'#d97706'}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            ${dotCls==='done'
+              ? '<polyline points="20 6 9 17 4 12"/>'
+              : dotCls==='tolak'
+                ? '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>'
+                : '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>'}
+          </svg>
+        </div>
+        <div class="alur-content">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:3px">
+            <div class="alur-step-title">${cfg.label}</div>
+            <span style="padding:1px 7px;border-radius:99px;font-size:9.5px;font-weight:700;background:${cfg.bg};color:${cfg.color};border:1px solid ${cfg.color}30">
+              ${dotCls==='done'?'Lolos/Setuju':dotCls==='tolak'?'Ditolak':'Proses'}
+            </span>
+          </div>
+          <div class="alur-step-meta">${ket} · ${formatDateTime(b.timestamp)}</div>
+          ${cat ? `<div class="alur-catatan">${cat}</div>` : ''}
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  document.getElementById('alur-overlay').classList.add('show');
+  document.body.style.overflow = 'hidden';
+}
+
+function tutupAlur(e) {
+  if(e.target===document.getElementById('alur-overlay')){
+    document.getElementById('alur-overlay').classList.remove('show');
+    document.body.style.overflow = '';
+  }
+}
+document.addEventListener('keydown', e=>{ if(e.key==='Escape'){ document.getElementById('alur-overlay')?.classList.remove('show'); document.body.style.overflow=''; } });
+
+// ── Filter tabel ──
+let _lapFilter = 'semua';
+function filterTabel(filter) {
+  _lapFilter = filter;
+  const labels = {semua:null,setuju:'APPROVED',tolak:'Ditolak',proses:'Sedang Proses'};
+  const badge=document.getElementById('filter-badge');
+  const resetBtn=document.getElementById('btn-reset-filter');
+  if(badge){ badge.textContent=labels[filter]||''; badge.className='filter-badge'+(filter!=='semua'?' show':''); }
+  if(resetBtn) resetBtn.style.display=filter!=='semua'?'':'none';
+  document.querySelectorAll('.slap-card').forEach(c=>c.classList.remove('active'));
+  const mapCls={semua:'pink',setuju:'green',tolak:'red',proses:'orange'};
+  const ac=document.querySelector('.slap-card.'+mapCls[filter]);
+  if(ac&&filter!=='semua') ac.classList.add('active');
+  const noRegs = getSemuaNoReg(chain).filter(nr=>chain.some(b=>b.data.noReg===nr&&b.data.type===BLOCK_TYPE.PERMIT_APPLICATION));
+  const allRows = getRawData(noRegs);
+  const filtered = allRows.filter(r=>{
+    if(filter==='semua')   return true;
+    if(filter==='setuju')  return r.status==='APPROVED';
+    if(filter==='tolak')   return ['REJECTED','PENDING_KEPUTUSAN'].includes(r.status);
+    if(filter==='proses')  return !['APPROVED','REJECTED','PENDING_KEPUTUSAN'].includes(r.status);
+    return true;
+  });
+  renderTabelLaporan(filtered);
+  document.getElementById('tbl-laporan')?.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+// ── Export Excel ──
+function exportExcel() {
+  const noRegs = getSemuaNoReg(chain).filter(nr=>chain.some(b=>b.data.noReg===nr&&b.data.type===BLOCK_TYPE.PERMIT_APPLICATION));
+  const rows = getRawData(noRegs);
+  if(!rows.length){showToast('Tidak ada data.','warning');return;}
+  let csv='No. Registrasi,Nama Pemohon,Nama Usaha,Jenis Usaha,Tgl. Masuk,Status\n';
+  rows.forEach(r=>{ csv+=[r.noreg,r.nama,r.usaha,r.jenis,r.tgl,r.status].map(c=>'"'+String(c||'').replace(/"/g,'""')+'"').join(',')+'\n'; });
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv;charset=utf-8;'}));
+  a.download=`Laporan_SIUP_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click(); showToast('Export Excel berhasil!','success');
+}
+
+// ── Export PDF ──
+function exportPDF() {
+  const noRegs = getSemuaNoReg(chain).filter(nr=>chain.some(b=>b.data.noReg===nr&&b.data.type===BLOCK_TYPE.PERMIT_APPLICATION));
+  const rows = getRawData(noRegs);
+  if(!rows.length){showToast('Tidak ada data.','warning');return;}
+  const session=getSession();
+  const tglStr=new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  const total=rows.length,
+    approved=rows.filter(r=>r.status==='APPROVED').length,
+    rejected=rows.filter(r=>['REJECTED','PENDING_KEPUTUSAN'].includes(r.status)).length,
+    proses=rows.filter(r=>!['APPROVED','REJECTED','PENDING_KEPUTUSAN'].includes(r.status)).length;
+  const tblRows=rows.map((r,i)=>{
+    const ok=r.status==='APPROVED', tl=['REJECTED','PENDING_KEPUTUSAN'].includes(r.status);
+    const c=ok?'#16a34a':tl?'#dc2626':'#d97706', bg=ok?'#dcfce7':tl?'#fee2e2':'#fef9c3';
+    return `<tr style="background:${i%2?'#f8f9fa':'#fff'}">
+      <td>${i+1}</td><td style="font-family:monospace;font-size:10px">${r.noreg}</td>
+      <td>${r.nama}</td><td>${r.usaha}</td><td>${r.jenis}</td><td>${r.tgl}</td>
+      <td><span style="padding:2px 6px;border-radius:4px;font-size:9px;font-weight:700;background:${bg};color:${c}">${r.status.replace(/_/g,' ')}</span></td>
+    </tr>`;
+  }).join('');
+  const w=window.open('','_blank','width=900,height=700');
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"/><title>Laporan SIUP</title>
+  <style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:'Segoe UI',Arial,sans-serif;color:#1e293b;padding:28px;font-size:12px}
+  .hdr{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px;padding-bottom:12px;border-bottom:2px solid #be185d}
+  .hdr h1{font-size:16px;font-weight:800;color:#be185d}.hdr p{font-size:10px;color:#64748b;margin-top:2px}
+  .hdr-r{text-align:right;font-size:10px;color:#64748b;line-height:1.6}h2{font-size:13px;font-weight:700;margin-bottom:12px}
+  .sg{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px}
+  .sb{padding:12px;border-radius:6px;border:1px solid #e2e8f0}.sb .n{font-size:22px;font-weight:800;line-height:1}.sb .l{font-size:10px;color:#64748b;margin-top:3px}
+  table{width:100%;border-collapse:collapse}th{background:#be185d;color:#fff;padding:8px 10px;font-size:10px;text-align:left;font-weight:700}
+  td{padding:7px 10px;font-size:10px;border-bottom:1px solid #f1f5f9}.ftr{text-align:center;font-size:9px;color:#94a3b8;margin-top:20px;padding-top:10px;border-top:1px solid #e2e8f0}
+  @media print{body{padding:16px}}</style></head><body>
+  <div class="hdr"><div><h1>DPMPTSP Kota Medan</h1><p>Laporan Rekap Permohonan SIUP</p></div><div class="hdr-r">Dicetak: ${session?.namaLengkap||'Sekretaris'}<br>${tglStr}</div></div>
+  <h2>Ringkasan</h2>
+  <div class="sg">
+    <div class="sb" style="border-top:3px solid #be185d"><div class="n" style="color:#be185d">${total}</div><div class="l">Total</div></div>
+    <div class="sb" style="border-top:3px solid #16a34a"><div class="n" style="color:#16a34a">${approved}</div><div class="l">APPROVED</div></div>
+    <div class="sb" style="border-top:3px solid #dc2626"><div class="n" style="color:#dc2626">${rejected}</div><div class="l">Ditolak</div></div>
+    <div class="sb" style="border-top:3px solid #d97706"><div class="n" style="color:#d97706">${proses}</div><div class="l">Proses</div></div>
+  </div>
+  <h2>Data Permohonan (${rows.length} data)</h2>
+  <table><thead><tr><th>No</th><th>No. Reg</th><th>Pemohon</th><th>Nama Usaha</th><th>Jenis</th><th>Tgl</th><th>Status</th></tr></thead>
+  <tbody>${tblRows}</tbody></table>
+  <div class="ftr">Sistem Perizinan SIUP Blockchain DPMPTSP Kota Medan — ${tglStr}</div>
+  </body></html>`);
+  w.document.close(); setTimeout(()=>{w.focus();w.print();},500);
+}
+
+window.bukaAlur   = bukaAlur;
+window.tutupAlur  = tutupAlur;
+window.filterTabel = filterTabel;
+initLaporan();
+</script>
+</body>
+</html>
