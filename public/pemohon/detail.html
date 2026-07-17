@@ -49,6 +49,11 @@
     .detail-hero-right { position:relative; z-index:1; }
     .detail-layout { display:grid; grid-template-columns:1fr 280px; gap:20px; align-items:start; }
     @media(max-width:900px){.detail-layout{grid-template-columns:1fr;}}
+    @media(max-width:480px){
+      .ds-grid{ grid-template-columns:1fr; }
+      .detail-hero{ padding:20px; }
+      .detail-hero-title{ font-size:16px; }
+    }
     .ds-card { background:#fff; border:1px solid var(--gray-200); border-radius:12px; margin-bottom:14px; box-shadow:0 1px 3px rgba(0,0,0,.04); }
     .ds-card-head { display:flex; align-items:center; gap:10px; padding:14px 18px 10px; border-bottom:1px solid var(--gray-100); }
     .ds-card-head-icon { width:30px; height:30px; border-radius:8px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
@@ -89,6 +94,7 @@
   <div id="sidebar"></div>
   <div class="main-area">
     <div class="topbar">
+      <button class="sb-hamburger" onclick="toggleSidebar()" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
       <div class="topbar-left">
         <h1 id="topbar-title">Detail Permohonan</h1>
         <div class="breadcrumb" id="breadcrumb">Pemohon / Daftar / Detail</div>

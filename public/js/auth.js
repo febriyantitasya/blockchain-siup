@@ -180,6 +180,20 @@ async function updateBellBadge(session) {
   }
 }
 
+function toggleSidebar() {
+  const el = document.getElementById('sidebar');
+  if (!el) return;
+  el.classList.toggle('open');
+  let overlay = document.querySelector('.sidebar-overlay');
+  if (!overlay) {
+    overlay = document.createElement('div');
+    overlay.className = 'sidebar-overlay';
+    overlay.onclick = () => { el.classList.remove('open'); overlay.classList.remove('show'); };
+    document.body.appendChild(overlay);
+  }
+  overlay.classList.toggle('show', el.classList.contains('open'));
+}
+
 function initSidebar(role, activePage, menuItems) {
   const el = document.getElementById('sidebar');
   if (!el) return;

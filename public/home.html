@@ -63,6 +63,24 @@
       transition:all .15s ease;
     }
     .nav-link:hover { color:#fff; background:rgba(255,255,255,.15); }
+    .nav-hamburger {
+      display:none;
+      width:36px; height:36px; border-radius:8px;
+      background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.3);
+      align-items:center; justify-content:center; flex-shrink:0;
+    }
+    .nav-hamburger svg { width:18px; height:18px; color:#fff; }
+    .nav-mobile-menu {
+      display:none;
+      position:fixed; top:60px; left:0; right:0; z-index:998;
+      background:#0369a1; border-bottom:1px solid rgba(255,255,255,.18);
+      flex-direction:column; padding:8px 20px 16px;
+    }
+    .nav-mobile-menu.show { display:flex; }
+    .nav-mobile-menu .nav-link, .nav-mobile-menu .nav-btn {
+      width:100%; text-align:center; padding:12px 14px; margin-top:6px;
+      display:flex; align-items:center; justify-content:center; gap:6px;
+    }
     .nav-btn {
       padding:8px 18px; border-radius:6px;
       font-size:12px; font-weight:700;
@@ -614,8 +632,9 @@
     @media(max-width:1200px) {
       .layanan-grid { grid-template-columns:repeat(3,1fr); }
       .fitur-card { flex:0 0 calc(50% - 12px); }
-      .alur-timeline { grid-template-columns:repeat(3,1fr); gap:32px; }
+      .alur-timeline { grid-template-columns:repeat(3,1fr); gap:32px 16px; row-gap:40px; }
       .alur-line { display:none; }
+      .alur-item::after { display:none; }
     }
     @media(max-width:1024px) {
       .hero-content { flex-direction:column; padding:60px 32px; gap:48px; }
@@ -623,15 +642,17 @@
       .cube-scene { margin:0 auto; }
     }
     @media(max-width:768px) {
-      .navbar { padding:0 20px; }
-      .nav-links .nav-link { display:none; }
+      .navbar { padding:0 16px; }
+      .nav-links { display:none; }
+      .nav-hamburger { display:flex; }
       .hero-content { padding:40px 20px; }
       .hero-title { font-size:34px; }
       .hero-bottom { padding:16px 20px; flex-wrap:wrap; gap:16px; }
       .section { padding:0 20px; }
       .layanan-grid { grid-template-columns:1fr; }
       .statistik-grid { grid-template-columns:1fr; }
-      .alur-timeline { grid-template-columns:repeat(2,1fr); }
+      .alur-timeline { grid-template-columns:repeat(2,1fr); row-gap:36px; }
+      .alur-item::after { display:none; }
       .fitur-card { flex:0 0 calc(100% - 0px); }
       .footer { flex-direction:column; text-align:center; padding:24px 20px; }
     }
@@ -668,7 +689,18 @@
         Masuk ke Sistem
       </a>
     </div>
+    <button class="nav-hamburger" onclick="document.getElementById('navMobileMenu').classList.toggle('show')" aria-label="Menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
   </nav>
+  <div class="nav-mobile-menu" id="navMobileMenu">
+    <a href="#fitur" class="nav-link">Fitur</a>
+    <a href="#layanan" class="nav-link">Layanan</a>
+    <a href="#alur" class="nav-link">Alur Proses</a>
+    <a href="#faq" class="nav-link">FAQ</a>
+    <a href="verifikasi.html" class="nav-link">Verifikasi</a>
+    <a href="index.html" class="nav-btn">Masuk ke Sistem</a>
+  </div>
 
   <!-- ══ HERO ══ -->
   <section class="hero">
@@ -1206,10 +1238,16 @@
     async function loadStatistik() {
       try {
         const BASE = 'https://blockchain-siup.my.id/api';
-        const [resPerm] = await Promise.all([fetch(BASE + '/permohonan')]);
+        const [resPerm, resSP] = await Promise.all([
+          fetch(BASE + '/permohonan'),
+          fetch(BASE + '/surat-persetujuan-list', { headers: { 'Accept': 'application/json' } })
+        ]);
         const dataPerm = await resPerm.json();
         const permohonan = dataPerm.ok ? dataPerm.data : [];
-        const terbit = permohonan.filter(p => p.status === 'APPROVED').length;
+        // Jumlah SIUP terbit dihitung dari tabel surat_keputusan (jenis='persetujuan'),
+        // bukan dari status permohonan/chain — supaya konsisten dengan halaman laporan.
+        const dataSP = await resSP.json();
+        const terbit = dataSP.ok ? dataSP.data.length : 0;
         const uniquePemohon = new Set(permohonan.map(p => p.user_id)).size;
         animateNumber('home-stat-pemohon', uniquePemohon);
         animateNumber('home-stat-permohonan', permohonan.length);
@@ -1234,6 +1272,10 @@
     }
 
     loadStatistik();
+
+    document.getElementById('navMobileMenu').querySelectorAll('a').forEach(a => {
+      a.addEventListener('click', () => document.getElementById('navMobileMenu').classList.remove('show'));
+    });
   </script>
 </body>
 </html>

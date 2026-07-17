@@ -132,6 +132,26 @@ img { max-width:100%; display:block; }
 .sb-logout svg { width:15px; height:15px; flex-shrink:0; }
 
 /* ══════════════════════════════
+   SIDEBAR — MOBILE TOGGLE
+══════════════════════════════ */
+.sb-hamburger {
+  display:none;
+  align-items:center; justify-content:center;
+  width:36px; height:36px; border-radius:8px;
+  background:transparent; border:1px solid var(--gray-200);
+  color:var(--gray-700); flex-shrink:0; margin-right:10px;
+}
+.sb-hamburger svg { width:18px; height:18px; }
+.sidebar-overlay {
+  display:none;
+  position:fixed; inset:0; z-index:280;
+  background:rgba(10,22,40,.5);
+  opacity:0; pointer-events:none;
+  transition:opacity var(--tr);
+}
+.sidebar-overlay.show { opacity:1; pointer-events:all; }
+
+/* ══════════════════════════════
    MAIN AREA
 ══════════════════════════════ */
 .main-area {
@@ -846,16 +866,31 @@ textarea.form-control { resize:vertical; min-height:88px; line-height:1.6; }
    RESPONSIVE
 ══════════════════════════════ */
 @media (max-width:900px) {
-  #sidebar, .sidebar { transform:translateX(-100%); }
+  #sidebar, .sidebar { transform:translateX(-100%); z-index:301; }
   #sidebar.open, .sidebar.open { transform:translateX(0); }
+  .sidebar-overlay.show { display:block; }
   .main-area { margin-left:0; width:100%; }
+  .sb-hamburger { display:flex; }
   .form-row, .form-row.col-3 { grid-template-columns:1fr; }
   .stats-grid { grid-template-columns:1fr 1fr; }
   .detail-grid { grid-template-columns:1fr; }
+  .topbar-left h1 { font-size:13.5px; }
+  .topbar-left .breadcrumb { display:none; }
+  .tb-info { display:none; }
 }
 @media (max-width:540px) {
   .page-content { padding:16px 16px 30px; }
   .stats-grid { grid-template-columns:1fr; }
-  .topbar { padding:0 16px; }
+  .topbar { padding:0 14px; }
   .keputusan-buttons { flex-direction:column; }
+  .card-header { flex-wrap:wrap; gap:8px; }
+}
+
+/* ══════════════════════════════
+   TABLE — MOBILE HORIZONTAL SCROLL
+   Bungkus <table> dengan <div class="table-scroll"> agar tidak merusak layout di HP
+══════════════════════════════ */
+.table-scroll { width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; }
+@media (max-width:900px) {
+  .table-scroll table { min-width:640px; }
 }

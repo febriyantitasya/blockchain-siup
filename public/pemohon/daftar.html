@@ -52,6 +52,14 @@
     .pv-key { font-size:11px;color:var(--gray-400);font-weight:600;margin-bottom:2px; }
     .pv-val { font-size:13px;font-weight:500;color:var(--gray-800); }
     .pv-foot { padding:14px 22px;border-top:1px solid var(--gray-100);display:flex;gap:10px;justify-content:flex-end; }
+
+    .stat-row-daftar{ display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:20px; }
+    @media(max-width:900px){ .stat-row-daftar{ grid-template-columns:repeat(3,1fr); } }
+    @media(max-width:600px){ .stat-row-daftar{ grid-template-columns:repeat(2,1fr); } }
+    @media(max-width:480px){
+      .preview-box{ max-width:94vw; }
+      .pv-grid{ grid-template-columns:1fr; }
+    }
   </style>
 </head>
 <body>
@@ -59,6 +67,7 @@
   <div id="sidebar"></div>
   <div class="main-area">
     <div class="topbar">
+      <button class="sb-hamburger" onclick="toggleSidebar()" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
       <div class="topbar-left">
         <h1 id="topbar-title">Daftar Permohonan</h1>
         <div class="breadcrumb" id="breadcrumb">Pemohon / Daftar Permohonan</div>
@@ -67,7 +76,7 @@
     </div>
     <div class="page-content">
       <!-- Stat Cards -->
-      <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:20px">
+      <div class="stat-row-daftar">
         <div onclick="filterDaftar('semua',this)" id="sm-semua" style="background:#fff;border:1.5px solid var(--c-pemohon);border-left:4px solid var(--c-pemohon);border-radius:10px;padding:16px 18px;cursor:pointer;transition:all .15s">
           <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
             <div style="width:28px;height:28px;border-radius:7px;background:#eff6ff;display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></div>
