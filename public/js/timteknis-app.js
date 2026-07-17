@@ -556,7 +556,7 @@ async function submitSurvei(noReg) {
       formData.append('jenis[]', 'foto_survei_' + (i+1));
     });
     try {
-      const res    = await fetch('http://103.247.8.28/api/upload/dokumen', {
+      const res    = await fetch('https://blockchain-siup.my.id/api/upload/dokumen', {
         method : 'POST',
         headers: { 'Accept': 'application/json' },
         body   : formData

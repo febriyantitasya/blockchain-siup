@@ -298,7 +298,7 @@ async function submitPermohonan() {
 
   let dokumenData = [];
   try {
-    const uploadRes = await fetch('http://103.247.8.28/api/upload/dokumen', {
+    const uploadRes = await fetch('https://blockchain-siup.my.id/api/upload/dokumen', {
       method : 'POST',
       headers: { 'Accept': 'application/json' },
       body   : formData
@@ -876,7 +876,7 @@ async function submitRevisi(noReg) {
       formData.append('jenis[]', jenis);
     });
     try {
-      const uploadRes = await fetch('http://103.247.8.28/api/upload/dokumen', {
+      const uploadRes = await fetch('https://blockchain-siup.my.id/api/upload/dokumen', {
         method : 'POST',
         headers: { 'Accept': 'application/json' },
         body   : formData
@@ -941,7 +941,7 @@ async function submitRevisi(noReg) {
 
   // Update status di database backend via endpoint yang sudah ada
   try {
-    await fetch('http://103.247.8.28/api/permohonan/' + noReg + '/status', {
+    await fetch('https://blockchain-siup.my.id/api/permohonan/' + noReg + '/status', {
       method : 'PUT',
       headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
       body   : JSON.stringify({ status: 'PROSES_VERIFIKASI', catatan: data.catatanRevisi })

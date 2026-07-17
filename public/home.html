@@ -1205,7 +1205,7 @@
     // ── Statistik ──
     async function loadStatistik() {
       try {
-        const BASE = 'http://103.247.8.28/api';
+        const BASE = 'https://blockchain-siup.my.id/api';
         const [resPerm] = await Promise.all([fetch(BASE + '/permohonan')]);
         const dataPerm = await resPerm.json();
         const permohonan = dataPerm.ok ? dataPerm.data : [];

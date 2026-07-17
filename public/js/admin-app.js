@@ -2,7 +2,7 @@
 //  ADMIN APP — Konfigurasi & Helper Shared
 // ================================================
 
-const BASE_API = 'http://103.247.8.28/api';
+const BASE_API = 'https://blockchain-siup.my.id/api';
 
 const MENU_ADMIN = [
   { id: 'dashboard', icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:15px;height:15px"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>`, label: 'Dashboard',         href: 'index.html'      },

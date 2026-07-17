@@ -4,7 +4,7 @@
 //  Menggunakan API Laravel Backend
 // ================================================
 
-const BASE_URL = 'http://103.247.8.28/api';
+const BASE_URL = 'https://blockchain-siup.my.id/api';
 const SESSION_KEY = 'siup_session';
 
 // ── Role Redirect ──

@@ -283,7 +283,7 @@ async function simpanProfilKetua() {
   const payload={id:session.id,namaLengkap:nama,nip,jabatan};
   if(pass)payload.password=pass;
   try {
-    const res=await fetch('http://103.247.8.28/api/profil/update',{method:'PUT',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(payload)});
+    const res=await fetch('https://blockchain-siup.my.id/api/profil/update',{method:'PUT',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(payload)});
     const data=await res.json();
     if(data.ok){session.namaLengkap=nama;session.nip=nip;session.jabatan=jabatan;localStorage.setItem('siup_session',JSON.stringify(session));showToast('Profil berhasil disimpan!','success');setTimeout(()=>initProfilKetua(),800);}
     else{errEl.style.display='';errEl.innerHTML='<span>'+(data.msg||'Gagal.')+'</span>';}
