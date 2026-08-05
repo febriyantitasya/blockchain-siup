@@ -199,12 +199,16 @@ function langkahSelanjutnya(dari) {
     if (nik.length !== 16) { showToast('NIK harus 16 digit!', 'danger'); return; }
   }
   if (dari === 2) {
+    const nib         = val('f-nib');
     const namaUsaha   = val('f-nama-usaha');
     const jenisUsaha  = val('f-jenis-usaha');
     const alamatUsaha = val('f-alamat-usaha');
     const modal       = val('f-modal');
-    if (!namaUsaha || !jenisUsaha || !alamatUsaha || !modal) {
+    if (!nib || !namaUsaha || !jenisUsaha || !alamatUsaha || !modal) {
       showToast('Lengkapi data usaha!', 'danger'); return;
+    }
+    if (!/^\d{13}$/.test(nib)) {
+      showToast('NIB harus terdiri dari 13 digit angka!', 'danger'); return;
     }
   }
   if (dari === 3) {
@@ -224,6 +228,7 @@ function isiRingkasan() {
   document.getElementById('sum-hp').textContent      = val('f-hp');
   document.getElementById('sum-email').textContent   = val('f-email');
   document.getElementById('sum-kec').textContent     = val('f-kecamatan') + ', ' + val('f-kelurahan');
+  document.getElementById('sum-nib').textContent     = val('f-nib');
   document.getElementById('sum-usaha').textContent   = val('f-nama-usaha');
   document.getElementById('sum-jenis').textContent   = val('f-jenis-usaha');
   document.getElementById('sum-modal').textContent   = fmtRupiah(val('f-modal'));
@@ -231,7 +236,23 @@ function isiRingkasan() {
 }
 
 // Submit → mining
+// Guard diam-diam: mencegah submitPermohonan() double-fire kalau tombol
+// keklik 2x cepat. Tombol TETAP terlihat normal — cuma proses keduanya
+// diabaikan tanpa efek apapun ke tampilan, biar gak membingungkan pemohon awam.
+let _sedangSubmitPermohonan = false;
+
 async function submitPermohonan() {
+  if (_sedangSubmitPermohonan) return;
+  _sedangSubmitPermohonan = true;
+
+  try {
+    await _submitPermohonanInner();
+  } finally {
+    _sedangSubmitPermohonan = false;
+  }
+}
+
+async function _submitPermohonanInner() {
   // Validasi centang pernyataan
   if (!document.getElementById('f-setuju').checked) {
     const warn = document.getElementById('warn-setuju');
@@ -245,6 +266,23 @@ async function submitPermohonan() {
 
   // Validasi dokumen — minimal 2 diupload
   if (typeof validateDokumen === 'function' && !validateDokumen()) return;
+
+  // Cek NIB masih punya permohonan aktif atau tidak — dilakukan di sini,
+  // SEBELUM mining blockchain dimulai, biar kalau ditolak, tidak ada block
+  // yang sudah terlanjur ke-mining/tersimpan.
+  const nibInput = val('f-nib');
+  try {
+    const cekNibRes = await fetch(BASE_API + '/permohonan/cek-nib?nib=' + encodeURIComponent(nibInput));
+    const cekNib    = await cekNibRes.json();
+    if (cekNib.ok && cekNib.aktif) {
+      showToast(cekNib.msg || 'NIB ini masih memiliki permohonan yang sedang berjalan.', 'danger');
+      return;
+    }
+  } catch (e) {
+    console.error('Gagal cek status NIB:', e);
+    showToast('Gagal memverifikasi status NIB. Silakan coba lagi.', 'danger');
+    return;
+  }
 
   const session = getSession();
   const noReg   = await generateNoReg();
@@ -264,6 +302,7 @@ async function submitPermohonan() {
     kelurahan    : val('f-kelurahan'),
     alamat       : val('f-alamat'),
     // Data Usaha
+    nib          : val('f-nib'),
     namaUsaha    : val('f-nama-usaha'),
     jenisUsaha   : val('f-jenis-usaha'),
     bidangUsaha  : val('f-bidang'),
@@ -298,7 +337,7 @@ async function submitPermohonan() {
 
   let dokumenData = [];
   try {
-    const uploadRes = await fetch('https://blockchain-siup.my.id/api/upload/dokumen', {
+    const uploadRes = await fetch('http://blockchain.local/api/upload/dokumen', {
       method : 'POST',
       headers: { 'Accept': 'application/json' },
       body   : formData
@@ -337,6 +376,7 @@ async function submitPermohonan() {
   try {
     await apiPost('/permohonan', {
       no_reg       : noReg,
+      nib          : data.nib,
       user_id      : session.id,
       nama_pemohon : data.namaPemohon,
       nik          : data.nik,
@@ -592,6 +632,7 @@ async function initDetail() {
     + '<div class="ds-card-head"><div class="ds-card-head-icon" style="background:#eff6ff"><svg viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg></div>'
     + '<div class="ds-card-head-title">Data Usaha</div></div>'
     + '<div class="ds-card-body"><div class="ds-grid">'
+    + '<div><div class="ds-item-key">NIB</div><div class="ds-item-val" style="font-family:JetBrains Mono,monospace">' + (dataAktif?.nib||'—') + '</div></div>'
     + '<div><div class="ds-item-key">Nama Usaha</div><div class="ds-item-val">' + (dataAktif?.namaUsaha||'—') + '</div></div>'
     + '<div><div class="ds-item-key">Jenis Usaha</div><div class="ds-item-val">' + (dataAktif?.jenisUsaha||'—') + '</div></div>'
     + '<div><div class="ds-item-key">Bidang Usaha</div><div class="ds-item-val">' + (dataAktif?.bidangUsaha||'—') + '</div></div>'
@@ -805,6 +846,10 @@ function loadRevisiByNoReg(noReg, session) {
 
         <div class="reg-section" style="margin:18px 0 10px;font-size:12px;font-weight:700;color:var(--gray-500);text-transform:uppercase;letter-spacing:.08em">🏢 Data Usaha</div>
 
+        <div class="form-group">
+          <label class="form-label">NIB</label>
+          <input class="form-control" type="text" value="${d.nib || ''}" disabled style="background:var(--gray-100);color:var(--gray-500);font-family:'JetBrains Mono',monospace;max-width:280px"/>
+        </div>
         <div class="form-row">
           <div class="form-group">
             <label class="form-label">Nama Usaha <span class="req">*</span></label>
@@ -876,7 +921,7 @@ async function submitRevisi(noReg) {
       formData.append('jenis[]', jenis);
     });
     try {
-      const uploadRes = await fetch('https://blockchain-siup.my.id/api/upload/dokumen', {
+      const uploadRes = await fetch('http://blockchain.local/api/upload/dokumen', {
         method : 'POST',
         headers: { 'Accept': 'application/json' },
         body   : formData
@@ -918,6 +963,8 @@ async function submitRevisi(noReg) {
     kecamatan    : dataLama.kecamatan || '',
     kelurahan    : dataLama.kelurahan || '',
     alamat       : dataLama.alamat || '',
+    // NIB — identitas usaha tetap, tidak bisa diubah lewat revisi
+    nib          : dataLama.nib || '',
     // Data usaha — bisa diedit
     namaUsaha    : val('rv-usaha'),
     jenisUsaha   : val('rv-jenis-usaha'),
@@ -941,7 +988,7 @@ async function submitRevisi(noReg) {
 
   // Update status di database backend via endpoint yang sudah ada
   try {
-    await fetch('https://blockchain-siup.my.id/api/permohonan/' + noReg + '/status', {
+    await fetch('http://blockchain.local/api/permohonan/' + noReg + '/status', {
       method : 'PUT',
       headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
       body   : JSON.stringify({ status: 'PROSES_VERIFIKASI', catatan: data.catatanRevisi })

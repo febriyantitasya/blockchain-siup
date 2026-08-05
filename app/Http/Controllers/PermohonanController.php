@@ -36,19 +36,73 @@ class PermohonanController extends Controller
         return response()->json(['ok' => true, 'data' => $permohonan]);
     }
 
+    // Cek apakah sebuah NIB sedang punya permohonan aktif (belum final).
+    // Dipanggil FE sebelum mining blockchain dimulai, biar gagalnya cepat
+    // dan gak ada block yang ke-mining kalau NIB-nya ternyata gak boleh dipakai.
+    public function cekNib(Request $request)
+    {
+        $nib = $request->query('nib');
+
+        if (!$nib) {
+            return response()->json(['ok' => false, 'msg' => 'NIB tidak dikirim'], 422);
+        }
+
+        $aktif = Permohonan::where('nib', $nib)
+            ->whereNotIn('status', self::STATUS_FINAL)
+            ->exists();
+
+        return response()->json([
+            'ok'    => true,
+            'aktif' => $aktif,
+            'msg'   => $aktif
+                ? 'NIB ini masih memiliki permohonan yang sedang berjalan. Selesaikan atau tunggu permohonan tersebut selesai diproses sebelum mengajukan permohonan baru dengan NIB yang sama.'
+                : null,
+        ]);
+    }
+
+    // Status final — terverifikasi lewat SELECT DISTINCT status FROM permohonan.
+    // Di luar status ini, NIB dianggap masih "aktif"/berjalan di sistem.
+    // Tambahkan status lain di sini HANYA setelah dikonfirmasi benar-benar
+    // dipakai sebagai nilai kolom permohonan.status (jangan menebak).
+    private const STATUS_FINAL = [
+        'APPROVED',
+        'REJECTED',
+    ];
+
     // Buat permohonan baru
     public function store(Request $request)
     {
         $request->validate([
             'no_reg'      => 'required|unique:permohonan',
+            'nib'         => 'required|digits:13',
             'user_id'     => 'required',
             'nama_pemohon'=> 'required',
             'nik'         => 'required',
             'nama_usaha'  => 'required',
+        ], [
+            'nib.required' => 'NIB wajib diisi.',
+            'nib.digits'   => 'NIB harus terdiri dari 13 digit angka.',
         ]);
+
+        // NIB boleh dipakai berkali-kali seiring waktu (izin usaha, izin komersial,
+        // perpanjangan, dsb — sesuai alur nyata OSS/DPMPTSP), TAPI tidak boleh ada
+        // 2 permohonan dengan NIB yang sama yang sama-sama masih berjalan (belum final)
+        // di waktu bersamaan. Ini mencegah 1 NIB "dipakai" dari lebih dari 1 permohonan
+        // aktif secara paralel, termasuk lintas akun pemohon berbeda.
+        $nibSedangAktif = Permohonan::where('nib', $request->nib)
+            ->whereNotIn('status', self::STATUS_FINAL)
+            ->exists();
+
+        if ($nibSedangAktif) {
+            return response()->json([
+                'ok'  => false,
+                'msg' => 'NIB ini masih memiliki permohonan yang sedang berjalan. Selesaikan atau tunggu permohonan tersebut selesai diproses sebelum mengajukan permohonan baru dengan NIB yang sama.',
+            ], 422);
+        }
 
         $permohonan = Permohonan::create([
             'no_reg'       => $request->no_reg,
+            'nib'          => $request->nib,
             'user_id'      => $request->user_id,
             'nama_pemohon' => $request->nama_pemohon,
             'nik'          => $request->nik,

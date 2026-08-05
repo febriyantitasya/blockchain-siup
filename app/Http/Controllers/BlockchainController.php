@@ -247,6 +247,7 @@ class BlockchainController extends Controller
             $dataRingkas['pemohonNama'] = $data['pemohonNama'] ?? null;
             $dataRingkas['namaPemohon'] = $data['namaPemohon'] ?? null;
             $dataRingkas['nik']         = $data['nik'] ?? null;
+            $dataRingkas['nib']         = $data['nib'] ?? null;
             $dataRingkas['noHp']        = $data['noHp'] ?? null;
             $dataRingkas['email']       = $data['email'] ?? null;
             $dataRingkas['kecamatan']   = $data['kecamatan'] ?? null;

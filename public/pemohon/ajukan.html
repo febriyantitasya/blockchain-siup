@@ -409,7 +409,18 @@
             </div>
           </div>
           <div class="step-card-body">
+            <div class="info-box info" style="margin-bottom:16px">
+              <span class="ib-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              </span>
+              <span>NIB (Nomor Induk Berusaha) adalah identitas usaha resmi dari sistem OSS. Pastikan nomor yang dimasukkan valid dan sesuai — NIB tidak dapat diubah setelah permohonan diajukan.</span>
+            </div>
             <div class="form-grid-2" style="margin-bottom:16px">
+              <div class="field-group">
+                <label class="field-label">NIB (Nomor Induk Berusaha) <span class="req">*</span></label>
+                <input class="field-input" id="f-nib" type="text" inputmode="numeric" maxlength="13" placeholder="13 digit NIB" style="font-family:JetBrains Mono,monospace"/>
+                <span class="field-hint">13 digit angka, sesuai NIB dari sistem OSS</span>
+              </div>
               <div class="field-group">
                 <label class="field-label">Nama Usaha <span class="req">*</span></label>
                 <input class="field-input" id="f-nama-usaha" type="text" placeholder="Nama usaha / toko"/>
@@ -631,6 +642,7 @@
                 Data Usaha
               </div>
               <div class="sum-grid">
+                <div><div class="sum-item-key">NIB</div><div class="sum-item-val" id="sum-nib" style="font-family:JetBrains Mono,monospace;font-size:12px">—</div></div>
                 <div><div class="sum-item-key">Nama Usaha</div><div class="sum-item-val" id="sum-usaha">—</div></div>
                 <div><div class="sum-item-key">Jenis Usaha</div><div class="sum-item-val" id="sum-jenis">—</div></div>
                 <div><div class="sum-item-key">Modal Usaha</div><div class="sum-item-val" id="sum-modal">—</div></div>

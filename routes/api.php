@@ -19,6 +19,7 @@ Route::get('/permohonan/last-noreg',     [PermohonanController::class, 'lastNoRe
 Route::get('/permohonan',                [PermohonanController::class, 'index']);
 Route::post('/permohonan',               [PermohonanController::class, 'store']);
 Route::get('/permohonan/user/{id}',      [PermohonanController::class, 'byUser']);
+Route::get('/permohonan/cek-nib',        [PermohonanController::class, 'cekNib']);
 Route::get('/permohonan/{noReg}',        [PermohonanController::class, 'show']);
 Route::put('/permohonan/{noReg}/status', [PermohonanController::class, 'updateStatus']);
 Route::post('/upload/dokumen',           [PermohonanController::class, 'uploadDokumen']);

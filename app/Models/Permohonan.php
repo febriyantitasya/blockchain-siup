@@ -10,6 +10,7 @@ class Permohonan extends Model
 
     protected $fillable = [
         'no_reg',
+        'nib',
         'user_id',
         'nama_pemohon',
         'nik',

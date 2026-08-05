@@ -273,6 +273,7 @@ initDetail = async function() {
     + '<div class="ds-card-head"><div class="ds-card-head-icon" style="background:#eff6ff"><svg viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg></div>'
     + '<div class="ds-card-head-title">Data Usaha</div></div>'
     + '<div class="ds-card-body"><div class="ds-grid">'
+    + '<div><div class="ds-item-key">NIB</div><div class="ds-item-val" style="font-family:var(--font-mono,monospace);font-size:11.5px">' + (dataAwal?.nib||'—') + '</div></div>'
     + '<div><div class="ds-item-key">Nama Usaha</div><div class="ds-item-val">' + (dataAwal?.namaUsaha||'—') + '</div></div>'
     + '<div><div class="ds-item-key">Jenis Usaha</div><div class="ds-item-val">' + (dataAwal?.jenisUsaha||'—') + '</div></div>'
     + '<div><div class="ds-item-key">Bidang Usaha</div><div class="ds-item-val">' + (dataAwal?.bidangUsaha||'—') + '</div></div>'
@@ -318,6 +319,7 @@ initDetail = async function() {
       + '<div class="ds-card-body">'
       + '<div style="font-size:11px;font-weight:600;color:var(--gray-400);text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px">📅 Direvisi: ' + formatTgl(blokRevisi.timestamp) + '</div>'
       + '<div class="ds-grid">'
+      + '<div><div class="ds-item-key">NIB</div><div class="ds-item-val" style="font-family:var(--font-mono,monospace);font-size:11.5px">' + (dr.nib||'—') + '</div></div>'
       + '<div><div class="ds-item-key">Nama Usaha</div><div class="ds-item-val">' + (dr.namaUsaha||'—') + '</div></div>'
       + '<div><div class="ds-item-key">Jenis Usaha</div><div class="ds-item-val">' + (dr.jenisUsaha||'—') + '</div></div>'
       + '<div><div class="ds-item-key">Bidang Usaha</div><div class="ds-item-val">' + (dr.bidangUsaha||'—') + '</div></div>'
@@ -474,7 +476,7 @@ initDetail();
   // Fetch semua surat dari tabel surat_keputusan via API
   var suratList = [];
   try {
-    const res  = await fetch('https://blockchain-siup.my.id/api/surat-list?noReg=' + encodeURIComponent(noReg));
+    const res  = await fetch('http://blockchain.local/api/surat-list?noReg=' + encodeURIComponent(noReg));
     const data = await res.json();
     if (data.ok && Array.isArray(data.data)) suratList = data.data;
   } catch(e) {}
