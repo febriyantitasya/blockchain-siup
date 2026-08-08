@@ -27,6 +27,7 @@ class User extends Authenticatable
         'kab_kota',
         'provinsi',
         'is_active',
+        'avatar',
     ];
 
     protected $hidden = [

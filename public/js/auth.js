@@ -4,7 +4,7 @@
 //  Menggunakan API Laravel Backend
 // ================================================
 
-const BASE_URL = 'https://blockchain-siup.my.id/api';
+const BASE_URL = 'http://blockchain.local/api';
 const SESSION_KEY = 'siup_session';
 
 // ── Role Redirect ──
@@ -100,6 +100,10 @@ function getSession() {
   return s ? JSON.parse(s) : null;
 }
 
+function saveSession(session) {
+  localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+}
+
 function logout() {
   localStorage.removeItem(SESSION_KEY);
   window.location.href = '/index.html';
@@ -135,7 +139,7 @@ function renderTopbarUser(session) {
   if (!el || !session) return;
   const meta     = ROLE_META[session.role] || {};
   const initials = session.namaLengkap.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
-  const foto     = localStorage.getItem('foto_' + session.id) || session.foto || null;
+  const foto     = session.avatar || localStorage.getItem('foto_' + session.id) || session.foto || null;
   const avatarHtml = foto
     ? `<div class="tb-avatar" style="background:transparent;padding:0;overflow:hidden;"><img src="${foto}" style="width:100%;height:100%;object-fit:cover;border-radius:8px;" alt="foto"/></div>`
     : `<div class="tb-avatar" style="background:${meta.color || '#1a56db'}">${initials}</div>`;

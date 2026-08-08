@@ -36,6 +36,25 @@
       background:radial-gradient(ellipse 80% 60% at 50% 0%, rgba(255,255,255,.08), transparent);
     }
     .profil-avatar-wrap { position:relative; display:inline-block; margin-bottom:16px; }
+    .foto-wrap { cursor:pointer; }
+    .foto-wrap:hover .foto-overlay { opacity:1; }
+    .foto-overlay {
+      position:absolute; inset:0; border-radius:50%;
+      background:rgba(0,0,0,.5); display:flex; flex-direction:column;
+      align-items:center; justify-content:center; gap:4px;
+      opacity:0; transition:opacity .2s; z-index:2;
+    }
+    .foto-overlay svg { width:18px; height:18px; color:#fff; }
+    .foto-overlay span { font-size:9px; color:#fff; font-weight:600; font-family:var(--font-display); }
+    .profil-avatar-xl.has-foto {
+      background:transparent !important;
+      border:3px solid rgba(255,255,255,.15);
+      overflow:hidden; padding:0;
+    }
+    .profil-avatar-xl.has-foto img {
+      width:100%; height:100%; object-fit:cover; border-radius:50%;
+    }
+    #foto-input { display:none; }
     .profil-avatar-xl {
       width:80px; height:80px; border-radius:50%;
       background:#4b5563; color:#fff;
@@ -142,9 +161,14 @@
         <!-- Kiri: Kartu Identitas -->
         <div class="profil-left">
           <div class="profil-id-card">
-            <div class="profil-avatar-wrap">
+            <div class="profil-avatar-wrap foto-wrap" onclick="document.getElementById('foto-input').click()">
               <div class="profil-avatar-xl" id="avatar-display">AS</div>
               <div class="profil-online-dot"></div>
+              <div class="foto-overlay">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                <span>Ganti Foto</span>
+              </div>
+              <input type="file" id="foto-input" accept="image/jpeg,image/png,image/webp" onchange="gantiFotoAdmin(this)"/>
             </div>
             <div class="profil-id-name" id="card-nama">—</div>
             <div class="profil-id-nip" id="card-username">—</div>
@@ -257,6 +281,31 @@
 let session;
 let originalData = {};
 
+function gantiFotoAdmin(input) {
+  if (!input.files || !input.files[0]) return;
+  const file = input.files[0];
+  if (file.size > 2 * 1024 * 1024) { showToast('Ukuran foto maksimal 2MB!', 'danger'); return; }
+
+  const formData = new FormData();
+  formData.append('foto', file);
+  formData.append('user_id', session.id);
+
+  fetch(BASE_API + '/profil/foto', { method: 'POST', body: formData })
+    .then(r => r.json())
+    .then(data => {
+      if (data.ok) {
+        session.avatar = data.url;
+        localStorage.setItem('siup_session', JSON.stringify(session));
+        isiForm();
+        renderTopbarUser(session);
+        showToast('Foto profil berhasil diperbarui!', 'success');
+      } else {
+        showToast(data.msg || 'Gagal upload foto!', 'danger');
+      }
+    })
+    .catch(() => showToast('Gagal upload foto!', 'danger'));
+}
+
 function initProfilAdmin() {
   session = requireAuth('admin');
   if (!session) return;
@@ -287,7 +336,14 @@ function isiForm() {
   document.getElementById('info-email').textContent    = session.email || '—';
 
   const initial = (originalData.namaLengkap || 'AS').split(' ').map(w => w[0]).slice(0,2).join('').toUpperCase();
-  document.getElementById('avatar-display').textContent = initial;
+  const avatarEl = document.getElementById('avatar-display');
+  if (session.avatar) {
+    avatarEl.className = 'profil-avatar-xl has-foto';
+    avatarEl.innerHTML = `<img src="${session.avatar}" alt="foto"/>`;
+  } else {
+    avatarEl.className = 'profil-avatar-xl';
+    avatarEl.textContent = initial;
+  }
 }
 
 async function muatStatistik() {

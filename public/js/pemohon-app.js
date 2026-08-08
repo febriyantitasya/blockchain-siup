@@ -1042,7 +1042,7 @@ async function initProfil() {
   chain = await initChain();
   const stats = hitungStats ? hitungStats(chain) : {};
   const initials = session.namaLengkap.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
-  const fotoData = localStorage.getItem('foto_' + session.id) || session.foto || null;
+  const fotoData = session.avatar || localStorage.getItem('foto_' + session.id) || session.foto || null;
   document.getElementById('profil-container').innerHTML = `
     <div class="profil-layout">
       <div class="profil-left">
@@ -1149,18 +1149,35 @@ async function simpanProfil() {
 
 function gantiFoto(input) {
   const session = getSession();
-  if (!input.files||!input.files[0]) return;
+  if (!input.files || !input.files[0]) return;
   const file = input.files[0];
-  if (file.size > 2*1024*1024) { showToast('Ukuran foto maksimal 2MB!','danger'); return; }
-  const reader = new FileReader();
-  reader.onload = function(e) {
-    const base64 = e.target.result;
-    localStorage.setItem('foto_'+session.id, base64);
-    const avatarEl = document.getElementById('avatar-display');
-    if (avatarEl) { avatarEl.className='profil-avatar-xl has-foto'; avatarEl.innerHTML=`<img src="${base64}" alt="foto"/>`; }
-    const tbAvatar = document.querySelector('.tb-avatar');
-    if (tbAvatar) { tbAvatar.style.cssText='background:transparent;padding:0;overflow:hidden;'; tbAvatar.innerHTML=`<img src="${base64}" style="width:100%;height:100%;object-fit:cover;border-radius:8px;" alt="foto"/>`; }
-    showToast('Foto profil berhasil diperbarui!','success');
-  };
-  reader.readAsDataURL(file);
+  if (file.size > 2 * 1024 * 1024) { showToast('Ukuran foto maksimal 2MB!', 'danger'); return; }
+
+  const formData = new FormData();
+  formData.append('foto', file);
+  formData.append('user_id', session.id);
+
+  fetch(BASE_API + '/profil/foto', { method: 'POST', body: formData })
+    .then(r => r.json())
+    .then(data => {
+      if (data.ok) {
+        const url = data.url;
+        session.avatar = url;
+        saveSession(session);
+        const avatarEl = document.getElementById('avatar-display');
+        if (avatarEl) {
+          avatarEl.className = 'profil-avatar-xl has-foto';
+          avatarEl.innerHTML = `<img src="${url}" alt="foto"/>`;
+        }
+        const tbAvatar = document.querySelector('.tb-avatar');
+        if (tbAvatar) {
+          tbAvatar.style.cssText = 'background:transparent;padding:0;overflow:hidden;';
+          tbAvatar.innerHTML = `<img src="${url}" style="width:100%;height:100%;object-fit:cover;border-radius:8px;" alt="foto"/>`;
+        }
+        showToast('Foto profil berhasil diperbarui!', 'success');
+      } else {
+        showToast(data.msg || 'Gagal upload foto!', 'danger');
+      }
+    })
+    .catch(() => showToast('Gagal upload foto!', 'danger'));
 }
