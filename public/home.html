@@ -144,8 +144,7 @@
       background:rgba(255,255,255,.2); border:1px solid rgba(255,255,255,.3);
       display:flex; align-items:center; justify-content:center;
     }
-    .hero-pill-dot svg { animation:spin 4s linear infinite; }
-    @keyframes spin { to { transform:rotate(360deg); } }
+    .hero-pill-dot svg { display:block; }
     .hero-title {
       font-size:52px; font-weight:800;
       color:#fff; line-height:1.08; letter-spacing:-.025em;
@@ -714,7 +713,7 @@
       <div class="hero-left">
         <div class="hero-pill">
           <div class="hero-pill-dot">
-            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#b8860b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#b8860b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17H7A5 5 0 0 1 7 7h2"/><path d="M15 7h2a5 5 0 1 1 0 10h-2"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
           </div>
           Sistem Berbasis Blockchain
         </div>
