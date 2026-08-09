@@ -476,7 +476,7 @@ initDetail();
   // Fetch semua surat dari tabel surat_keputusan via API
   var suratList = [];
   try {
-    const res  = await fetch('http://blockchain.local/api/surat-list?noReg=' + encodeURIComponent(noReg));
+    const res  = await fetch(BASE_API + '/surat-list?noReg=' + encodeURIComponent(noReg));
     const data = await res.json();
     if (data.ok && Array.isArray(data.data)) suratList = data.data;
   } catch(e) {}

@@ -337,7 +337,7 @@ async function _submitPermohonanInner() {
 
   let dokumenData = [];
   try {
-    const uploadRes = await fetch('http://blockchain.local/api/upload/dokumen', {
+    const uploadRes = await fetch(BASE_API + '/upload/dokumen', {
       method : 'POST',
       headers: { 'Accept': 'application/json' },
       body   : formData
@@ -921,7 +921,7 @@ async function submitRevisi(noReg) {
       formData.append('jenis[]', jenis);
     });
     try {
-      const uploadRes = await fetch('http://blockchain.local/api/upload/dokumen', {
+      const uploadRes = await fetch(BASE_API + '/upload/dokumen', {
         method : 'POST',
         headers: { 'Accept': 'application/json' },
         body   : formData
@@ -988,7 +988,7 @@ async function submitRevisi(noReg) {
 
   // Update status di database backend via endpoint yang sudah ada
   try {
-    await fetch('http://blockchain.local/api/permohonan/' + noReg + '/status', {
+    await fetch(BASE_API + '/permohonan/' + noReg + '/status', {
       method : 'PUT',
       headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
       body   : JSON.stringify({ status: 'PROSES_VERIFIKASI', catatan: data.catatanRevisi })
