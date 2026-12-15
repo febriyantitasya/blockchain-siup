@@ -660,7 +660,7 @@ async function getSuratUrl(noReg) {
 
   // Fallback ke API
   try {
-    const res  = await fetch('https://blockchain-siup.my.id/api/surat?noReg=' + encodeURIComponent(noReg));
+    const res  = await fetch('http://blockchain.local/api/surat?noReg=' + encodeURIComponent(noReg));
     const data = await res.json();
     if (data.ok && data.url) return data.url;
   } catch(e) {}
@@ -679,7 +679,7 @@ async function uploadSuratWord(noReg, type) {
   formData.append('user_id', _session?.id ?? '');
 
   try {
-    const res    = await fetch('https://blockchain-siup.my.id/api/upload/dokumen', {
+    const res    = await fetch('http://blockchain.local/api/upload/dokumen', {
       method : 'POST',
       headers: { 'Accept': 'application/json' },
       body   : formData
@@ -1511,7 +1511,7 @@ async function simpanProfil() {
 // Load semua surat keputusan untuk halaman detail kadis
 async function loadKadisSuratWrap(noReg) {
   try {
-    const res  = await fetch('https://blockchain-siup.my.id/api/surat-list?noReg=' + encodeURIComponent(noReg));
+    const res  = await fetch('http://blockchain.local/api/surat-list?noReg=' + encodeURIComponent(noReg));
     const data = await res.json();
     if (!data.ok || !data.data || data.data.length === 0) return;
 

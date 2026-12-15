@@ -1236,7 +1236,7 @@
     // ── Statistik ──
     async function loadStatistik() {
       try {
-        const BASE = 'https://blockchain-siup.my.id/api';
+        const BASE = 'http://blockchain.local/api';
         const [resPerm, resSP] = await Promise.all([
           fetch(BASE + '/permohonan'),
           fetch(BASE + '/surat-persetujuan-list', { headers: { 'Accept': 'application/json' } })

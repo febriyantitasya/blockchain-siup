@@ -4,7 +4,7 @@
 //  Menggunakan API Laravel Backend
 // ================================================
 
-const BASE_API = 'https://blockchain-siup.my.id/api';
+const BASE_API = 'http://blockchain.local/api';
 
 const BLOCK_TYPE = {
   GENESIS               : 'GENESIS',
