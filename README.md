@@ -54,16 +54,37 @@ Dengan begitu, fraud yang dideteksi sistem ini adalah ketidakcocokan antara data
 
 ## Tampilan
 
-| | |
-|---|---|
-| ![Login](docs/screenshots/02-login.png) | ![Dashboard pemohon](docs/screenshots/03-dashboard-pemohon.png) |
-| Login | Dashboard pemohon |
-| ![Daftar permohonan verifikator](docs/screenshots/04-daftar-verifikator.png) | ![Jadwal survei](docs/screenshots/05-jadwal-survei.png) |
-| Daftar permohonan di sisi verifikator | Jadwal survei tim teknis |
-| ![Rekap Kepala Dinas](docs/screenshots/06-rekap-kepala-dinas.png) | ![Blockchain Explorer](docs/screenshots/07-blockchain-explorer.png) |
-| Laporan rekap Kepala Dinas | Blockchain Explorer |
-| ![Monitoring admin](docs/screenshots/08-admin-monitoring.png) | ![Riwayat aktivitas](docs/screenshots/09-riwayat-aktivitas.png) |
-| Monitoring permohonan (admin) | Riwayat aktivitas tim teknis |
+**Login**
+
+![Login](docs/screenshots/02-login.png)
+
+**Dashboard pemohon**
+
+![Dashboard pemohon](docs/screenshots/03-dashboard-pemohon.png)
+
+**Daftar permohonan di sisi verifikator**
+
+![Daftar permohonan verifikator](docs/screenshots/04-daftar-verifikator.png)
+
+**Jadwal survei tim teknis**
+
+![Jadwal survei](docs/screenshots/05-jadwal-survei.png)
+
+**Laporan rekap Kepala Dinas**
+
+![Rekap Kepala Dinas](docs/screenshots/06-rekap-kepala-dinas.png)
+
+**Blockchain Explorer**
+
+![Blockchain Explorer](docs/screenshots/07-blockchain-explorer.png)
+
+**Monitoring permohonan (admin)**
+
+![Monitoring admin](docs/screenshots/08-admin-monitoring.png)
+
+**Riwayat aktivitas tim teknis**
+
+![Riwayat aktivitas](docs/screenshots/09-riwayat-aktivitas.png)
 
 ## Teknologi
 
